@@ -149,7 +149,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 stepIndex: 3,
                 onBack: _submitting ? null : () => setState(() => _step = 2),
                 title: l10n.nameYourShowcaseTitle,
-                subtitle: l10n.freeBinderCapacityHint,
+                subtitle: l10n.chooseObjectTypeSubtitle,
                 child: _buildFinalStep(context, l10n),
               ),
             },

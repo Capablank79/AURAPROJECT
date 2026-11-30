@@ -379,5 +379,113 @@
   "tradeContactHint": "公開バインダーに表示され、交換・売買の連絡に使われます",
   "contactSellerButton": "連絡する ({handle})",
   "contactCopiedMessage": "連絡先「{handle}」をコピーしました。",
-  "costBasisLabel": "取得原価"
+  "costBasisLabel": "取得原価",
+  "preGraderTitle": "PSA / BGS プレグレーダー",
+  "preGraderSubtitle": "鑑定に出す前に精密ガイドでカードのセンタリングを計測します。",
+  "preGraderOpenButton": "センタリング計測 (PSA / BGS)",
+  "graderQuotaRemaining": "本日の無料回数: 残り {remaining} / {total}",
+  "graderQuotaUnlimited": "無制限計測 (Pro)",
+  "graderQuotaExhaustedTitle": "本日の上限に達しました",
+  "graderQuotaExhaustedMessage": "本日の無料プレグレード2回を使い切りました。Aura Pro 年額プランで無制限に利用できます。",
+  "graderSampleButton": "サンプルカード",
+  "graderCalibrateHint": "シアン枠（外周）とゴールド枠（内枠）を合わせてください。",
+  "graderModeCalibrate": "調整",
+  "graderModeZoom": "ズーム",
+  "graderOuterBorder": "外枠",
+  "graderInnerBorder": "内枠",
+  "graderEvaluateButton": "センタリング判定",
+  "graderHorizontalAxis": "横軸 (左 / 右)",
+  "graderVerticalAxis": "縦軸 (上 / 下)",
+  "graderPsa10": "PSA 10 Gem Mint 候補",
+  "graderPsa9": "PSA 9 Mint 候補",
+  "graderPsa8": "PSA 8 NM-MT 候補",
+  "graderPsa7": "PSA 7 以下",
+  "graderBgs10Black": "BGS 10 Black Label",
+  "graderBgs10Pristine": "BGS 10 Pristine",
+  "graderBgs95": "BGS 9.5 Gem Mint",
+  "graderBgs9": "BGS 9 Mint",
+  "graderBgs85": "BGS 8.5 以下",
+  "graderShareResultButton": "結果をシェア",
+  "graderShareMessage": "AuraDeck Pre-Grade: {psa} · {bgs} (H: {h}, V: {v})",
+  "graderDisclaimer": "幾何学的な参考計測であり、PSAまたはBeckett (BGS)の公式鑑定に代わるものではありません。",
+  "graderEdgeLeft": "左",
+  "graderEdgeTop": "上",
+  "graderEdgeRight": "右",
+  "graderEdgeBottom": "下",
+  "goldfishButton": "ハンドテスト (Goldfish)",
+  "goldfishTitle": "ゴーストデッキ・テスト",
+  "goldfishTurnLabel": "ターン {turn}",
+  "goldfishMulliganCount": "マリガン #{count}",
+  "goldfishLibraryCount": "山札: {count}",
+  "goldfishHandTitle": "手札 ({count})",
+  "goldfishFieldTitle": "場 ({count})",
+  "goldfishNextTurnButton": "次のターン (+1)",
+  "goldfishMulliganButton": "マリガン (7)",
+  "goldfishNewHandButton": "リセット",
+  "goldfishKeyCardLabel": "キーカード確率",
+  "goldfishNextDrawChance": "次のドロー: {next}% · 3ターン以内: {three}%",
+  "goldfishTapToPlayHint": "手札のカードをタップして場に出します。",
+  "goldfishEmptyDeck": "初手テストを行うにはデッキにカードを追加してください。",
+  "liveAutoScanActive": "ライブ自動スキャン中 — カードに向けてください",
+  "sendToShowcaseTooltip": "バインダーへ送る",
+  "sentToShowcaseMessage": "{card} を {binder} に送りました",
+  "@sentToShowcaseMessage": {
+    "placeholders": {
+      "card": {"type": "String"},
+      "binder": {"type": "String"}
+    }
+  },
+  "tryScannerGuestButton": "アカウントなしでスキャン＆デッキ作成",
+  "provisionalDeckTitle": "仮デッキ",
+  "provisionalDeckWarning": "一時デッキ：保存してログインせずに閉じると失われます。",
+  "saveDeckToAccountButton": "アカウントにデッキを保存",
+  "discardProvisionalDeckButton": "保存しない",
+  "scanHistoryTitle": "スキャン履歴",
+  "scanHistoryEmpty": "枠を使わずに価格と翻訳を確認できます。",
+  "translateEffectButton": "オフライン翻訳",
+  "scanQueueReadyLabel": "{count}枚準備完了",
+  "@scanQueueReadyLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scanMoreCardsButton": "カメラでスキャン",
+  "foilDetectedBadge": "✨ ホイル (FOIL)",
+  "scanAnotherButton": "別のカードをスキャン",
+  "cardsCountLabel": "{count}枚",
+  "@cardsCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discardDeckConfirm": "スキャンした{count}枚のカードを破棄しますか？保存せずに終了すると失われます。",
+  "@discardDeckConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "clearHistoryConfirm": "スキャン履歴をすべて消去しますか？",
+  "clearHistoryTooltip": "履歴を消去",
+  "saveDeckLoggedInButton": "アカウントに保存",
+  "mvpPieceLabel": "注目カード: {name}",
+  "@mvpPieceLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "onlineSearchHint": "Sol Ring, Pikachu, Blue-Eyes...",
+  "orExploreFirstLabel": "またはログインせずに試す",
+  "sourceApiPill": "API",
+  "sourcePhysicalPill": "実物",
+  "optionalDetailsLabel": "任意の詳細",
+  "addToShowcaseButton": "バインダーに追加",
+  "navProfile": "プロフィール",
+  "searchByTextButton": "テキスト検索",
+  "importPendingScansButton": "スキャンした{count}枚をバインダーに追加",
+  "@importPendingScansButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addToListTooltip": "リストに追加"
 }

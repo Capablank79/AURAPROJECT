@@ -94,11 +94,12 @@ class ProfileModel {
     'username': username,
     'display_name': displayName,
     'avatar_url': avatarUrl,
-    if (tradeContact != null) 'trade_contact': tradeContact,
+    'trade_contact': tradeContact,
     'preferred_language': preferredLanguage,
     'is_pro': isPro,
     'is_admin': isAdmin,
     'extra_binder_credits': extraBinderCredits,
+    'available_slots': availableSlots,
     'revenuecat_app_user_id': revenuecatAppUserId,
     'created_at': createdAt.toUtc().toIso8601String(),
   };

@@ -24,10 +24,12 @@ void main() {
       'username': 'collector',
       'display_name': null,
       'avatar_url': null,
+      'trade_contact': null,
       'preferred_language': 'pt',
       'is_pro': true,
       'is_admin': false,
       'extra_binder_credits': 2,
+      'available_slots': 0,
       'revenuecat_app_user_id': null,
       'created_at': '2026-11-25T03:00:00.000Z',
     });

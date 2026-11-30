@@ -158,12 +158,14 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
     required this.hasProofPhoto,
     required this.onConfirm,
     required this.onRescan,
+    this.detectedFoil = false,
     super.key,
   });
 
   final List<CatalogResult> candidates;
   final CardScanMatch scanMatch;
   final bool hasProofPhoto;
+  final bool detectedFoil;
   final void Function(CatalogResult selected, bool isFoil) onConfirm;
   final VoidCallback onRescan;
 
@@ -174,17 +176,21 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
 
 class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
   int _selectedIndex = 0;
-  bool _isFoil = false;
+  bool? _foilOverride;
+
+  bool _isCardFoil(CatalogResult card) =>
+      widget.detectedFoil || card.metadata['foilOnly'] == true;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final formatUsd = ref.watch(formatUsdProvider);
     final card = widget.candidates[_selectedIndex];
+    final isFoil = _foilOverride ?? _isCardFoil(card);
     final basePrice = card.estimatedPrice;
     final effectivePrice = basePrice == null
         ? null
-        : (_isFoil ? basePrice * 1.35 : basePrice);
+        : (isFoil ? basePrice * 1.35 : basePrice);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -297,11 +303,55 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                   ],
                 ),
               ),
-              FilterChip(
-                label: const Text('FOIL'),
-                selected: _isFoil,
-                onSelected: (val) => setState(() => _isFoil = val),
-              ),
+              if (isFoil)
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => setState(() => _foilOverride = false),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [
+                          AuraColors.manaCyan,
+                          AuraColors.solarGold,
+                          AuraColors.psychicMagenta,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.foilDetectedBadge,
+                          style: const TextStyle(
+                            color: AuraColors.obsidianVoid,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.close,
+                          size: 13,
+                          color: AuraColors.obsidianVoid,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (_foilOverride == false)
+                ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    l10n.foilDetectedBadge,
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  onPressed: () => setState(() => _foilOverride = true),
+                ),
             ],
           ),
           if (widget.candidates.length > 1) ...[
@@ -345,13 +395,13 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: widget.onRescan,
-                  child: Text(l10n.retryButton),
+                  child: Text(l10n.scanAnotherButton),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: () => widget.onConfirm(card, _isFoil),
+                  onPressed: () => widget.onConfirm(card, isFoil),
                   icon: const Icon(Icons.add),
                   label: Text(l10n.addItemButton),
                 ),

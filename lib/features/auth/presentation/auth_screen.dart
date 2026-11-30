@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/aura_colors.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../binder/presentation/widgets/language_menu.dart';
+import '../../catalog/providers/provisional_deck_provider.dart';
 import '../data/repositories/auth_repository.dart';
 import '../providers/auth_providers.dart';
 
@@ -83,18 +84,37 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       icon: const Icon(Icons.mail_outline, size: 18),
                       label: Text(l10n.signInWithEmail),
                     ),
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: _loading ? null : _enterDemoShowcase,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            l10n.orExploreFirstLabel,
+                            style: const TextStyle(
+                              color: AuraColors.silverMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _loading
+                          ? null
+                          : () => context.push('/provisional-deck'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AuraColors.manaCyan,
+                        side: const BorderSide(color: AuraColors.manaCyan),
+                      ),
                       icon: const Icon(
-                        Icons.auto_awesome,
+                        Icons.document_scanner_outlined,
                         size: 18,
-                        color: AuraColors.champagneGold,
                       ),
-                      label: Text(
-                        l10n.publicPreviewButton,
-                        style: const TextStyle(color: AuraColors.champagneGold),
-                      ),
+                      label: Text(l10n.tryScannerGuestButton),
                     ),
                   ],
                 ),
@@ -106,10 +126,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Future<void> _handleGoogle() async {
+  Future<void> _commitProvisionalDeck() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await commitProvisionalDeckIfNeeded(
+      ref,
+      fallbackTitle: l10n.provisionalDeckTitle,
+    );
+  }
+
+  Future<void> _runAuthAction(Future<void> Function() action) async {
     setState(() => _loading = true);
     try {
-      await ref.read(authStateProvider.notifier).signInWithGoogle();
+      await action();
+      await _commitProvisionalDeck();
+    } catch (_) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.genericError)),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -117,30 +154,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  Future<void> _handleApple() async {
-    setState(() => _loading = true);
-    try {
-      await ref.read(authStateProvider.notifier).signInWithApple();
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  Future<void> _handleGoogle() => _runAuthAction(
+    () => ref.read(authStateProvider.notifier).signInWithGoogle(),
+  );
 
-  Future<void> _enterDemoShowcase() async {
-    setState(() => _loading = true);
-    try {
-      await ref
-          .read(sharedPreferencesProvider)
-          .setBool(onboardingCompleteKey, true);
-      await ref.read(authStateProvider.notifier).signInWithGoogle();
-    } finally {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
+  Future<void> _handleApple() => _runAuthAction(
+    () => ref.read(authStateProvider.notifier).signInWithApple(),
+  );
 
   Future<void> _openEmailDialog() async {
     await showDialog<void>(
@@ -150,6 +170,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           await ref
               .read(authStateProvider.notifier)
               .signInWithEmail(email: email, password: password);
+          await _commitProvisionalDeck();
         },
       ),
     );
@@ -241,6 +262,13 @@ class _EmailSignInDialogState extends State<_EmailSignInDialog> {
         setState(() {
           _submitting = false;
           _errorMessage = l10n.emailPasswordRequired;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _errorMessage = l10n.genericError;
         });
       }
     }

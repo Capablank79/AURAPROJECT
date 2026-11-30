@@ -21,7 +21,7 @@
   "chooseCardGameTitle": "¿Qué juego de cartas?",
   "chooseCardGameSubtitle": "La búsqueda y el escáner se activan automáticamente en los juegos con catálogo disponible.",
   "chooseObjectTypeTitle": "¿Qué tipo de objetos?",
-  "chooseObjectTypeSubtitle": "Registra tus piezas con fotografía optimizada en formato WebP.",
+  "chooseObjectTypeSubtitle": "Guarda fotos ligeras y nítidas de tus piezas sin ocupar de más en tu teléfono.",
   "selectCardGameLabel": "Juego de cartas",
   "selectObjectTypeLabel": "Tipo de colección",
   "filterGamesHint": "Buscar juego…",
@@ -55,8 +55,8 @@
     }
   },
   "includesCameraScanner": "Escáner de cartas con cámara y lectura local",
-  "includesManualWebp": "Registro fotográfico optimizado WebP + lectura local de título",
-  "includesSingleCollectionRule": " Exclusiva para piezas de {collection} (sin mezclas)",
+  "includesManualWebp": "Fotos optimizadas + lectura automática del título desde tu cámara",
+  "includesSingleCollectionRule": "Exclusiva para piezas de {collection} (sin mezclas)",
   "@includesSingleCollectionRule": {
     "placeholders": {
       "collection": {"type": "String"}
@@ -69,9 +69,9 @@
     }
   },
   "firstBinderNameLabel": "Nombre de tu vitrina",
-  "firstBinderNameHint": "Ej. Mis Commanders favoritos",
+  "firstBinderNameHint": "Ej. Mi colección principal",
   "pokemonBinderSuggestion": "Mi colección Pokémon",
-  "magicBinderSuggestion": "Mis Commanders favoritos",
+  "magicBinderSuggestion": "Mi colección de Magic",
   "customBinderSuggestion": "Mi vitrina personal",
   "createFreeBinderButton": "Crear mi vitrina gratis",
   "freeBinderCapacityHint": "360 espacios · cuadrícula 3×3 · gratis",
@@ -289,11 +289,11 @@
   "auraAiTacticalTipTitle": "Consejo táctico",
   "addToDeckButton": "Agregar a un Mazo",
   "deckBuilderComingSoon": "Constructor de Mazos disponible en la siguiente actualización.",
-  "scannerCameraFallback": "Cámara no disponible en este dispositivo. Usa la galería para probar el escáner.",
+  "scannerCameraFallback": "Cámara no disponible en este dispositivo.",
   "scannerGuideHint": "Encuadra el nombre y arte de la carta dentro del marco dorado.",
   "captureCardButton": "Capturar y buscar",
   "openScannerCameraButton": "Abrir cámara escáner",
-  "publicPreviewButton": "Vista Previa Pública",
+  "publicPreviewButton": "Entrar rápido con Google",
   "valuationPanelTitle": "Panel de Valorización",
   "totalPiecesLabel": "Piezas registradas",
   "totalValuationLabel": "Valor total estimado",
@@ -470,22 +470,22 @@
   "selectDeckTitle": "Elegir mazo destino",
   "noDecksYetMessage": "Aún no tienes mazos creados. Crea el primero para vincular tus cartas.",
   "scannerZoneTitleLabel": "NOMBRE",
-  "scannerZoneSetLabel": "SET · N.º",
-  "scannerStreamActiveBadge": "⚡ STREAM ÓPTICO EN VIVO",
-  "scannerVariantSelectorLabel": "Ediciones detectadas ({count})",
+  "scannerZoneSetLabel": "EDICIÓN · N.º",
+  "scannerStreamActiveBadge": "⚡ DETECCIÓN AUTOMÁTICA ACTIVA",
+  "scannerVariantSelectorLabel": "Elige la edición correcta ({count})",
   "@scannerVariantSelectorLabel": {
     "placeholders": {
       "count": {"type": "int"}
     }
   },
-  "scannerCenteringLabel": "Pre-Grading · Centrado {ratio} ({grade})",
+  "scannerCenteringLabel": "Estado estimado · Centrado {ratio} ({grade})",
   "@scannerCenteringLabel": {
     "placeholders": {
       "ratio": {"type": "String"},
       "grade": {"type": "String"}
     }
   },
-  "proofSnapshotSavedBadge": "📸 Evidencia física capturada",
+  "proofSnapshotSavedBadge": "📸 Foto real guardada",
   "viewOfficialArtToggle": "Arte Oficial",
   "viewProofPhotoToggle": "Foto Escaneada",
   "trashBinTitle": "Papelera de Eliminación",
@@ -561,5 +561,158 @@
       "handle": {"type": "String"}
     }
   },
-  "costBasisLabel": "Costo adquisición"
+  "costBasisLabel": "Costo adquisición",
+  "preGraderTitle": "Pre-Grader PSA / BGS",
+  "preGraderSubtitle": "Mide el centrado de tu carta con guías de precisión antes de enviarla a gradear.",
+  "preGraderOpenButton": "Medir centrado (PSA / BGS)",
+  "graderQuotaRemaining": "{remaining} / {total} análisis gratis hoy",
+  "@graderQuotaRemaining": {
+    "placeholders": {
+      "remaining": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "graderQuotaUnlimited": "Análisis ilimitados (Pro)",
+  "graderQuotaExhaustedTitle": "Límite diario alcanzado",
+  "graderQuotaExhaustedMessage": "Usaste tus 2 pre-gradeos gratuitos de hoy. Activa Aura Pro Anual para análisis ilimitados.",
+  "graderSampleButton": "Foto de Muestra",
+  "graderCalibrateHint": "Alinea el marco cian (borde físico) y el dorado (marco impreso).",
+  "graderModeCalibrate": "Calibrar",
+  "graderModeZoom": "Lupa / Zoom",
+  "graderOuterBorder": "Marco Exterior",
+  "graderInnerBorder": "Marco Interior",
+  "graderEvaluateButton": "Calcular Centrado",
+  "graderHorizontalAxis": "Eje Horizontal (Izq / Der)",
+  "graderVerticalAxis": "Eje Vertical (Sup / Inf)",
+  "graderPsa10": "PSA 10 Gem Mint Candidate",
+  "graderPsa9": "PSA 9 Mint Candidate",
+  "graderPsa8": "PSA 8 NM-MT Candidate",
+  "graderPsa7": "PSA 7 o menor",
+  "graderBgs10Black": "BGS 10 Black Label",
+  "graderBgs10Pristine": "BGS 10 Pristine",
+  "graderBgs95": "BGS 9.5 Gem Mint",
+  "graderBgs9": "BGS 9 Mint",
+  "graderBgs85": "BGS 8.5 o menor",
+  "graderShareResultButton": "Compartir Resultado",
+  "graderShareMessage": "Pre-Gradeo AuraDeck: {psa} · {bgs} (H: {h}, V: {v})",
+  "@graderShareMessage": {
+    "placeholders": {
+      "psa": {"type": "String"},
+      "bgs": {"type": "String"},
+      "h": {"type": "String"},
+      "v": {"type": "String"}
+    }
+  },
+  "graderDisclaimer": "Medición geométrica orientativa de centrado. No sustituye una calificación oficial de PSA o Beckett (BGS).",
+  "graderEdgeLeft": "Izq",
+  "graderEdgeTop": "Sup",
+  "graderEdgeRight": "Der",
+  "graderEdgeBottom": "Inf",
+  "goldfishButton": "Probar Mano (Goldfish)",
+  "goldfishTitle": "Modo Mazo Fantasma",
+  "goldfishTurnLabel": "Turno {turn}",
+  "@goldfishTurnLabel": {
+    "placeholders": {
+      "turn": {"type": "int"}
+    }
+  },
+  "goldfishMulliganCount": "Mulligan #{count}",
+  "@goldfishMulliganCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "goldfishLibraryCount": "Mazo: {count}",
+  "@goldfishLibraryCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "goldfishHandTitle": "Mano ({count})",
+  "@goldfishHandTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "goldfishFieldTitle": "Campo ({count})",
+  "@goldfishFieldTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "goldfishNextTurnButton": "Siguiente turno (+1)",
+  "goldfishMulliganButton": "Mulligan (7)",
+  "goldfishNewHandButton": "Reiniciar",
+  "goldfishKeyCardLabel": "Carta clave (probabilidad)",
+  "goldfishNextDrawChance": "Próximo robo: {next}% · Próx. 3 turnos: {three}%",
+  "@goldfishNextDrawChance": {
+    "placeholders": {
+      "next": {"type": "String"},
+      "three": {"type": "String"}
+    }
+  },
+  "goldfishTapToPlayHint": "Toca una carta de tu mano para bajarla al campo.",
+  "goldfishEmptyDeck": "Agrega cartas a este mazo para probar manos iniciales.",
+  "liveAutoScanActive": "Detección automática activa: mantén la carta firme dentro del marco",
+  "sendToShowcaseTooltip": "Enviar a vitrina",
+  "sentToShowcaseMessage": "{card} enviada a {binder}",
+  "@sentToShowcaseMessage": {
+    "placeholders": {
+      "card": {"type": "String"},
+      "binder": {"type": "String"}
+    }
+  },
+  "tryScannerGuestButton": "Probar escáner de cartas (Sin cuenta)",
+  "provisionalDeckTitle": "Mazo temporal",
+  "provisionalDeckWarning": "Modo prueba: estas cartas se borrarán al salir si no las guardas en una cuenta.",
+  "saveDeckToAccountButton": "Iniciar sesión y guardar",
+  "discardProvisionalDeckButton": "Descartar y salir",
+  "scanHistoryTitle": "Historial de Escaneos",
+  "scanHistoryEmpty": "Aquí verás el precio y la traducción de cada carta que escanees, sin ocupar lugar en tus vitrinas.",
+  "translateEffectButton": "Traducir texto (sin internet)",
+  "scanQueueReadyLabel": "{count} listas",
+  "@scanQueueReadyLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scanMoreCardsButton": "Abrir cámara para escanear",
+  "foilDetectedBadge": "✨ BRILLANTE (FOIL)",
+  "scanAnotherButton": "Escanear otra",
+  "cardsCountLabel": "{count} cartas",
+  "@cardsCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discardDeckConfirm": "¿Descartar estas {count} cartas escaneadas? Se perderán si sales sin guardar.",
+  "@discardDeckConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "clearHistoryConfirm": "¿Vaciar todo el historial de escaneos?",
+  "clearHistoryTooltip": "Vaciar historial",
+  "saveDeckLoggedInButton": "Guardar en mi cuenta",
+  "mvpPieceLabel": "Pieza top: {name}",
+  "@mvpPieceLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "onlineSearchHint": "Sol Ring, Pikachu, Blue-Eyes...",
+  "orExploreFirstLabel": "o explora primero",
+  "sourceApiPill": "API",
+  "sourcePhysicalPill": "Física",
+  "optionalDetailsLabel": "Detalles opcionales",
+  "addToShowcaseButton": "Agregar a vitrina",
+  "navProfile": "Perfil",
+  "searchByTextButton": "Búsqueda por texto",
+  "importPendingScansButton": "Agregar {count} cartas escaneadas a tu vitrina",
+  "@importPendingScansButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addToListTooltip": "Agregar a la lista"
 }

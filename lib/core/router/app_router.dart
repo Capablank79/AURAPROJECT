@@ -8,6 +8,8 @@ import '../../features/binder/presentation/binder_detail_screen.dart';
 import '../../features/binder/presentation/binder_home_screen.dart';
 import '../../features/binder/presentation/item_detail_screen.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
+import '../../features/catalog/presentation/provisional_deck_screen.dart';
+import '../../features/grader/presentation/pre_grader_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../providers/app_providers.dart';
@@ -38,7 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           preferences.getBool(onboardingCompleteKey) ?? false;
 
       if (user == null) {
-        if (location == '/auth') {
+        if (location == '/auth' || location == '/provisional-deck') {
           return null;
         }
         if (location == '/onboarding' && !onboardingComplete) {
@@ -62,12 +64,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       GoRoute(
+        path: '/provisional-deck',
+        builder: (context, state) => const ProvisionalDeckScreen(),
+      ),
+      GoRoute(
         path: '/home',
         builder: (context, state) => const BinderHomeScreen(),
       ),
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(asScaffold: true),
+      ),
+      GoRoute(
+        path: '/grader',
+        builder: (context, state) => PreGraderScreen(
+          initialImageUrl: state.uri.queryParameters['imageUrl'],
+          cardTitle: state.uri.queryParameters['title'],
+        ),
       ),
       GoRoute(
         path: '/binder/:binderId',

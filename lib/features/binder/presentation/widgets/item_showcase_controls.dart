@@ -22,6 +22,7 @@ class ItemShowcaseControls extends StatelessWidget {
     required this.onSave,
     required this.onAddToDeck,
     required this.onDelete,
+    this.onPreGrade,
     super.key,
   });
 
@@ -41,6 +42,7 @@ class ItemShowcaseControls extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onAddToDeck;
   final VoidCallback onDelete;
+  final VoidCallback? onPreGrade;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +180,14 @@ class ItemShowcaseControls extends StatelessWidget {
           icon: const Icon(Icons.layers_outlined),
           label: Text(l10n.addToDeckButton),
         ),
+        if (onPreGrade != null) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onPreGrade,
+            icon: const Icon(Icons.straighten, color: AuraColors.solarGold),
+            label: Text(l10n.preGraderOpenButton),
+          ),
+        ],
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: saving ? null : onDelete,

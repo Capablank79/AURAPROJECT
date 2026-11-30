@@ -4,24 +4,52 @@ class DeckCardEntry {
     required this.quantity,
     this.cost = 2,
     this.estimatedUnitUsd = 4.5,
+    this.imageUrl,
+    this.isFoil = false,
   });
+
+  factory DeckCardEntry.fromJson(Map<String, dynamic> json) {
+    return DeckCardEntry(
+      name: json['name'] as String,
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      cost: (json['cost'] as num?)?.toInt() ?? 2,
+      estimatedUnitUsd: (json['estimated_unit_usd'] as num?)?.toDouble() ?? 4.5,
+      imageUrl: json['image_url'] as String?,
+      isFoil: (json['is_foil'] as bool?) ?? false,
+    );
+  }
 
   final String name;
   final int quantity;
   final int cost;
   final double estimatedUnitUsd;
+  final String? imageUrl;
+  final bool isFoil;
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'quantity': quantity,
+    'cost': cost,
+    'estimated_unit_usd': estimatedUnitUsd,
+    if (imageUrl != null) 'image_url': imageUrl,
+    if (isFoil) 'is_foil': true,
+  };
 
   DeckCardEntry copyWith({
     String? name,
     int? quantity,
     int? cost,
     double? estimatedUnitUsd,
+    String? imageUrl,
+    bool? isFoil,
   }) {
     return DeckCardEntry(
       name: name ?? this.name,
       quantity: quantity ?? this.quantity,
       cost: cost ?? this.cost,
       estimatedUnitUsd: estimatedUnitUsd ?? this.estimatedUnitUsd,
+      imageUrl: imageUrl ?? this.imageUrl,
+      isFoil: isFoil ?? this.isFoil,
     );
   }
 }
@@ -46,6 +74,10 @@ class DeckModel {
       gameType: json['game_type'] as String,
       format: json['format'] as String?,
       cardIds: List<String>.from((json['card_ids'] as List?) ?? const []),
+      entries: ((json['entries'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((e) => DeckCardEntry.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -89,6 +121,7 @@ class DeckModel {
     'game_type': gameType,
     'format': format,
     'card_ids': cardIds,
+    'entries': entries.map((e) => e.toJson()).toList(),
     'created_at': createdAt.toUtc().toIso8601String(),
   };
 }

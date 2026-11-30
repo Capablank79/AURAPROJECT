@@ -1289,4 +1289,271 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costBasisLabel => 'Cost basis';
+
+  @override
+  String get preGraderTitle => 'PSA / BGS Pre-Grader';
+
+  @override
+  String get preGraderSubtitle =>
+      'Measure your card centering with precision guides before submitting for grading.';
+
+  @override
+  String get preGraderOpenButton => 'Measure Centering (PSA / BGS)';
+
+  @override
+  String graderQuotaRemaining(int remaining, int total) {
+    return '$remaining / $total free checks today';
+  }
+
+  @override
+  String get graderQuotaUnlimited => 'Unlimited checks (Pro)';
+
+  @override
+  String get graderQuotaExhaustedTitle => 'Daily limit reached';
+
+  @override
+  String get graderQuotaExhaustedMessage =>
+      'You used your 2 free pre-grades today. Upgrade to Aura Pro Annual for unlimited centering checks.';
+
+  @override
+  String get graderSampleButton => 'Sample Card';
+
+  @override
+  String get graderCalibrateHint =>
+      'Align the cyan frame (card edges) and gold frame (printed border).';
+
+  @override
+  String get graderModeCalibrate => 'Calibrate';
+
+  @override
+  String get graderModeZoom => 'Zoom / Loupe';
+
+  @override
+  String get graderOuterBorder => 'Outer Frame';
+
+  @override
+  String get graderInnerBorder => 'Inner Frame';
+
+  @override
+  String get graderEvaluateButton => 'Calculate Centering';
+
+  @override
+  String get graderHorizontalAxis => 'Horizontal Axis (Left / Right)';
+
+  @override
+  String get graderVerticalAxis => 'Vertical Axis (Top / Bottom)';
+
+  @override
+  String get graderPsa10 => 'PSA 10 Gem Mint Candidate';
+
+  @override
+  String get graderPsa9 => 'PSA 9 Mint Candidate';
+
+  @override
+  String get graderPsa8 => 'PSA 8 NM-MT Candidate';
+
+  @override
+  String get graderPsa7 => 'PSA 7 or lower';
+
+  @override
+  String get graderBgs10Black => 'BGS 10 Black Label';
+
+  @override
+  String get graderBgs10Pristine => 'BGS 10 Pristine';
+
+  @override
+  String get graderBgs95 => 'BGS 9.5 Gem Mint';
+
+  @override
+  String get graderBgs9 => 'BGS 9 Mint';
+
+  @override
+  String get graderBgs85 => 'BGS 8.5 or lower';
+
+  @override
+  String get graderShareResultButton => 'Share Result';
+
+  @override
+  String graderShareMessage(String psa, String bgs, String h, String v) {
+    return 'AuraDeck Pre-Grade: $psa · $bgs (H: $h, V: $v)';
+  }
+
+  @override
+  String get graderDisclaimer =>
+      'Orientative geometric centering estimate only. Does not replace official PSA or Beckett (BGS) grading.';
+
+  @override
+  String get graderEdgeLeft => 'Left';
+
+  @override
+  String get graderEdgeTop => 'Top';
+
+  @override
+  String get graderEdgeRight => 'Right';
+
+  @override
+  String get graderEdgeBottom => 'Bot';
+
+  @override
+  String get goldfishButton => 'Test Hand (Goldfish)';
+
+  @override
+  String get goldfishTitle => 'Ghost Deck Playtester';
+
+  @override
+  String goldfishTurnLabel(int turn) {
+    return 'Turn $turn';
+  }
+
+  @override
+  String goldfishMulliganCount(int count) {
+    return 'Mulligan #$count';
+  }
+
+  @override
+  String goldfishLibraryCount(int count) {
+    return 'Deck: $count';
+  }
+
+  @override
+  String goldfishHandTitle(int count) {
+    return 'Hand ($count)';
+  }
+
+  @override
+  String goldfishFieldTitle(int count) {
+    return 'Battlefield ($count)';
+  }
+
+  @override
+  String get goldfishNextTurnButton => 'Next turn (+1)';
+
+  @override
+  String get goldfishMulliganButton => 'Mulligan (7)';
+
+  @override
+  String get goldfishNewHandButton => 'Reset';
+
+  @override
+  String get goldfishKeyCardLabel => 'Key card (probability)';
+
+  @override
+  String goldfishNextDrawChance(String next, String three) {
+    return 'Next draw: $next% · Next 3 turns: $three%';
+  }
+
+  @override
+  String get goldfishTapToPlayHint =>
+      'Tap a card in your hand to play it to the field.';
+
+  @override
+  String get goldfishEmptyDeck =>
+      'Add cards to this deck to test opening hands.';
+
+  @override
+  String get liveAutoScanActive => 'Live auto-scan active — point at card';
+
+  @override
+  String get sendToShowcaseTooltip => 'Send to showcase';
+
+  @override
+  String sentToShowcaseMessage(String card, String binder) {
+    return '$card sent to $binder';
+  }
+
+  @override
+  String get tryScannerGuestButton => 'Try Scanner & Build Deck (No account)';
+
+  @override
+  String get provisionalDeckTitle => 'Provisional Deck';
+
+  @override
+  String get provisionalDeckWarning =>
+      'Temporary deck: if you leave without saving & signing in, it will be lost.';
+
+  @override
+  String get saveDeckToAccountButton => 'Save Deck to My Account';
+
+  @override
+  String get discardProvisionalDeckButton => 'Don\'t save';
+
+  @override
+  String get scanHistoryTitle => 'Scan History';
+
+  @override
+  String get scanHistoryEmpty =>
+      'Scan cards to check prices and translations without using binder slots.';
+
+  @override
+  String get translateEffectButton => 'Translate effect offline';
+
+  @override
+  String scanQueueReadyLabel(int count) {
+    return '$count ready';
+  }
+
+  @override
+  String get scanMoreCardsButton => 'Open camera to scan';
+
+  @override
+  String get foilDetectedBadge => '✨ FOIL';
+
+  @override
+  String get scanAnotherButton => 'Scan another';
+
+  @override
+  String cardsCountLabel(int count) {
+    return '$count cards';
+  }
+
+  @override
+  String discardDeckConfirm(int count) {
+    return 'Discard these $count scanned cards? They will be lost if you leave without saving.';
+  }
+
+  @override
+  String get clearHistoryConfirm => 'Clear the entire scan history?';
+
+  @override
+  String get clearHistoryTooltip => 'Clear history';
+
+  @override
+  String get saveDeckLoggedInButton => 'Save to my account';
+
+  @override
+  String mvpPieceLabel(String name) {
+    return 'Top piece: $name';
+  }
+
+  @override
+  String get onlineSearchHint => 'Sol Ring, Pikachu, Blue-Eyes...';
+
+  @override
+  String get orExploreFirstLabel => 'or explore first';
+
+  @override
+  String get sourceApiPill => 'API';
+
+  @override
+  String get sourcePhysicalPill => 'Physical';
+
+  @override
+  String get optionalDetailsLabel => 'Optional details';
+
+  @override
+  String get addToShowcaseButton => 'Add to showcase';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get searchByTextButton => 'Text search';
+
+  @override
+  String importPendingScansButton(int count) {
+    return 'Add $count scanned cards to your showcase';
+  }
+
+  @override
+  String get addToListTooltip => 'Add to list';
 }

@@ -16,8 +16,12 @@ import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../core/widgets/collection_category_selector.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/data/catalog_repository.dart';
-import '../../catalog/presentation/decks_screen.dart';
+import '../../catalog/presentation/card_scanner_screen.dart';
+import '../../catalog/presentation/widgets/confirm_card_dialog.dart';
+import '../../catalog/presentation/widgets/scan_history_sheet.dart';
 import '../../catalog/providers/catalog_providers.dart';
+import '../../catalog/providers/deck_providers.dart';
+import '../../catalog/providers/provisional_deck_provider.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../data/repositories/binder_repository.dart';
 import '../providers/binder_providers.dart';
@@ -35,8 +39,6 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final binders = ref.watch(bindersProvider);
-    final valuation = ref.watch(portfolioValuationProvider).valueOrNull;
-    final formatUsd = ref.watch(formatUsdProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -49,57 +51,21 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
           ],
         ),
         actions: [
-          if (valuation != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: ActionChip(
-                avatar: const Icon(
-                  Icons.diamond_outlined,
-                  size: 16,
-                  color: AuraColors.champagneGold,
-                ),
-                label: Text(
-                  formatUsd(valuation.totalValue),
-                  style: const TextStyle(
-                    color: AuraColors.champagneGold,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
-                ),
-                backgroundColor: AuraColors.smokedCharcoal,
-                side: BorderSide(
-                  color: AuraColors.champagneGold.withValues(alpha: 0.35),
-                ),
-                onPressed: () =>
-                    setState(() => _activeTab = AuraNavTab.settings),
+          if (_activeTab == AuraNavTab.showcases)
+            IconButton(
+              tooltip: AppLocalizations.of(context).preGraderTitle,
+              icon: const Icon(
+                Icons.straighten,
+                color: AuraColors.champagneGold,
               ),
+              onPressed: () => context.push('/grader'),
             ),
-          IconButton(
-            tooltip: 'MagicFrame',
-            icon: const Icon(
-              Icons.qr_code_scanner,
-              color: AuraColors.champagneGold,
-            ),
-            onPressed: () => _openQuickScan(context, ref),
-          ),
         ],
       ),
       bottomNavigationBar: AuraBottomBar(
         activeTab: _activeTab,
         onSelected: (tab) => setState(() => _activeTab = tab),
       ),
-      floatingActionButton: _activeTab == AuraNavTab.showcases
-          ? FloatingActionButton.extended(
-              onPressed: () => _openQuickScan(context, ref),
-              backgroundColor: AuraColors.champagneGold,
-              foregroundColor: AuraColors.obsidianVoid,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text(
-                'MagicFrame',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-            )
-          : null,
       body: AuraBackdrop(
         child: SafeArea(
           child: switch (_activeTab) {
@@ -114,13 +80,14 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
                   : _ShowcasesListView(
                       binders: items,
                       onCreateBinder: () => _showCreateBinder(context, ref),
-                      onShowProInfo: () => _showFreemiumLimit(context),
+                      onShowProInfo: () =>
+                          setState(() => _activeTab = AuraNavTab.settings),
                     ),
             ),
-            AuraNavTab.search => _CollectionQuickSearchView(
+            AuraNavTab.scanner => _ScannerHubView(
               bindersAsync: binders,
+              onOpenLiveCamera: () => _openQuickScan(context, ref),
             ),
-            AuraNavTab.decks => const DecksScreen(),
             AuraNavTab.settings => const ProfileScreen(),
           },
         ),
@@ -129,71 +96,50 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
   }
 
   Future<void> _openQuickScan(BuildContext context, WidgetRef ref) async {
-    final binders = ref.read(bindersProvider).valueOrNull ?? const [];
-    if (binders.isEmpty) {
-      await _showCreateBinder(context, ref);
-      return;
-    }
-    BinderModel? target = binders.length == 1 ? binders.first : null;
-    target ??= await showModalBottomSheet<BinderModel>(
-        context: context,
-        backgroundColor: AuraColors.obsidianVoid,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          side: BorderSide(
-            color: AuraColors.champagneGold.withValues(alpha: 0.25),
-          ),
-        ),
-        builder: (sheetCtx) => SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  AppLocalizations.of(sheetCtx).yourCollection,
-                  style: Theme.of(sheetCtx).textTheme.titleMedium?.copyWith(
-                    color: AuraColors.champagneGold,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (final b in binders)
-                  ListTile(
-                    leading: Icon(
-                      CollectionRegistry.byCode(b.collectionCode).icon,
-                      color: AuraColors.champagneGold,
-                    ),
-                    title: Text(b.title),
-                    subtitle: Text(
-                      CollectionL10n.binderCollectionLabel(
-                        AppLocalizations.of(sheetCtx),
-                        b,
-                      ),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.pop(sheetCtx, b),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    if (target == null || !context.mounted) {
-      return;
-    }
-    final items = await ref.read(binderItemsProvider(target.id).future);
-    final occupied = items.map((e) => e.positionIndex).toSet();
-    var nextPos = 0;
-    while (occupied.contains(nextPos) && nextPos < target.maxSlots) {
-      nextPos++;
+    final l10n = AppLocalizations.of(context);
+    var decks = ref.read(decksProvider).valueOrNull ?? const [];
+    if (decks.isEmpty) {
+      decks = await ref.read(decksProvider.future);
     }
     if (!context.mounted) {
       return;
     }
-    context.push('/binder/${target.id}/catalog?position=$nextPos');
+    if (decks.isEmpty) {
+      await ref.read(decksProvider.notifier).createDeck(
+            title: l10n.decksTitle,
+            gameType: 'magic',
+          );
+      decks = ref.read(decksProvider).valueOrNull ?? const [];
+    }
+    if (decks.isEmpty || !context.mounted) {
+      return;
+    }
+
+    final selectedId = ref.read(selectedDeckIdProvider);
+    final targetDeck = decks.firstWhere(
+      (d) => d.id == selectedId,
+      orElse: () => decks.first,
+    );
+    ref.read(selectedDeckIdProvider.notifier).select(targetDeck.id);
+    final spec = CollectionRegistry.byCode(targetDeck.gameType);
+    final provider = spec.catalogProvider ?? CatalogProvider.scryfall;
+    await Navigator.of(context).push<Object?>(
+      MaterialPageRoute(
+        builder: (_) => CardScannerScreen(
+          collectionLabel: targetDeck.title,
+          provider: provider,
+          initialAddedCount: targetDeck.totalCards,
+          onCardAdded: (card) async {
+            await ref.read(decksProvider.notifier).addCard(
+                  deckId: targetDeck.id,
+                  cardName: card.name,
+                  estimatedUnitUsd: card.estimatedPrice ?? 4.5,
+                  imageUrl: card.imageUrl,
+                );
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _showCreateBinder(BuildContext context, WidgetRef ref) async {
@@ -279,6 +225,7 @@ class _ShowcasesListView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final valuation = ref.watch(portfolioValuationProvider).valueOrNull;
     final formatUsd = ref.watch(formatUsdProvider);
+    final provisional = ref.watch(provisionalDeckProvider);
 
     ItemModel? mvpItem;
     for (final b in binders) {
@@ -294,6 +241,82 @@ class _ShowcasesListView extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 92),
       children: [
+        if (provisional.entries.isNotEmpty) ...[
+          Card(
+            color: AuraColors.smokedCharcoal,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: AuraColors.solarGold.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final matching = binders
+                          .where(
+                            (b) =>
+                                b.collectionCode == provisional.gameType ||
+                                b.collectionCode == 'other_card',
+                          )
+                          .toList();
+                      if (matching.isEmpty) {
+                        final expectedLabel = CollectionL10n.collectionName(
+                          l10n,
+                          binders.first.collectionCode,
+                          customName: binders.first.customCollectionName,
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l10n.collectionMismatchError(expectedLabel),
+                            ),
+                            action: SnackBarAction(
+                              label: l10n.discardProvisionalDeckButton,
+                              onPressed: () => ref
+                                  .read(provisionalDeckProvider.notifier)
+                                  .clear(),
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      final added = await commitProvisionalScansToBinder(
+                        ref,
+                        binder: matching.first,
+                      );
+                      if (context.mounted && added > 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.saved)),
+                        );
+                      }
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AuraColors.solarGold,
+                      foregroundColor: AuraColors.obsidianVoid,
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    icon: const Icon(Icons.auto_awesome),
+                    label: Text(
+                      l10n.importPendingScansButton(provisional.totalCards),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(provisionalDeckProvider.notifier).clear(),
+                    child: Text(l10n.discardProvisionalDeckButton),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (valuation != null) ...[
           _PortfolioTickerCard(
             totalValue: formatUsd(valuation.totalValue),
@@ -315,8 +338,12 @@ class _ShowcasesListView extends ConsumerWidget {
         const SizedBox(height: 10),
         for (final binder in binders) _BinderShowcase(binder: binder),
         const SizedBox(height: 6),
-        OutlinedButton.icon(
+        FilledButton.icon(
           onPressed: onCreateBinder,
+          style: FilledButton.styleFrom(
+            backgroundColor: AuraColors.solarGold,
+            foregroundColor: AuraColors.obsidianVoid,
+          ),
           icon: const Icon(Icons.add),
           label: Text(l10n.addBinderButton),
         ),
@@ -381,7 +408,7 @@ class _PortfolioTickerCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      '· $totalItems ${l10n.totalPiecesLabel}${slabsCount > 0 ? ' · $slabsCount Slabs' : ''}',
+                      '· $totalItems ${l10n.totalPiecesLabel}${slabsCount > 0 ? ' · $slabsCount ${l10n.slabsCountLabel}' : ''}',
                       style: const TextStyle(
                         color: AuraColors.silverMuted,
                         fontSize: 11,
@@ -392,7 +419,7 @@ class _PortfolioTickerCard extends StatelessWidget {
                 ),
                 if (mvpName != null)
                   Text(
-                    'MVP: $mvpName${mvpValue != null ? ' ($mvpValue)' : ''}',
+                    '${l10n.mvpPieceLabel(mvpName!)}${mvpValue != null ? ' ($mvpValue)' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -660,6 +687,122 @@ class _CreateBinderSheetState extends State<_CreateBinderSheet> {
   }
 }
 
+class _ScannerHubView extends StatefulWidget {
+  const _ScannerHubView({
+    required this.bindersAsync,
+    required this.onOpenLiveCamera,
+  });
+
+  final AsyncValue<List<BinderModel>> bindersAsync;
+  final VoidCallback onOpenLiveCamera;
+
+  @override
+  State<_ScannerHubView> createState() => _ScannerHubViewState();
+}
+
+class _ScannerHubViewState extends State<_ScannerHubView> {
+  bool _textSearchMode = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_textSearchMode) {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Row(
+              children: [
+                TextButton.icon(
+                  onPressed: () => setState(() => _textSearchMode = false),
+                  icon: const Icon(Icons.qr_code_scanner, size: 18),
+                  label: Text(l10n.modeScanLabel),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: l10n.scanHistoryTitle,
+                  icon: const Icon(Icons.history),
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => const ScanHistorySheet(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _CollectionQuickSearchView(
+              bindersAsync: widget.bindersAsync,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(
+                Icons.qr_code_scanner,
+                size: 64,
+                color: AuraColors.solarGold,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.modeScanLabel,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.liveAutoScanActive,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AuraColors.silverMuted),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: widget.onOpenLiveCamera,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AuraColors.solarGold,
+                  foregroundColor: AuraColors.obsidianVoid,
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                icon: const Icon(Icons.camera_alt_outlined),
+                label: Text(l10n.scanMoreCardsButton),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => setState(() => _textSearchMode = true),
+                icon: const Icon(Icons.search),
+                label: Text(l10n.searchByTextButton),
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => const ScanHistorySheet(),
+                ),
+                icon: const Icon(Icons.history),
+                label: Text(l10n.scanHistoryTitle),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CollectionQuickSearchView extends ConsumerStatefulWidget {
   const _CollectionQuickSearchView({required this.bindersAsync});
 
@@ -673,7 +816,7 @@ class _CollectionQuickSearchView extends ConsumerStatefulWidget {
 class _CollectionQuickSearchViewState
     extends ConsumerState<_CollectionQuickSearchView> {
   final _queryController = TextEditingController();
-  bool _onlineMode = false;
+  final bool _onlineMode = true;
   CatalogProvider _onlineProvider = CatalogProvider.scryfall;
   Timer? _debounce;
   bool _searchingOnline = false;
@@ -700,24 +843,30 @@ class _CollectionQuickSearchViewState
       });
       return;
     }
+    final expectedQuery = trimmed;
+    final expectedProvider = _onlineProvider;
     setState(() => _searchingOnline = true);
     _debounce = Timer(const Duration(milliseconds: 380), () async {
       try {
         final results = await ref
             .read(catalogRepositoryProvider)
             .search(
-              provider: _onlineProvider,
-              query: trimmed,
+              provider: expectedProvider,
+              query: expectedQuery,
               languageCode: ref.read(appLocaleProvider).languageCode,
             );
-        if (mounted) {
+        if (mounted &&
+            _queryController.text.trim() == expectedQuery &&
+            _onlineProvider == expectedProvider) {
           setState(() {
             _onlineResults = results;
             _searchingOnline = false;
           });
         }
       } catch (_) {
-        if (mounted) {
+        if (mounted &&
+            _queryController.text.trim() == expectedQuery &&
+            _onlineProvider == expectedProvider) {
           setState(() {
             _onlineResults = const [];
             _searchingOnline = false;
@@ -737,38 +886,17 @@ class _CollectionQuickSearchViewState
       data: (binders) {
         final query = _queryController.text.trim().toLowerCase();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.style_outlined, size: 16),
-                    label: Text(l10n.navShowcases),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    icon: const Icon(Icons.public, size: 16),
-                    label: Text(l10n.modeSearchLabel),
-                  ),
-                ],
-                selected: {_onlineMode},
-                onSelectionChanged: (selection) {
-                  setState(() => _onlineMode = selection.first);
-                  if (_onlineMode && _queryController.text.trim().length >= 2) {
-                    _onQueryChanged(_queryController.text);
-                  }
-                },
-              ),
               if (_onlineMode) ...[
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   children: [
                     ChoiceChip(
-                      label: const Text('Magic'),
+                      label: Text(l10n.gameMagic),
                       selected: _onlineProvider == CatalogProvider.scryfall,
                       onSelected: (_) {
                         setState(
@@ -778,7 +906,7 @@ class _CollectionQuickSearchViewState
                       },
                     ),
                     ChoiceChip(
-                      label: const Text('Pokémon'),
+                      label: Text(l10n.gamePokemon),
                       selected: _onlineProvider == CatalogProvider.tcgdex,
                       onSelected: (_) {
                         setState(() => _onlineProvider = CatalogProvider.tcgdex);
@@ -786,7 +914,7 @@ class _CollectionQuickSearchViewState
                       },
                     ),
                     ChoiceChip(
-                      label: const Text('Yu-Gi-Oh!'),
+                      label: Text(l10n.gameYugioh),
                       selected: _onlineProvider == CatalogProvider.ygoprodeck,
                       onSelected: (_) {
                         setState(
@@ -807,7 +935,7 @@ class _CollectionQuickSearchViewState
                       ? l10n.modeSearchLabel
                       : l10n.searchMyShowcasesLabel,
                   hintText: _onlineMode
-                      ? 'Sol Ring, Pikachu, Blue-Eyes...'
+                      ? l10n.onlineSearchHint
                       : l10n.searchMyShowcasesHint,
                   prefixIcon: const Icon(Icons.search),
                 ),
@@ -922,24 +1050,76 @@ class _OnlineSearchResultsList extends ConsumerWidget {
                       final matching = binders
                           .where((b) => b.collectionCode == card.collectionCode)
                           .toList();
-                      final target = matching.isNotEmpty
-                          ? matching.first
-                          : binders.first;
-                      final items = await ref.read(
-                        binderItemsProvider(target.id).future,
-                      );
-                      final occupied = items
-                          .map((e) => e.positionIndex)
-                          .toSet();
-                      var nextPos = 0;
-                      while (occupied.contains(nextPos) &&
-                          nextPos < target.maxSlots) {
-                        nextPos++;
-                      }
-                      if (context.mounted) {
-                        context.push(
-                          '/binder/${target.id}/catalog?position=$nextPos',
+                      if (matching.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.chooseFirstCollectionButton),
+                          ),
                         );
+                        return;
+                      }
+                      final target = matching.first;
+                      try {
+                        final items = await ref.read(
+                          binderItemsProvider(target.id).future,
+                        );
+                        final occupied = items
+                            .map((e) => e.positionIndex)
+                            .toSet();
+                        var nextPos = 0;
+                        while (occupied.contains(nextPos) &&
+                            nextPos < target.maxSlots) {
+                          nextPos++;
+                        }
+                        if (!context.mounted) {
+                          return;
+                        }
+                        if (nextPos >= target.maxSlots) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.binderFullButton)),
+                          );
+                          return;
+                        }
+                        final selection = await showConfirmCardDialog(
+                          context,
+                          result: card,
+                        );
+                        if (selection == null || !context.mounted) {
+                          return;
+                        }
+                        final profile = await ref.read(
+                          activeProfileProvider.future,
+                        );
+                        final item = card
+                            .toItem(
+                              binderId: target.id,
+                              userId: profile.id,
+                              positionIndex: nextPos,
+                              condition: selection.condition,
+                              isFoil: selection.isFoil,
+                            )
+                            .withVaultMetadata(
+                              verificationOrigin:
+                                  ItemVerificationOrigin.apiUnverified,
+                              slabGrader: selection.slabGrader,
+                              slabScore: selection.slabScore,
+                              slabCert: selection.slabCert,
+                            )
+                            .copyWith(estimatedPrice: selection.estimatedPrice);
+                        await ref.read(binderRepositoryProvider).addItem(item);
+                        ref.invalidate(binderItemsProvider(target.id));
+                        ref.invalidate(portfolioValuationProvider);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.saved)),
+                          );
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.genericError)),
+                          );
+                        }
                       }
                     },
             ),

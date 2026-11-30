@@ -1244,4 +1244,265 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get costBasisLabel => '取得原価';
+
+  @override
+  String get preGraderTitle => 'PSA / BGS プレグレーダー';
+
+  @override
+  String get preGraderSubtitle => '鑑定に出す前に精密ガイドでカードのセンタリングを計測します。';
+
+  @override
+  String get preGraderOpenButton => 'センタリング計測 (PSA / BGS)';
+
+  @override
+  String graderQuotaRemaining(int remaining, int total) {
+    return '本日の無料回数: 残り $remaining / $total';
+  }
+
+  @override
+  String get graderQuotaUnlimited => '無制限計測 (Pro)';
+
+  @override
+  String get graderQuotaExhaustedTitle => '本日の上限に達しました';
+
+  @override
+  String get graderQuotaExhaustedMessage =>
+      '本日の無料プレグレード2回を使い切りました。Aura Pro 年額プランで無制限に利用できます。';
+
+  @override
+  String get graderSampleButton => 'サンプルカード';
+
+  @override
+  String get graderCalibrateHint => 'シアン枠（外周）とゴールド枠（内枠）を合わせてください。';
+
+  @override
+  String get graderModeCalibrate => '調整';
+
+  @override
+  String get graderModeZoom => 'ズーム';
+
+  @override
+  String get graderOuterBorder => '外枠';
+
+  @override
+  String get graderInnerBorder => '内枠';
+
+  @override
+  String get graderEvaluateButton => 'センタリング判定';
+
+  @override
+  String get graderHorizontalAxis => '横軸 (左 / 右)';
+
+  @override
+  String get graderVerticalAxis => '縦軸 (上 / 下)';
+
+  @override
+  String get graderPsa10 => 'PSA 10 Gem Mint 候補';
+
+  @override
+  String get graderPsa9 => 'PSA 9 Mint 候補';
+
+  @override
+  String get graderPsa8 => 'PSA 8 NM-MT 候補';
+
+  @override
+  String get graderPsa7 => 'PSA 7 以下';
+
+  @override
+  String get graderBgs10Black => 'BGS 10 Black Label';
+
+  @override
+  String get graderBgs10Pristine => 'BGS 10 Pristine';
+
+  @override
+  String get graderBgs95 => 'BGS 9.5 Gem Mint';
+
+  @override
+  String get graderBgs9 => 'BGS 9 Mint';
+
+  @override
+  String get graderBgs85 => 'BGS 8.5 以下';
+
+  @override
+  String get graderShareResultButton => '結果をシェア';
+
+  @override
+  String graderShareMessage(String psa, String bgs, String h, String v) {
+    return 'AuraDeck Pre-Grade: $psa · $bgs (H: $h, V: $v)';
+  }
+
+  @override
+  String get graderDisclaimer =>
+      '幾何学的な参考計測であり、PSAまたはBeckett (BGS)の公式鑑定に代わるものではありません。';
+
+  @override
+  String get graderEdgeLeft => '左';
+
+  @override
+  String get graderEdgeTop => '上';
+
+  @override
+  String get graderEdgeRight => '右';
+
+  @override
+  String get graderEdgeBottom => '下';
+
+  @override
+  String get goldfishButton => 'ハンドテスト (Goldfish)';
+
+  @override
+  String get goldfishTitle => 'ゴーストデッキ・テスト';
+
+  @override
+  String goldfishTurnLabel(int turn) {
+    return 'ターン $turn';
+  }
+
+  @override
+  String goldfishMulliganCount(int count) {
+    return 'マリガン #$count';
+  }
+
+  @override
+  String goldfishLibraryCount(int count) {
+    return '山札: $count';
+  }
+
+  @override
+  String goldfishHandTitle(int count) {
+    return '手札 ($count)';
+  }
+
+  @override
+  String goldfishFieldTitle(int count) {
+    return '場 ($count)';
+  }
+
+  @override
+  String get goldfishNextTurnButton => '次のターン (+1)';
+
+  @override
+  String get goldfishMulliganButton => 'マリガン (7)';
+
+  @override
+  String get goldfishNewHandButton => 'リセット';
+
+  @override
+  String get goldfishKeyCardLabel => 'キーカード確率';
+
+  @override
+  String goldfishNextDrawChance(String next, String three) {
+    return '次のドロー: $next% · 3ターン以内: $three%';
+  }
+
+  @override
+  String get goldfishTapToPlayHint => '手札のカードをタップして場に出します。';
+
+  @override
+  String get goldfishEmptyDeck => '初手テストを行うにはデッキにカードを追加してください。';
+
+  @override
+  String get liveAutoScanActive => 'ライブ自動スキャン中 — カードに向けてください';
+
+  @override
+  String get sendToShowcaseTooltip => 'バインダーへ送る';
+
+  @override
+  String sentToShowcaseMessage(String card, String binder) {
+    return '$card を $binder に送りました';
+  }
+
+  @override
+  String get tryScannerGuestButton => 'アカウントなしでスキャン＆デッキ作成';
+
+  @override
+  String get provisionalDeckTitle => '仮デッキ';
+
+  @override
+  String get provisionalDeckWarning => '一時デッキ：保存してログインせずに閉じると失われます。';
+
+  @override
+  String get saveDeckToAccountButton => 'アカウントにデッキを保存';
+
+  @override
+  String get discardProvisionalDeckButton => '保存しない';
+
+  @override
+  String get scanHistoryTitle => 'スキャン履歴';
+
+  @override
+  String get scanHistoryEmpty => '枠を使わずに価格と翻訳を確認できます。';
+
+  @override
+  String get translateEffectButton => 'オフライン翻訳';
+
+  @override
+  String scanQueueReadyLabel(int count) {
+    return '$count枚準備完了';
+  }
+
+  @override
+  String get scanMoreCardsButton => 'カメラでスキャン';
+
+  @override
+  String get foilDetectedBadge => '✨ ホイル (FOIL)';
+
+  @override
+  String get scanAnotherButton => '別のカードをスキャン';
+
+  @override
+  String cardsCountLabel(int count) {
+    return '$count枚';
+  }
+
+  @override
+  String discardDeckConfirm(int count) {
+    return 'スキャンした$count枚のカードを破棄しますか？保存せずに終了すると失われます。';
+  }
+
+  @override
+  String get clearHistoryConfirm => 'スキャン履歴をすべて消去しますか？';
+
+  @override
+  String get clearHistoryTooltip => '履歴を消去';
+
+  @override
+  String get saveDeckLoggedInButton => 'アカウントに保存';
+
+  @override
+  String mvpPieceLabel(String name) {
+    return '注目カード: $name';
+  }
+
+  @override
+  String get onlineSearchHint => 'Sol Ring, Pikachu, Blue-Eyes...';
+
+  @override
+  String get orExploreFirstLabel => 'またはログインせずに試す';
+
+  @override
+  String get sourceApiPill => 'API';
+
+  @override
+  String get sourcePhysicalPill => '実物';
+
+  @override
+  String get optionalDetailsLabel => '任意の詳細';
+
+  @override
+  String get addToShowcaseButton => 'バインダーに追加';
+
+  @override
+  String get navProfile => 'プロフィール';
+
+  @override
+  String get searchByTextButton => 'テキスト検索';
+
+  @override
+  String importPendingScansButton(int count) {
+    return 'スキャンした$count枚をバインダーに追加';
+  }
+
+  @override
+  String get addToListTooltip => 'リストに追加';
 }

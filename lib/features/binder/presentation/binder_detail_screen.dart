@@ -478,9 +478,9 @@ class _BinderPages extends ConsumerWidget {
                       : (item) async {
                           await ref
                               .read(binderRepositoryProvider)
-                              .moveItemToTrash(item.id);
+                              .deleteItem(item.id);
                           ref.invalidate(binderItemsProvider(binder.id));
-                          ref.invalidate(trashedItemsProvider);
+                          ref.invalidate(bindersProvider);
                           ref.invalidate(portfolioValuationProvider);
                           ref.invalidate(deckInventoryMatchProvider);
                           if (context.mounted) {
@@ -488,29 +488,9 @@ class _BinderPages extends ConsumerWidget {
                               ..clearSnackBars()
                               ..showSnackBar(
                                 SnackBar(
-                                  duration: const Duration(seconds: 4),
+                                  duration: const Duration(seconds: 3),
                                   persist: false,
-                                  content: Text(
-                                    l10n.movedToTrashMessage(item.name),
-                                  ),
-                                  action: SnackBarAction(
-                                    label: l10n.undoButton,
-                                    onPressed: () async {
-                                      await ref
-                                          .read(binderRepositoryProvider)
-                                          .restoreItemFromTrash(item.id);
-                                      ref.invalidate(
-                                        binderItemsProvider(binder.id),
-                                      );
-                                      ref.invalidate(trashedItemsProvider);
-                                      ref.invalidate(
-                                        portfolioValuationProvider,
-                                      );
-                                      ref.invalidate(
-                                        deckInventoryMatchProvider,
-                                      );
-                                    },
-                                  ),
+                                  content: Text(l10n.saved),
                                 ),
                               );
                           }

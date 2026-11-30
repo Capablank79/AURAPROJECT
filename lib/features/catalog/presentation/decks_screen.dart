@@ -18,12 +18,11 @@ class DecksScreen extends ConsumerStatefulWidget {
 }
 
 class _DecksScreenState extends ConsumerState<DecksScreen> {
-  String? _selectedDeckId;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final decksAsync = ref.watch(decksProvider);
+    final selectedDeckId = ref.watch(selectedDeckIdProvider);
     final matchAsync = ref.watch(deckInventoryMatchProvider);
 
     return decksAsync.when(
@@ -33,7 +32,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
         final selected = decks.isEmpty
             ? null
             : decks.firstWhere(
-                (d) => d.id == _selectedDeckId,
+                (d) => d.id == selectedDeckId,
                 orElse: () => decks.first,
               );
         final match =
@@ -93,8 +92,9 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
                         child: ChoiceChip(
                           label: Text('${deck.title} (${deck.totalCards})'),
                           selected: selected?.id == deck.id,
-                          onSelected: (_) =>
-                              setState(() => _selectedDeckId = deck.id),
+                          onSelected: (_) => ref
+                              .read(selectedDeckIdProvider.notifier)
+                              .select(deck.id),
                         ),
                       ),
                   ],
@@ -113,7 +113,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
                         .read(decksProvider.notifier)
                         .deleteDeck(selected.id);
                     if (mounted) {
-                      setState(() => _selectedDeckId = null);
+                      ref.read(selectedDeckIdProvider.notifier).select(null);
                     }
                   },
                 ),
@@ -208,7 +208,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
       ),
     );
     if (created != null && mounted) {
-      setState(() => _selectedDeckId = created.id);
+      ref.read(selectedDeckIdProvider.notifier).select(created.id);
     }
   }
 

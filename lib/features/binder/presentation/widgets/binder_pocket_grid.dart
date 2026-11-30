@@ -6,6 +6,7 @@ import '../../../../core/theme/aura_colors.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../providers/binder_providers.dart';
+import 'holo_foil_card_widget.dart';
 
 class BinderPocketGrid extends StatefulWidget {
   const BinderPocketGrid({
@@ -258,20 +259,28 @@ class _OccupiedPocketTile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (!item.imageUrl.startsWith('mock://'))
-                  Image.network(
-                    item.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => AuraCardCrestPlaceholder(
-                      name: item.name,
-                      compact: true,
-                    ),
-                  )
-                else
-                  AuraCardCrestPlaceholder(name: item.name, compact: true),
+            child: RepaintBoundary(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  HoloFoilImageEffect(
+                    enabled: item.isFoil,
+                    tiltX: 0.14,
+                    tiltY: -0.12,
+                    child: !item.imageUrl.startsWith('mock://')
+                        ? Image.network(
+                            item.imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => AuraCardCrestPlaceholder(
+                              name: item.name,
+                              compact: true,
+                            ),
+                          )
+                        : AuraCardCrestPlaceholder(
+                            name: item.name,
+                            compact: true,
+                          ),
+                  ),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(
@@ -296,6 +305,14 @@ class _OccupiedPocketTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (item.isFoil)
+                  const HoloFoilSpecularLayer(
+                    tiltX: 0.12,
+                    tiltY: -0.10,
+                    topRadius: 12,
+                    bottomRadius: 12,
+                    showBorder: false,
+                  ),
                 Positioned(
                   left: 5,
                   top: 5,
@@ -367,6 +384,7 @@ class _OccupiedPocketTile extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),

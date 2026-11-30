@@ -14,6 +14,7 @@ abstract interface class DeckRepository {
     required String cardName,
     int cost = 2,
     double estimatedUnitUsd = 4.5,
+    String? imageUrl,
   });
 
   Future<DeckModel> updateCardQuantity({

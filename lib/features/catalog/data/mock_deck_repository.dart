@@ -37,6 +37,7 @@ class MockDeckRepository implements DeckRepository {
     required String cardName,
     int cost = 2,
     double estimatedUnitUsd = 4.5,
+    String? imageUrl,
   }) async {
     final index = _decks.indexWhere((d) => d.id == deckId);
     if (index == -1) {
@@ -52,6 +53,7 @@ class MockDeckRepository implements DeckRepository {
       final entry = updatedEntries[existingIdx];
       updatedEntries[existingIdx] = entry.copyWith(
         quantity: entry.quantity + 1,
+        imageUrl: entry.imageUrl ?? imageUrl,
       );
     } else {
       updatedEntries.add(
@@ -60,6 +62,7 @@ class MockDeckRepository implements DeckRepository {
           quantity: 1,
           cost: cost,
           estimatedUnitUsd: estimatedUnitUsd,
+          imageUrl: imageUrl,
         ),
       );
     }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../theme/aura_colors.dart';
 
-enum AuraNavTab { showcases, search, decks, settings }
+enum AuraNavTab { showcases, scanner, settings }
 
 class AuraBottomBar extends StatelessWidget {
   const AuraBottomBar({
@@ -44,27 +44,18 @@ class AuraBottomBar extends StatelessWidget {
               ),
               Expanded(
                 child: _NavTabButton(
-                  icon: Icons.search,
-                  activeIcon: Icons.search,
-                  label: l10n.modeSearchLabel,
-                  selected: activeTab == AuraNavTab.search,
-                  onTap: () => onSelected(AuraNavTab.search),
+                  icon: Icons.qr_code_scanner,
+                  activeIcon: Icons.qr_code_scanner,
+                  label: l10n.modeScanLabel,
+                  selected: activeTab == AuraNavTab.scanner,
+                  onTap: () => onSelected(AuraNavTab.scanner),
                 ),
               ),
               Expanded(
                 child: _NavTabButton(
-                  icon: Icons.layers_outlined,
-                  activeIcon: Icons.layers,
-                  label: l10n.navDecks,
-                  selected: activeTab == AuraNavTab.decks,
-                  onTap: () => onSelected(AuraNavTab.decks),
-                ),
-              ),
-              Expanded(
-                child: _NavTabButton(
-                  icon: Icons.settings_outlined,
-                  activeIcon: Icons.settings,
-                  label: l10n.navSettings,
+                  icon: Icons.person_outline,
+                  activeIcon: Icons.person,
+                  label: l10n.navProfile,
                   selected: activeTab == AuraNavTab.settings,
                   onTap: () => onSelected(AuraNavTab.settings),
                 ),

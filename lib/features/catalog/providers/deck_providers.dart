@@ -9,6 +9,18 @@ final deckRepositoryProvider = Provider<DeckRepository>(
   (ref) => MockDeckRepository(),
 );
 
+final selectedDeckIdProvider =
+    NotifierProvider<SelectedDeckIdController, String?>(
+      SelectedDeckIdController.new,
+    );
+
+class SelectedDeckIdController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? deckId) => state = deckId;
+}
+
 final decksProvider = AsyncNotifierProvider<DecksController, List<DeckModel>>(
   DecksController.new,
 );
@@ -41,12 +53,14 @@ class DecksController extends AsyncNotifier<List<DeckModel>> {
     required String cardName,
     int cost = 2,
     double estimatedUnitUsd = 4.5,
+    String? imageUrl,
   }) async {
     await ref.read(deckRepositoryProvider).addCard(
       deckId: deckId,
       cardName: cardName,
       cost: cost,
       estimatedUnitUsd: estimatedUnitUsd,
+      imageUrl: imageUrl,
     );
     state = AsyncData(await ref.read(deckRepositoryProvider).getDecks());
   }

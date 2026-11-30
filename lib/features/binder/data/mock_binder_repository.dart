@@ -200,17 +200,19 @@ class MockBinderRepository implements BinderRepository {
     }
 
     final delta = newMaxSlots - current.maxSlots;
-    if (delta > 0 && !_profile.isPro && !_profile.isAdmin) {
-      if (_profile.availableSlots < delta) {
-        throw const BinderCapacityException();
+    if (!_profile.isPro && !_profile.isAdmin) {
+      if (delta > 0) {
+        if (_profile.availableSlots < delta) {
+          throw const BinderCapacityException();
+        }
+        _profile = _profile.copyWith(
+          availableSlots: _profile.availableSlots - delta,
+        );
+      } else if (delta < 0) {
+        _profile = _profile.copyWith(
+          availableSlots: _profile.availableSlots + (-delta),
+        );
       }
-      _profile = _profile.copyWith(
-        availableSlots: _profile.availableSlots - delta,
-      );
-    } else if (delta < 0) {
-      _profile = _profile.copyWith(
-        availableSlots: _profile.availableSlots + (-delta),
-      );
     }
 
     final updated = current.copyWith(
@@ -230,7 +232,7 @@ class MockBinderRepository implements BinderRepository {
     final current = _binders[index];
     final occupied = _items.where((item) => item.binderId == binderId).length;
     final released = current.maxSlots - occupied;
-    if (released > 0) {
+    if (released > 0 && !_profile.isPro && !_profile.isAdmin) {
       _profile = _profile.copyWith(
         availableSlots: _profile.availableSlots + released,
       );
@@ -248,7 +250,7 @@ class MockBinderRepository implements BinderRepository {
     }
     final removed = _binders.removeAt(index);
     _items.removeWhere((item) => item.binderId == binderId);
-    if (removed.maxSlots > 0) {
+    if (removed.maxSlots > 0 && !_profile.isPro && !_profile.isAdmin) {
       _profile = _profile.copyWith(
         availableSlots: _profile.availableSlots + removed.maxSlots,
       );
@@ -298,6 +300,59 @@ class MockBinderRepository implements BinderRepository {
     );
     _items.add(saved);
     return saved;
+  }
+
+  @override
+  Future<List<ItemModel>> insertItemsBatch({
+    required String binderId,
+    required List<ItemModel> items,
+  }) async {
+    if (items.isEmpty) return const [];
+    final binder = await _requireBinder(binderId);
+    final occupied = _items
+        .where((current) => current.binderId == binderId)
+        .map((current) => current.positionIndex)
+        .toSet();
+    final freePositions = <int>[
+      for (var pos = 0; pos < binder.maxSlots; pos++)
+        if (!occupied.contains(pos)) pos,
+    ];
+    if (freePositions.length < items.length) {
+      throw const BinderCapacityException();
+    }
+    for (final item in items) {
+      if (item.collectionCode != binder.collectionCode) {
+        throw CollectionMismatchException(
+          expectedCollectionCode: binder.collectionCode,
+          actualCollectionCode: item.collectionCode,
+        );
+      }
+    }
+    final batch = <ItemModel>[];
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      batch.add(
+        ItemModel(
+          id: item.id,
+          binderId: binderId,
+          userId: binder.userId,
+          collectionCode: item.collectionCode,
+          sourceType: item.sourceType,
+          externalId: item.externalId,
+          name: item.name,
+          imageUrl: item.imageUrl,
+          isFoil: item.isFoil,
+          condition: item.condition,
+          estimatedPrice: item.estimatedPrice,
+          positionIndex: freePositions[i],
+          metadata: item.metadata,
+          notes: item.notes,
+          createdAt: item.createdAt,
+        ),
+      );
+    }
+    _items.addAll(batch);
+    return batch;
   }
 
   @override
@@ -365,7 +420,7 @@ class MockBinderRepository implements BinderRepository {
 
   @override
   Future<void> deleteItem(String itemId) async {
-    await moveItemToTrash(itemId);
+    _items.removeWhere((item) => item.id == itemId);
   }
 
   @override

@@ -379,5 +379,113 @@
   "tradeContactHint": "Visível nas suas vitrines públicas para combinar trocas ou vendas",
   "contactSellerButton": "Contatar ({handle})",
   "contactCopiedMessage": "Contato «{handle}» copiado.",
-  "costBasisLabel": "Custo de aquisição"
+  "costBasisLabel": "Custo de aquisição",
+  "preGraderTitle": "Pré-Grader PSA / BGS",
+  "preGraderSubtitle": "Meça a centralização da sua carta com guias de precisão antes de enviar para graduação.",
+  "preGraderOpenButton": "Medir Centralização (PSA / BGS)",
+  "graderQuotaRemaining": "{remaining} / {total} análises grátis hoje",
+  "graderQuotaUnlimited": "Análises ilimitadas (Pro)",
+  "graderQuotaExhaustedTitle": "Limite diário atingido",
+  "graderQuotaExhaustedMessage": "Você usou suas 2 análises gratuitas de hoje. Ative o Aura Pro Anual para medições ilimitadas.",
+  "graderSampleButton": "Carta de Exemplo",
+  "graderCalibrateHint": "Alinhe a moldura ciano (borda física) e a dourada (borda impressa).",
+  "graderModeCalibrate": "Calibrar",
+  "graderModeZoom": "Lupa / Zoom",
+  "graderOuterBorder": "Moldura Externa",
+  "graderInnerBorder": "Moldura Interna",
+  "graderEvaluateButton": "Calcular Centralização",
+  "graderHorizontalAxis": "Eixo Horizontal (Esq / Dir)",
+  "graderVerticalAxis": "Eixo Vertical (Sup / Inf)",
+  "graderPsa10": "Candidata a PSA 10 Gem Mint",
+  "graderPsa9": "Candidata a PSA 9 Mint",
+  "graderPsa8": "Candidata a PSA 8 NM-MT",
+  "graderPsa7": "PSA 7 ou inferior",
+  "graderBgs10Black": "BGS 10 Black Label",
+  "graderBgs10Pristine": "BGS 10 Pristine",
+  "graderBgs95": "BGS 9.5 Gem Mint",
+  "graderBgs9": "BGS 9 Mint",
+  "graderBgs85": "BGS 8.5 ou inferior",
+  "graderShareResultButton": "Compartilhar Resultado",
+  "graderShareMessage": "Pré-Grade AuraDeck: {psa} · {bgs} (H: {h}, V: {v})",
+  "graderDisclaimer": "Medição geométrica orientativa. Não substitui uma avaliação oficial da PSA ou Beckett (BGS).",
+  "graderEdgeLeft": "Esq",
+  "graderEdgeTop": "Sup",
+  "graderEdgeRight": "Dir",
+  "graderEdgeBottom": "Inf",
+  "goldfishButton": "Testar Mão (Goldfish)",
+  "goldfishTitle": "Modo Deck Fantasma",
+  "goldfishTurnLabel": "Turno {turn}",
+  "goldfishMulliganCount": "Mulligan #{count}",
+  "goldfishLibraryCount": "Deck: {count}",
+  "goldfishHandTitle": "Mão ({count})",
+  "goldfishFieldTitle": "Campo ({count})",
+  "goldfishNextTurnButton": "Próximo turno (+1)",
+  "goldfishMulliganButton": "Mulligan (7)",
+  "goldfishNewHandButton": "Reiniciar",
+  "goldfishKeyCardLabel": "Carta-chave (probabilidade)",
+  "goldfishNextDrawChance": "Próximo saque: {next}% · Próx. 3 turnos: {three}%",
+  "goldfishTapToPlayHint": "Toque em uma carta da mão para baixá-la no campo.",
+  "goldfishEmptyDeck": "Adicione cartas a este deck para testar mãos iniciais.",
+  "liveAutoScanActive": "Escaneamento ao vivo ativo — aponte para a carta",
+  "sendToShowcaseTooltip": "Enviar para vitrina",
+  "sentToShowcaseMessage": "{card} enviada para {binder}",
+  "@sentToShowcaseMessage": {
+    "placeholders": {
+      "card": {"type": "String"},
+      "binder": {"type": "String"}
+    }
+  },
+  "tryScannerGuestButton": "Testar Scanner e Montar Deck (Sem conta)",
+  "provisionalDeckTitle": "Deck Provisório",
+  "provisionalDeckWarning": "Deck temporário: se sair sem salvar e entrar, ele será perdido.",
+  "saveDeckToAccountButton": "Salvar Deck na Minha Conta",
+  "discardProvisionalDeckButton": "Não salvar",
+  "scanHistoryTitle": "Histórico de Scans",
+  "scanHistoryEmpty": "Escaneie cartas para ver preços e traduções sem usar espaços.",
+  "translateEffectButton": "Traduzir efeito offline",
+  "scanQueueReadyLabel": "{count} prontas",
+  "@scanQueueReadyLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scanMoreCardsButton": "Abrir câmera para escanear",
+  "foilDetectedBadge": "✨ BRILHANTE (FOIL)",
+  "scanAnotherButton": "Escanear outra",
+  "cardsCountLabel": "{count} cartas",
+  "@cardsCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discardDeckConfirm": "Descartar estas {count} cartas escaneadas? Elas serão perdidas se você sair sem salvar.",
+  "@discardDeckConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "clearHistoryConfirm": "Limpar todo o histórico de scans?",
+  "clearHistoryTooltip": "Limpar histórico",
+  "saveDeckLoggedInButton": "Salvar na minha conta",
+  "mvpPieceLabel": "Peça top: {name}",
+  "@mvpPieceLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "onlineSearchHint": "Sol Ring, Pikachu, Blue-Eyes...",
+  "orExploreFirstLabel": "ou explore primeiro",
+  "sourceApiPill": "API",
+  "sourcePhysicalPill": "Física",
+  "optionalDetailsLabel": "Detalhes opcionais",
+  "addToShowcaseButton": "Adicionar à vitrina",
+  "navProfile": "Perfil",
+  "searchByTextButton": "Busca por texto",
+  "importPendingScansButton": "Adicionar {count} cartas escaneadas à vitrina",
+  "@importPendingScansButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addToListTooltip": "Adicionar à lista"
 }

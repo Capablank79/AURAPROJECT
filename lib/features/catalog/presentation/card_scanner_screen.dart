@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../core/collections/collection_registry.dart';
 import '../../../core/services/ml_kit_service.dart';
@@ -15,17 +12,23 @@ import '../../../core/utils/card_art_hasher.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/catalog_repository.dart';
 import '../providers/catalog_providers.dart';
+import '../providers/scan_history_provider.dart';
+import 'widgets/scan_history_sheet.dart';
 import 'widgets/scanner_ar_hud.dart';
 
 class CardScannerScreen extends ConsumerStatefulWidget {
   const CardScannerScreen({
     required this.collectionLabel,
     this.provider,
+    this.onCardAdded,
+    this.initialAddedCount = 0,
     super.key,
   });
 
   final String collectionLabel;
   final CatalogProvider? provider;
+  final Future<void> Function(CatalogResult card)? onCardAdded;
+  final int initialAddedCount;
 
   @override
   ConsumerState<CardScannerScreen> createState() => _CardScannerScreenState();
@@ -40,37 +43,72 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
   bool _cameraUnavailable = false;
 
   DateTime _lastStreamCheck = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _rateLimitUntil = DateTime.fromMillisecondsSinceEpoch(0);
   String? _pendingStableTitle;
   int _stabilityHits = 0;
 
   List<CatalogResult> _detectedCandidates = const [];
   CardScanMatch? _detectedMatch;
   String? _proofImageUrl;
+  int _sessionAddedCount = 0;
   int? _capturedArtHash;
+  bool _detectedFoil = false;
+  bool _disposingCamera = false;
+  bool _isDisposed = false;
+  bool _initializingCamera = false;
 
   @override
   void initState() {
     super.initState();
+    _sessionAddedCount = widget.initialAddedCount;
     WidgetsBinding.instance.addObserver(this);
     _initCamera();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
-      return;
-    }
-    if (state == AppLifecycleState.inactive) {
-      _stopStreamSafely();
-      controller.dispose();
-      _controller = null;
-    } else if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused) {
+      _disposeCameraSafely();
+    } else if (state == AppLifecycleState.resumed &&
+        _controller == null &&
+        !_disposingCamera) {
       _initCamera();
     }
   }
 
+  Future<void> _disposeCameraSafely() async {
+    final controller = _controller;
+    if (controller == null || _disposingCamera) return;
+    _disposingCamera = true;
+    _isDisposed = true;
+    _controller = null;
+    if (mounted) {
+      setState(() {});
+    }
+    try {
+      await _stopStreamSafelyFor(controller);
+      await controller.dispose();
+    } catch (_) {
+    } finally {
+      _disposingCamera = false;
+    }
+  }
+
+  Future<void> _stopStreamSafelyFor(CameraController controller) async {
+    if (_streaming) {
+      try {
+        await controller.stopImageStream();
+      } catch (_) {}
+      _streaming = false;
+    }
+  }
+
   Future<void> _initCamera() async {
+    if (_initializingCamera || _disposingCamera || _controller != null) {
+      return;
+    }
+    _initializingCamera = true;
     try {
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
@@ -98,6 +136,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       }
       setState(() {
         _controller = controller;
+        _isDisposed = false;
         _initializing = false;
         _cameraUnavailable = false;
       });
@@ -108,6 +147,8 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       _markCameraUnavailable();
     } on PlatformException {
       _markCameraUnavailable();
+    } finally {
+      _initializingCamera = false;
     }
   }
 
@@ -153,7 +194,8 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       return;
     }
     final now = DateTime.now();
-    if (now.difference(_lastStreamCheck).inMilliseconds < 450) {
+    if (now.isBefore(_rateLimitUntil) ||
+        now.difference(_lastStreamCheck).inMilliseconds < 450) {
       return;
     }
     _lastStreamCheck = now;
@@ -164,7 +206,8 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
     }
     _processing = true;
     try {
-      final dHash = image.planes.isNotEmpty
+      final hasY = image.planes.isNotEmpty;
+      final dHash = hasY
           ? CardArtHasher.computeLuminanceDHash(
               yPlane: image.planes.first.bytes,
               width: image.width,
@@ -172,12 +215,26 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
               bytesPerRow: image.planes.first.bytesPerRow,
             )
           : 0;
+      final detectedFoil = hasY
+          ? CardArtHasher.detectFoilFromYPlane(
+              yPlane: image.planes.first.bytes,
+              width: image.width,
+              height: image.height,
+              bytesPerRow: image.planes.first.bytesPerRow,
+            )
+          : false;
+      final sensorOrientation =
+          _controller?.description.sensorOrientation ?? 0;
+      final isRotated = sensorOrientation == 90 || sensorOrientation == 270;
+      final logicalFrameSize = isRotated
+          ? Size(image.height.toDouble(), image.width.toDouble())
+          : Size(image.width.toDouble(), image.height.toDouble());
       final lang = Localizations.localeOf(context).languageCode;
       final match = await ref
           .read(mlKitServiceProvider)
           .extractCardDataFromInputImage(
             inputImage,
-            frameSize: Size(image.width.toDouble(), image.height.toDouble()),
+            frameSize: logicalFrameSize,
             languageCode: lang,
           );
       if (!mounted || match.title.isEmpty) {
@@ -202,6 +259,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       await _resolveCatalogCandidates(
         match,
         artHash: dHash,
+        detectedFoil: detectedFoil,
         silent: true,
       );
     } finally {
@@ -241,7 +299,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller?.dispose();
+    _disposeCameraSafely();
     super.dispose();
   }
 
@@ -249,12 +307,54 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = _controller;
-    final hasPreview = controller != null && controller.value.isInitialized;
+    final hasPreview =
+        controller != null &&
+        controller.value.isInitialized &&
+        !_isDisposed &&
+        !_disposingCamera &&
+        mounted;
     final locked = _detectedCandidates.isNotEmpty && _detectedMatch != null;
 
     return Scaffold(
       backgroundColor: AuraColors.obsidianVoid,
-      appBar: AppBar(title: Text(l10n.scannerHeadline(widget.collectionLabel))),
+      appBar: AppBar(
+        title: Text(l10n.scannerHeadline(widget.collectionLabel)),
+        actions: [
+          IconButton(
+            tooltip: l10n.scanHistoryTitle,
+            icon: const Icon(Icons.history),
+            onPressed: () async {
+              await _stopStreamSafely();
+              if (!context.mounted) return;
+              await showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => ScanHistorySheet(
+                  onPromoteCard: widget.onCardAdded,
+                ),
+              );
+              if (mounted && _detectedCandidates.isEmpty && !_isDisposed) {
+                await _startOpticalStream();
+              }
+            },
+          ),
+          if (_sessionAddedCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Center(
+                child: Chip(
+                  label: Text(
+                    '+$_sessionAddedCount',
+                    style: const TextStyle(
+                      color: AuraColors.emeraldAura,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -301,6 +401,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
                 candidates: _detectedCandidates,
                 scanMatch: _detectedMatch!,
                 hasProofPhoto: _proofImageUrl != null,
+                detectedFoil: _detectedFoil,
                 onConfirm: _confirmSelection,
                 onRescan: () async {
                   setState(() {
@@ -319,24 +420,42 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.scannerGuideHint,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: AuraColors.mutedText),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: _processing || !hasPreview
-                          ? null
-                          : () => _capture(silent: false),
-                      icon: const Icon(Icons.camera_alt_outlined),
-                      label: Text(l10n.captureCardButton),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: _processing ? null : _pickFromGallery,
-                      icon: const Icon(Icons.photo_library_outlined),
-                      label: Text(l10n.galleryButton),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AuraColors.emeraldAura.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AuraColors.emeraldAura.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.sensors,
+                            size: 18,
+                            color: AuraColors.emeraldAura,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              _streaming
+                                  ? l10n.liveAutoScanActive
+                                  : l10n.scannerGuideHint,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AuraColors.emeraldAura,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -347,97 +466,10 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
     );
   }
 
-  Future<void> _capture({required bool silent}) async {
-    final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
-      return;
-    }
-    setState(() => _processing = true);
-    try {
-      await _stopStreamSafely();
-      final file = await controller.takePicture();
-      await _processImagePath(file.path, silent: silent);
-    } on CameraException {
-      if (!silent) {
-        _showNoTextMessage();
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _processing = false);
-      }
-    }
-  }
-
-  Future<void> _pickFromGallery() async {
-    setState(() => _processing = true);
-    try {
-      final image = await ref
-          .read(imagePickerProvider)
-          .pickImage(source: ImageSource.gallery, imageQuality: 95);
-      if (image != null) {
-        await _processImagePath(image.path, silent: false);
-      }
-    } on PlatformException {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.imagePermissionError)));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _processing = false);
-      }
-    }
-  }
-
-  Future<void> _processImagePath(String path, {required bool silent}) async {
-    final locale = Localizations.localeOf(context).languageCode;
-    var match = await ref
-        .read(mlKitServiceProvider)
-        .extractCardDataFromImage(path, languageCode: locale);
-    if (match.title.isEmpty && !silent) {
-      final fallback = await ref
-          .read(cardTextExtractorProvider)
-          .extractSuggestedTitle(path);
-      if (fallback != null && fallback.isNotEmpty) {
-        match = CardScanMatch(title: fallback);
-      }
-    }
-    if (!mounted) {
-      return;
-    }
-    if (match.title.isEmpty) {
-      if (!silent) {
-        _showNoTextMessage();
-      }
-      return;
-    }
-    final savedProof = await _storeProofSnapshot(path);
-    await _resolveCatalogCandidates(
-      match,
-      proofUrl: savedProof,
-      silent: silent,
-    );
-  }
-
-  Future<String?> _storeProofSnapshot(String path) async {
-    try {
-      final webp = await ref.read(imageCompressorProvider).compressToWebp(path);
-      return await ref
-          .read(mediaStorageServiceProvider)
-          .storeWebp(
-            bytes: webp,
-            fileName: 'scan_proof_${DateTime.now().millisecondsSinceEpoch}',
-          );
-    } catch (_) {
-      return null;
-    }
-  }
-
   Future<void> _resolveCatalogCandidates(
     CardScanMatch match, {
     int? artHash,
+    bool detectedFoil = false,
     String? proofUrl,
     required bool silent,
   }) async {
@@ -456,14 +488,23 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
             match,
             capturedArtHash: artHash,
           );
+          if (ranked.isNotEmpty) {
+            ref.read(scanHistoryProvider.notifier).recordScan(ranked.first);
+          }
           setState(() {
             _detectedCandidates = ranked;
             _detectedMatch = match;
             _capturedArtHash = artHash;
+            _detectedFoil = detectedFoil;
             _proofImageUrl = proofUrl;
           });
           return;
         }
+      } on CatalogRepositoryException catch (error) {
+        if (error.type == CatalogErrorType.rateLimited) {
+          _rateLimitUntil = DateTime.now().add(const Duration(seconds: 8));
+        }
+        if (silent) return;
       } catch (_) {
         if (silent) {
           return;
@@ -475,7 +516,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
     }
   }
 
-  void _confirmSelection(CatalogResult selected, bool isFoil) {
+  Future<void> _confirmSelection(CatalogResult selected, bool isFoil) async {
     final match = _detectedMatch;
     final enrichedMeta = <String, dynamic>{
       ...selected.metadata,
@@ -497,16 +538,29 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
           : selected.estimatedPrice,
       metadata: enrichedMeta,
     );
-    Navigator.of(context).pop(enriched);
-  }
-
-  void _showNoTextMessage() {
-    if (!mounted) {
+    if (widget.onCardAdded != null) {
+      await widget.onCardAdded!(enriched);
+      if (!mounted) {
+        return;
+      }
+      HapticFeedback.lightImpact();
+      setState(() {
+        _sessionAddedCount++;
+        _detectedCandidates = const [];
+        _detectedMatch = null;
+        _proofImageUrl = null;
+        _pendingStableTitle = null;
+        _stabilityHits = 0;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(milliseconds: 1200),
+          content: Text('${enriched.name} (+$_sessionAddedCount)'),
+        ),
+      );
+      await _startOpticalStream();
       return;
     }
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.ocrNoTextDetected)));
+    Navigator.of(context).pop(enriched);
   }
 }

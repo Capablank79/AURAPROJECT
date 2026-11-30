@@ -231,7 +231,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseObjectTypeSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Registra tus piezas con fotografía optimizada en formato WebP.'**
+  /// **'Guarda fotos ligeras y nítidas de tus piezas sin ocupar de más en tu teléfono.'**
   String get chooseObjectTypeSubtitle;
 
   /// No description provided for @selectCardGameLabel.
@@ -405,13 +405,13 @@ abstract class AppLocalizations {
   /// No description provided for @includesManualWebp.
   ///
   /// In es, this message translates to:
-  /// **'Registro fotográfico optimizado WebP + lectura local de título'**
+  /// **'Fotos optimizadas + lectura automática del título desde tu cámara'**
   String get includesManualWebp;
 
   /// No description provided for @includesSingleCollectionRule.
   ///
   /// In es, this message translates to:
-  /// **' Exclusiva para piezas de {collection} (sin mezclas)'**
+  /// **'Exclusiva para piezas de {collection} (sin mezclas)'**
   String includesSingleCollectionRule(String collection);
 
   /// No description provided for @namedCollectionSuggestion.
@@ -429,7 +429,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstBinderNameHint.
   ///
   /// In es, this message translates to:
-  /// **'Ej. Mis Commanders favoritos'**
+  /// **'Ej. Mi colección principal'**
   String get firstBinderNameHint;
 
   /// No description provided for @pokemonBinderSuggestion.
@@ -441,7 +441,7 @@ abstract class AppLocalizations {
   /// No description provided for @magicBinderSuggestion.
   ///
   /// In es, this message translates to:
-  /// **'Mis Commanders favoritos'**
+  /// **'Mi colección de Magic'**
   String get magicBinderSuggestion;
 
   /// No description provided for @customBinderSuggestion.
@@ -1425,7 +1425,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerCameraFallback.
   ///
   /// In es, this message translates to:
-  /// **'Cámara no disponible en este dispositivo. Usa la galería para probar el escáner.'**
+  /// **'Cámara no disponible en este dispositivo.'**
   String get scannerCameraFallback;
 
   /// No description provided for @scannerGuideHint.
@@ -1449,7 +1449,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicPreviewButton.
   ///
   /// In es, this message translates to:
-  /// **'Vista Previa Pública'**
+  /// **'Entrar rápido con Google'**
   String get publicPreviewButton;
 
   /// No description provided for @valuationPanelTitle.
@@ -2151,31 +2151,31 @@ abstract class AppLocalizations {
   /// No description provided for @scannerZoneSetLabel.
   ///
   /// In es, this message translates to:
-  /// **'SET · N.º'**
+  /// **'EDICIÓN · N.º'**
   String get scannerZoneSetLabel;
 
   /// No description provided for @scannerStreamActiveBadge.
   ///
   /// In es, this message translates to:
-  /// **'⚡ STREAM ÓPTICO EN VIVO'**
+  /// **'⚡ DETECCIÓN AUTOMÁTICA ACTIVA'**
   String get scannerStreamActiveBadge;
 
   /// No description provided for @scannerVariantSelectorLabel.
   ///
   /// In es, this message translates to:
-  /// **'Ediciones detectadas ({count})'**
+  /// **'Elige la edición correcta ({count})'**
   String scannerVariantSelectorLabel(int count);
 
   /// No description provided for @scannerCenteringLabel.
   ///
   /// In es, this message translates to:
-  /// **'Pre-Grading · Centrado {ratio} ({grade})'**
+  /// **'Estado estimado · Centrado {ratio} ({grade})'**
   String scannerCenteringLabel(String ratio, String grade);
 
   /// No description provided for @proofSnapshotSavedBadge.
   ///
   /// In es, this message translates to:
-  /// **'📸 Evidencia física capturada'**
+  /// **'📸 Foto real guardada'**
   String get proofSnapshotSavedBadge;
 
   /// No description provided for @viewOfficialArtToggle.
@@ -2381,6 +2381,468 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Costo adquisición'**
   String get costBasisLabel;
+
+  /// No description provided for @preGraderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pre-Grader PSA / BGS'**
+  String get preGraderTitle;
+
+  /// No description provided for @preGraderSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mide el centrado de tu carta con guías de precisión antes de enviarla a gradear.'**
+  String get preGraderSubtitle;
+
+  /// No description provided for @preGraderOpenButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Medir centrado (PSA / BGS)'**
+  String get preGraderOpenButton;
+
+  /// No description provided for @graderQuotaRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'{remaining} / {total} análisis gratis hoy'**
+  String graderQuotaRemaining(int remaining, int total);
+
+  /// No description provided for @graderQuotaUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Análisis ilimitados (Pro)'**
+  String get graderQuotaUnlimited;
+
+  /// No description provided for @graderQuotaExhaustedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite diario alcanzado'**
+  String get graderQuotaExhaustedTitle;
+
+  /// No description provided for @graderQuotaExhaustedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste tus 2 pre-gradeos gratuitos de hoy. Activa Aura Pro Anual para análisis ilimitados.'**
+  String get graderQuotaExhaustedMessage;
+
+  /// No description provided for @graderSampleButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de Muestra'**
+  String get graderSampleButton;
+
+  /// No description provided for @graderCalibrateHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Alinea el marco cian (borde físico) y el dorado (marco impreso).'**
+  String get graderCalibrateHint;
+
+  /// No description provided for @graderModeCalibrate.
+  ///
+  /// In es, this message translates to:
+  /// **'Calibrar'**
+  String get graderModeCalibrate;
+
+  /// No description provided for @graderModeZoom.
+  ///
+  /// In es, this message translates to:
+  /// **'Lupa / Zoom'**
+  String get graderModeZoom;
+
+  /// No description provided for @graderOuterBorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Marco Exterior'**
+  String get graderOuterBorder;
+
+  /// No description provided for @graderInnerBorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Marco Interior'**
+  String get graderInnerBorder;
+
+  /// No description provided for @graderEvaluateButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Calcular Centrado'**
+  String get graderEvaluateButton;
+
+  /// No description provided for @graderHorizontalAxis.
+  ///
+  /// In es, this message translates to:
+  /// **'Eje Horizontal (Izq / Der)'**
+  String get graderHorizontalAxis;
+
+  /// No description provided for @graderVerticalAxis.
+  ///
+  /// In es, this message translates to:
+  /// **'Eje Vertical (Sup / Inf)'**
+  String get graderVerticalAxis;
+
+  /// No description provided for @graderPsa10.
+  ///
+  /// In es, this message translates to:
+  /// **'PSA 10 Gem Mint Candidate'**
+  String get graderPsa10;
+
+  /// No description provided for @graderPsa9.
+  ///
+  /// In es, this message translates to:
+  /// **'PSA 9 Mint Candidate'**
+  String get graderPsa9;
+
+  /// No description provided for @graderPsa8.
+  ///
+  /// In es, this message translates to:
+  /// **'PSA 8 NM-MT Candidate'**
+  String get graderPsa8;
+
+  /// No description provided for @graderPsa7.
+  ///
+  /// In es, this message translates to:
+  /// **'PSA 7 o menor'**
+  String get graderPsa7;
+
+  /// No description provided for @graderBgs10Black.
+  ///
+  /// In es, this message translates to:
+  /// **'BGS 10 Black Label'**
+  String get graderBgs10Black;
+
+  /// No description provided for @graderBgs10Pristine.
+  ///
+  /// In es, this message translates to:
+  /// **'BGS 10 Pristine'**
+  String get graderBgs10Pristine;
+
+  /// No description provided for @graderBgs95.
+  ///
+  /// In es, this message translates to:
+  /// **'BGS 9.5 Gem Mint'**
+  String get graderBgs95;
+
+  /// No description provided for @graderBgs9.
+  ///
+  /// In es, this message translates to:
+  /// **'BGS 9 Mint'**
+  String get graderBgs9;
+
+  /// No description provided for @graderBgs85.
+  ///
+  /// In es, this message translates to:
+  /// **'BGS 8.5 o menor'**
+  String get graderBgs85;
+
+  /// No description provided for @graderShareResultButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir Resultado'**
+  String get graderShareResultButton;
+
+  /// No description provided for @graderShareMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Pre-Gradeo AuraDeck: {psa} · {bgs} (H: {h}, V: {v})'**
+  String graderShareMessage(String psa, String bgs, String h, String v);
+
+  /// No description provided for @graderDisclaimer.
+  ///
+  /// In es, this message translates to:
+  /// **'Medición geométrica orientativa de centrado. No sustituye una calificación oficial de PSA o Beckett (BGS).'**
+  String get graderDisclaimer;
+
+  /// No description provided for @graderEdgeLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Izq'**
+  String get graderEdgeLeft;
+
+  /// No description provided for @graderEdgeTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Sup'**
+  String get graderEdgeTop;
+
+  /// No description provided for @graderEdgeRight.
+  ///
+  /// In es, this message translates to:
+  /// **'Der'**
+  String get graderEdgeRight;
+
+  /// No description provided for @graderEdgeBottom.
+  ///
+  /// In es, this message translates to:
+  /// **'Inf'**
+  String get graderEdgeBottom;
+
+  /// No description provided for @goldfishButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar Mano (Goldfish)'**
+  String get goldfishButton;
+
+  /// No description provided for @goldfishTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo Mazo Fantasma'**
+  String get goldfishTitle;
+
+  /// No description provided for @goldfishTurnLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Turno {turn}'**
+  String goldfishTurnLabel(int turn);
+
+  /// No description provided for @goldfishMulliganCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Mulligan #{count}'**
+  String goldfishMulliganCount(int count);
+
+  /// No description provided for @goldfishLibraryCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Mazo: {count}'**
+  String goldfishLibraryCount(int count);
+
+  /// No description provided for @goldfishHandTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mano ({count})'**
+  String goldfishHandTitle(int count);
+
+  /// No description provided for @goldfishFieldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Campo ({count})'**
+  String goldfishFieldTitle(int count);
+
+  /// No description provided for @goldfishNextTurnButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente turno (+1)'**
+  String get goldfishNextTurnButton;
+
+  /// No description provided for @goldfishMulliganButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Mulligan (7)'**
+  String get goldfishMulliganButton;
+
+  /// No description provided for @goldfishNewHandButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Reiniciar'**
+  String get goldfishNewHandButton;
+
+  /// No description provided for @goldfishKeyCardLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Carta clave (probabilidad)'**
+  String get goldfishKeyCardLabel;
+
+  /// No description provided for @goldfishNextDrawChance.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximo robo: {next}% · Próx. 3 turnos: {three}%'**
+  String goldfishNextDrawChance(String next, String three);
+
+  /// No description provided for @goldfishTapToPlayHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una carta de tu mano para bajarla al campo.'**
+  String get goldfishTapToPlayHint;
+
+  /// No description provided for @goldfishEmptyDeck.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega cartas a este mazo para probar manos iniciales.'**
+  String get goldfishEmptyDeck;
+
+  /// No description provided for @liveAutoScanActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Detección automática activa: mantén la carta firme dentro del marco'**
+  String get liveAutoScanActive;
+
+  /// No description provided for @sendToShowcaseTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a vitrina'**
+  String get sendToShowcaseTooltip;
+
+  /// No description provided for @sentToShowcaseMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'{card} enviada a {binder}'**
+  String sentToShowcaseMessage(String card, String binder);
+
+  /// No description provided for @tryScannerGuestButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar escáner de cartas (Sin cuenta)'**
+  String get tryScannerGuestButton;
+
+  /// No description provided for @provisionalDeckTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mazo temporal'**
+  String get provisionalDeckTitle;
+
+  /// No description provided for @provisionalDeckWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo prueba: estas cartas se borrarán al salir si no las guardas en una cuenta.'**
+  String get provisionalDeckWarning;
+
+  /// No description provided for @saveDeckToAccountButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión y guardar'**
+  String get saveDeckToAccountButton;
+
+  /// No description provided for @discardProvisionalDeckButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar y salir'**
+  String get discardProvisionalDeckButton;
+
+  /// No description provided for @scanHistoryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de Escaneos'**
+  String get scanHistoryTitle;
+
+  /// No description provided for @scanHistoryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás el precio y la traducción de cada carta que escanees, sin ocupar lugar en tus vitrinas.'**
+  String get scanHistoryEmpty;
+
+  /// No description provided for @translateEffectButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Traducir texto (sin internet)'**
+  String get translateEffectButton;
+
+  /// No description provided for @scanQueueReadyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} listas'**
+  String scanQueueReadyLabel(int count);
+
+  /// No description provided for @scanMoreCardsButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir cámara para escanear'**
+  String get scanMoreCardsButton;
+
+  /// No description provided for @foilDetectedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'✨ BRILLANTE (FOIL)'**
+  String get foilDetectedBadge;
+
+  /// No description provided for @scanAnotherButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear otra'**
+  String get scanAnotherButton;
+
+  /// No description provided for @cardsCountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} cartas'**
+  String cardsCountLabel(int count);
+
+  /// No description provided for @discardDeckConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar estas {count} cartas escaneadas? Se perderán si sales sin guardar.'**
+  String discardDeckConfirm(int count);
+
+  /// No description provided for @clearHistoryConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Vaciar todo el historial de escaneos?'**
+  String get clearHistoryConfirm;
+
+  /// No description provided for @clearHistoryTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar historial'**
+  String get clearHistoryTooltip;
+
+  /// No description provided for @saveDeckLoggedInButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en mi cuenta'**
+  String get saveDeckLoggedInButton;
+
+  /// No description provided for @mvpPieceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pieza top: {name}'**
+  String mvpPieceLabel(String name);
+
+  /// No description provided for @onlineSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sol Ring, Pikachu, Blue-Eyes...'**
+  String get onlineSearchHint;
+
+  /// No description provided for @orExploreFirstLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'o explora primero'**
+  String get orExploreFirstLabel;
+
+  /// No description provided for @sourceApiPill.
+  ///
+  /// In es, this message translates to:
+  /// **'API'**
+  String get sourceApiPill;
+
+  /// No description provided for @sourcePhysicalPill.
+  ///
+  /// In es, this message translates to:
+  /// **'Física'**
+  String get sourcePhysicalPill;
+
+  /// No description provided for @optionalDetailsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles opcionales'**
+  String get optionalDetailsLabel;
+
+  /// No description provided for @addToShowcaseButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a vitrina'**
+  String get addToShowcaseButton;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get navProfile;
+
+  /// No description provided for @searchByTextButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda por texto'**
+  String get searchByTextButton;
+
+  /// No description provided for @importPendingScansButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar {count} cartas escaneadas a tu vitrina'**
+  String importPendingScansButton(int count);
+
+  /// No description provided for @addToListTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a la lista'**
+  String get addToListTooltip;
 }
 
 class _AppLocalizationsDelegate

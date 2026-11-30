@@ -9,7 +9,6 @@ import '../../../core/theme/aura_colors.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/providers/auth_providers.dart';
-import '../../binder/presentation/widgets/trash_bin_sheet.dart';
 import '../../binder/providers/binder_providers.dart';
 import 'moderation_sheet.dart';
 import 'widgets/country_currency_card.dart';
@@ -34,7 +33,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final bindersAsync = ref.watch(bindersProvider);
     final authUser = ref.watch(authStateProvider);
     final valuationAsync = ref.watch(portfolioValuationProvider);
-    final trashCount = ref.watch(trashedItemsProvider).valueOrNull?.length ?? 0;
     final locale = ref.watch(appLocaleProvider);
 
     final profile = profileAsync.valueOrNull ?? authUser;
@@ -48,28 +46,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final body = ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.navSettings,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => showTrashBinSheet(context),
-              style: OutlinedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                foregroundColor: trashCount > 0
-                    ? AuraColors.psychicMagenta
-                    : AuraColors.silverMuted,
-              ),
-              icon: const Icon(Icons.delete_outline, size: 17),
-              label: Text(l10n.trashBinCountBadge(trashCount)),
-            ),
-          ],
+        Text(
+          l10n.navSettings,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
         ),
         if (profile != null) ...[
           const SizedBox(height: 8),
@@ -95,19 +76,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             valuation: valuationAsync.valueOrNull,
             binders: bindersAsync.valueOrNull ?? const <BinderModel>[],
           ),
-          const SizedBox(height: 12),
-          SwitchListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            value: profile.isAdmin,
-            title: Text(l10n.adminModeLabel),
-            onChanged: (value) async {
-              await ref
-                  .read(binderRepositoryProvider)
-                  .updateProfileEntitlements(isAdmin: value);
-              ref.invalidate(activeProfileProvider);
-            },
-          ),
           if (profile.isAdmin) ...[
+            const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              value: profile.isAdmin,
+              title: Text(l10n.adminModeLabel),
+              onChanged: (value) async {
+                await ref
+                    .read(binderRepositoryProvider)
+                    .updateProfileEntitlements(isAdmin: value);
+                ref.invalidate(activeProfileProvider);
+              },
+            ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => showModerationSheet(context),

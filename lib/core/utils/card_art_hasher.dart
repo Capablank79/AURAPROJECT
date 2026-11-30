@@ -112,7 +112,8 @@ class CardArtHasher {
         }
       }
       if (targetSet != null && targetSet.isNotEmpty) {
-        final rawSet = (item.metadata['set_code'] ??
+        final rawSet = (item.metadata['setCode'] ??
+                item.metadata['set_code'] ??
                 item.metadata['set'] ??
                 item.metadata['expansion'] ??
                 '')
@@ -136,6 +137,49 @@ class CardArtHasher {
       return cmp != 0 ? cmp : a.originalIndex.compareTo(b.originalIndex);
     });
     return scored.map((e) => e.item).toList();
+  }
+
+  static bool detectFoilFromYPlane({
+    required Uint8List yPlane,
+    required int width,
+    required int height,
+    required int bytesPerRow,
+  }) {
+    if (width < 16 || height < 16 || yPlane.isEmpty) {
+      return false;
+    }
+    final xStart = (width * 0.2).round();
+    final xEnd = (width * 0.8).round();
+    final yStart = (height * 0.2).round();
+    final yEnd = (height * 0.8).round();
+
+    var samples = 0;
+    var specularHits = 0;
+    var highContrastEdges = 0;
+
+    for (var y = yStart; y < yEnd; y += 6) {
+      final rowOffset = y * bytesPerRow;
+      var prev = -1;
+      for (var x = xStart; x < xEnd; x += 6) {
+        final idx = rowOffset + x;
+        if (idx >= yPlane.length) break;
+        final lum = yPlane[idx];
+        samples++;
+        if (lum >= 232) {
+          specularHits++;
+        }
+        if (prev >= 0 && (lum - prev).abs() >= 48) {
+          highContrastEdges++;
+        }
+        prev = lum;
+      }
+    }
+    if (samples == 0) return false;
+    final specularRatio = specularHits / samples;
+    final edgeRatio = highContrastEdges / samples;
+    return specularRatio >= 0.04 &&
+        specularRatio <= 0.42 &&
+        edgeRatio >= 0.08;
   }
 
   static String? _normalizeNumber(String? raw) {

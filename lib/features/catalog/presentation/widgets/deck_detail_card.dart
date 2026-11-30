@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/collections/collection_registry.dart';
 import '../../../../core/models/deck_model.dart';
+import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../binder/providers/binder_providers.dart';
 import '../../providers/deck_providers.dart';
+import '../card_scanner_screen.dart';
+import '../deck_playtester_screen.dart';
 import 'deck_pull_list_sheet.dart';
 
 class DeckDetailCard extends ConsumerStatefulWidget {
@@ -133,6 +138,20 @@ class _DeckDetailCardState extends ConsumerState<DeckDetailCard> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    FilledButton.tonalIcon(
+                      onPressed: () => _scanIntoDeck(context),
+                      icon: const Icon(Icons.qr_code_scanner, size: 17),
+                      label: Text(l10n.modeScanLabel),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => DeckPlaytesterScreen(deck: widget.deck),
+                        ),
+                      ),
+                      icon: const Icon(Icons.casino_outlined, size: 17),
+                      label: Text(l10n.goldfishButton),
+                    ),
                     FilledButton.tonalIcon(
                       onPressed: () => showDeckPullListSheet(
                         context,
@@ -261,6 +280,7 @@ class _DeckDetailCardState extends ConsumerState<DeckDetailCard> {
           if (_matchesFilter(widget.deck.entries[i]))
             _DeckEntryTile(
               deckId: widget.deck.id,
+              gameType: widget.deck.gameType,
               entryIndex: i,
               entry: widget.deck.entries[i],
               locations: widget.inventoryMatch.lookup(
@@ -290,11 +310,34 @@ class _DeckDetailCardState extends ConsumerState<DeckDetailCard> {
       cardName: name,
     );
   }
+
+  Future<void> _scanIntoDeck(BuildContext context) async {
+    final spec = CollectionRegistry.byCode(widget.deck.gameType);
+    final provider = spec.catalogProvider ?? CatalogProvider.scryfall;
+    await Navigator.of(context).push<Object?>(
+      MaterialPageRoute(
+        builder: (_) => CardScannerScreen(
+          collectionLabel: widget.deck.title,
+          provider: provider,
+          initialAddedCount: widget.deck.totalCards,
+          onCardAdded: (card) async {
+            await ref.read(decksProvider.notifier).addCard(
+                  deckId: widget.deck.id,
+                  cardName: card.name,
+                  estimatedUnitUsd: card.estimatedPrice ?? 4.5,
+                  imageUrl: card.imageUrl,
+                );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 class _DeckEntryTile extends ConsumerWidget {
   const _DeckEntryTile({
     required this.deckId,
+    required this.gameType,
     required this.entryIndex,
     required this.entry,
     required this.locations,
@@ -302,6 +345,7 @@ class _DeckEntryTile extends ConsumerWidget {
   });
 
   final String deckId;
+  final String gameType;
   final int entryIndex;
   final DeckCardEntry entry;
   final List<OwnedCardLocation> locations;
@@ -320,6 +364,23 @@ class _DeckEntryTile extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
+              if (entry.imageUrl != null && entry.imageUrl!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Image.network(
+                    entry.imageUrl!,
+                    width: 34,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox(
+                      width: 34,
+                      height: 48,
+                      child: Icon(Icons.style_outlined, size: 18),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               Container(
                 width: 28,
                 height: 28,
@@ -401,6 +462,16 @@ class _DeckEntryTile extends ConsumerWidget {
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
+                tooltip: l10n.sendToShowcaseTooltip,
+                icon: const Icon(
+                  Icons.style_outlined,
+                  size: 19,
+                  color: AuraColors.champagneGold,
+                ),
+                onPressed: () => _sendToShowcase(context, ref),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.remove_circle_outline, size: 19),
                 onPressed: () => ref.read(decksProvider.notifier).updateQuantity(
                   deckId: deckId,
@@ -422,5 +493,64 @@ class _DeckEntryTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _sendToShowcase(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final binders = await ref.read(bindersProvider.future);
+    if (!context.mounted) {
+      return;
+    }
+    if (binders.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.emptyCollectionTitle)),
+      );
+      return;
+    }
+    final matching = binders.where((b) => b.collectionCode == gameType).toList();
+    final target = matching.isNotEmpty ? matching.first : binders.first;
+    final items = await ref.read(binderItemsProvider(target.id).future);
+    final occupied = items.map((e) => e.positionIndex).toSet();
+    var nextPos = 0;
+    while (occupied.contains(nextPos) && nextPos < target.maxSlots) {
+      nextPos++;
+    }
+    if (nextPos >= target.maxSlots) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.binderFullButton)),
+        );
+      }
+      return;
+    }
+    final profile = await ref.read(activeProfileProvider.future);
+    final spec = CollectionRegistry.byCode(target.collectionCode);
+    final item = ItemModel(
+      id: 'deck-send-${DateTime.now().microsecondsSinceEpoch}',
+      binderId: target.id,
+      userId: profile.id,
+      collectionCode: target.collectionCode,
+      sourceType: spec.catalogProvider?.sourceType ?? 'user_upload',
+      name: entry.name,
+      imageUrl: entry.imageUrl ??
+          'mock://${entry.name.toLowerCase().replaceAll(' ', '-')}.webp',
+      isFoil: false,
+      condition: 'NM',
+      estimatedPrice: entry.estimatedUnitUsd,
+      positionIndex: nextPos,
+      metadata: const {
+        'verification_origin': ItemVerificationOrigin.scanned,
+        'trade_status': ItemTradeStatus.none,
+      },
+      createdAt: DateTime.now().toUtc(),
+    );
+    await ref.read(binderRepositoryProvider).addItem(item);
+    ref.invalidate(binderItemsProvider(target.id));
+    ref.invalidate(portfolioValuationProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.sentToShowcaseMessage(entry.name, target.title))),
+      );
+    }
   }
 }

@@ -12,7 +12,10 @@ class HttpCatalogRepository implements CatalogRepository {
   HttpCatalogRepository({http.Client? client})
     : _client = client ?? http.Client();
 
+  static const _cacheTtl = Duration(minutes: 10);
   final http.Client _client;
+  final Map<String, ({DateTime cachedAt, List<CatalogResult> results})>
+  _searchCache = {};
 
   @override
   Future<List<CatalogResult>> search({
@@ -24,7 +27,15 @@ class HttpCatalogRepository implements CatalogRepository {
     if (normalizedQuery.isEmpty) {
       return const [];
     }
-    return switch (provider) {
+    final cacheKey =
+        '${provider.sourceType}:$languageCode:${normalizedQuery.toLowerCase()}';
+    final cached = _searchCache[cacheKey];
+    if (cached != null &&
+        DateTime.now().difference(cached.cachedAt) < _cacheTtl) {
+      return cached.results;
+    }
+
+    final results = await switch (provider) {
       CatalogProvider.scryfall => _searchMagic(normalizedQuery, languageCode),
       CatalogProvider.tcgdex => _searchPokemon(normalizedQuery, languageCode),
       CatalogProvider.ygoprodeck => _searchYugioh(
@@ -32,6 +43,13 @@ class HttpCatalogRepository implements CatalogRepository {
         languageCode,
       ),
     };
+    if (results.isNotEmpty) {
+      if (_searchCache.length >= 150) {
+        _searchCache.remove(_searchCache.keys.first);
+      }
+      _searchCache[cacheKey] = (cachedAt: DateTime.now(), results: results);
+    }
+    return results;
   }
 
   Future<List<CatalogResult>> _searchPokemon(
@@ -39,10 +57,17 @@ class HttpCatalogRepository implements CatalogRepository {
     String languageCode,
   ) async {
     final localized = await _getTcgdex(query, languageCode);
-    if (localized.isNotEmpty || languageCode == 'en') {
+    if (localized.isNotEmpty) {
       return localized;
     }
-    return _getTcgdex(query, 'en');
+    for (final fallback in const ['en', 'es', 'pt', 'ja']) {
+      if (fallback == languageCode) continue;
+      final results = await _getTcgdex(query, fallback);
+      if (results.isNotEmpty) {
+        return results;
+      }
+    }
+    return const [];
   }
 
   Future<List<CatalogResult>> _getTcgdex(String query, String language) async {
@@ -65,17 +90,22 @@ class HttpCatalogRepository implements CatalogRepository {
     List<CatalogResult> results,
     String language,
   ) async {
-    final limit = results.length < 24 ? results.length : 24;
+    final limit = results.length < 12 ? results.length : 12;
     final enriched = List<CatalogResult>.from(results);
-    await Future.wait(
-      List.generate(limit, (index) async {
-        final item = results[index];
-        if (item.estimatedPrice != null) {
-          return;
-        }
-        enriched[index] = await _fetchTcgdexDetail(item, language);
-      }),
-    );
+    const batchSize = 4;
+    for (var start = 0; start < limit; start += batchSize) {
+      final end = (start + batchSize) < limit ? (start + batchSize) : limit;
+      await Future.wait(
+        List.generate(end - start, (offset) async {
+          final index = start + offset;
+          final item = results[index];
+          if (item.estimatedPrice != null) {
+            return;
+          }
+          enriched[index] = await _fetchTcgdexDetail(item, language);
+        }),
+      );
+    }
     return enriched;
   }
 
@@ -88,9 +118,7 @@ class HttpCatalogRepository implements CatalogRepository {
         ApiConstants.tcgdexHost,
         '${ApiConstants.tcgdexCardsPath(language)}/${item.externalId}',
       );
-      final detailResp = await _client
-          .get(detailUri)
-          .timeout(const Duration(seconds: 4));
+      final detailResp = await _get(detailUri);
       if (detailResp.statusCode != 200) {
         return item;
       }
@@ -152,17 +180,24 @@ class HttpCatalogRepository implements CatalogRepository {
     String query,
     String languageCode,
   ) async {
-    final localized = await _getScryfall('name:$query lang:$languageCode');
+    final safeName = query.replaceAll('"', '').replaceAll(':', ' ').trim();
+    final localized = await _getScryfall('name:$safeName lang:$languageCode');
     if (localized.isNotEmpty) {
-      if (languageCode == 'en') {
-        return localized;
+      return languageCode == 'en'
+          ? localized
+          : _enrichScryfallEnglishPrices(localized);
+    }
+    if (languageCode != 'en') {
+      final english = await _getScryfall('name:$safeName lang:en');
+      if (english.isNotEmpty) {
+        return english;
       }
-      return _enrichScryfallEnglishPrices(localized);
     }
-    if (languageCode == 'en') {
-      return localized;
-    }
-    return _getScryfall('name:$query lang:en');
+    final multilingual = await _getScryfall(
+      'name:$safeName',
+      includeMultilingual: true,
+    );
+    return _enrichScryfallEnglishPrices(multilingual);
   }
 
   Future<List<CatalogResult>> _enrichScryfallEnglishPrices(
@@ -258,11 +293,18 @@ class HttpCatalogRepository implements CatalogRepository {
     return enriched;
   }
 
-  Future<List<CatalogResult>> _getScryfall(String query) async {
+  Future<List<CatalogResult>> _getScryfall(
+    String query, {
+    bool includeMultilingual = false,
+  }) async {
+    final params = <String, String>{'q': query};
+    if (includeMultilingual) {
+      params['include_multilingual'] = 'true';
+    }
     final uri = Uri.https(
       ApiConstants.scryfallHost,
       ApiConstants.scryfallSearchPath,
-      {'q': query},
+      params,
     );
     final response = await _get(uri);
     if (response.statusCode == 404) {
@@ -275,8 +317,8 @@ class HttpCatalogRepository implements CatalogRepository {
     String query,
     String languageCode,
   ) async {
-    if (languageCode == 'pt') {
-      final localized = await _getYgoprodeck(query, language: 'pt');
+    if (languageCode == 'pt' || languageCode == 'es') {
+      final localized = await _getYgoprodeck(query, language: languageCode);
       if (localized.isNotEmpty) {
         return localized;
       }

@@ -38,6 +38,11 @@ abstract interface class BinderRepository {
 
   Future<ItemModel> addItem(ItemModel item);
 
+  Future<List<ItemModel>> insertItemsBatch({
+    required String binderId,
+    required List<ItemModel> items,
+  });
+
   Future<ItemModel> updateItem(ItemModel item);
 
   Future<void> swapItemPositions({

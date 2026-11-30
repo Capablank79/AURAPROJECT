@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/collections/collection_l10n.dart';
 import '../../../core/collections/collection_registry.dart';
@@ -8,6 +9,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/aura_colors.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/presentation/card_scanner_screen.dart';
 import '../../catalog/providers/deck_providers.dart';
 import '../../profile/data/report_repository.dart';
@@ -258,6 +260,9 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
               onSlabGraderChanged: (val) => setState(() => _slabGrader = val),
               onSave: _save,
               onAddToDeck: () => showDeckPickerSheet(context, item: widget.item),
+              onPreGrade: () => context.push(
+                '/grader?imageUrl=${Uri.encodeComponent(widget.item.imageUrl)}&title=${Uri.encodeComponent(widget.item.name)}',
+              ),
               onDelete: _delete,
             ),
         ],
@@ -276,6 +281,22 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
       ),
     );
     if (!mounted || scanned == null) {
+      return;
+    }
+    final expectedName = widget.item.name.trim().toLowerCase();
+    final matchesIdentity = switch (scanned) {
+      CatalogResult r =>
+        (widget.item.externalId != null &&
+                r.externalId == widget.item.externalId) ||
+            r.name.trim().toLowerCase() == expectedName,
+      String s => s.trim().toLowerCase().contains(expectedName) ||
+          expectedName.contains(s.trim().toLowerCase()),
+      _ => false,
+    };
+    if (!matchesIdentity) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).noResults)),
+      );
       return;
     }
     final upgraded = widget.item.withVaultMetadata(
@@ -360,14 +381,14 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
     if (confirmed != true) {
       return;
     }
-    await ref.read(binderRepositoryProvider).moveItemToTrash(widget.item.id);
+    await ref.read(binderRepositoryProvider).deleteItem(widget.item.id);
     ref.invalidate(binderItemsProvider(widget.binderId));
-    ref.invalidate(trashedItemsProvider);
+    ref.invalidate(bindersProvider);
     ref.invalidate(portfolioValuationProvider);
     ref.invalidate(deckInventoryMatchProvider);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.movedToTrashMessage(widget.item.name))),
+        SnackBar(content: Text(l10n.saved)),
       );
       Navigator.of(context).pop();
     }

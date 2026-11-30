@@ -241,11 +241,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.add_circle_outline));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Inserción desde API sin escaneo físico'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Agregar pieza'));
+    expect(find.text('API'), findsOneWidget);
+    await tester.tap(find.text('Agregar a vitrina'));
     await tester.pumpAndSettle();
 
     final saved = await repo.getItems('b-magic');
@@ -410,6 +407,7 @@ void main() {
                     estimatedGrade: 'PSA 10',
                   ),
                   hasProofPhoto: true,
+                  detectedFoil: true,
                   onConfirm: (sel, foil) {
                     confirmed = sel;
                     confirmedFoil = foil;
@@ -444,12 +442,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Pre-Grading · Centrado 51/49 (PSA 10)'), findsOneWidget);
+    expect(find.textContaining('Estado estimado · Centrado 51/49 (PSA 10)'), findsOneWidget);
 
     await tester.tap(find.text('Masterpiece #24'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('FOIL'));
-    await tester.pumpAndSettle();
+    expect(find.text('✨ BRILLANTE (FOIL)'), findsOneWidget);
     await tester.tap(find.text('Agregar pieza'));
     await tester.pumpAndSettle();
 

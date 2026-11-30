@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,8 +9,159 @@ import '../../../../core/models/item_model.dart';
 import '../../../../core/theme/aura_colors.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import 'fullscreen_card_viewer.dart';
 
 typedef HoloFoilCardWidget = HolographicItemCard;
+
+/// Shared sensor (EMA + deadzone) and pointer-tilt wrapper so both the detail
+/// card and the fullscreen viewer tilt smoothly without GestureArena conflicts.
+class HolographicTiltWrapper extends StatefulWidget {
+  const HolographicTiltWrapper({
+    required this.enabled,
+    required this.builder,
+    this.previewTilt = false,
+    super.key,
+  });
+
+  final bool enabled;
+  final bool previewTilt;
+  final Widget Function(
+    BuildContext context,
+    double tiltX,
+    double tiltY,
+    bool sensorAvailable,
+  ) builder;
+
+  @override
+  State<HolographicTiltWrapper> createState() => _HolographicTiltWrapperState();
+}
+
+class _HolographicTiltWrapperState extends State<HolographicTiltWrapper> {
+  StreamSubscription<AccelerometerEvent>? _subscription;
+  double? _baselineX;
+  double? _baselineY;
+  int _calibrationSamples = 0;
+  double _smoothX = 0;
+  double _smoothY = 0;
+  double _x = 0;
+  double _y = 0;
+  bool _sensorAvailable = false;
+
+  static const double _emaAlpha = 0.25;
+  static const double _deadzone = 0.01;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final reducedMotion = MediaQuery.disableAnimationsOf(context);
+      if (widget.enabled && !reducedMotion) {
+        _listenToSensor();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant HolographicTiltWrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.enabled != oldWidget.enabled) {
+      if (widget.enabled && !MediaQuery.disableAnimationsOf(context)) {
+        if (_subscription == null) _listenToSensor();
+      } else {
+        _subscription?.cancel();
+        _subscription = null;
+      }
+    }
+  }
+
+  void _listenToSensor() {
+    try {
+      _subscription = accelerometerEventStream(
+        samplingPeriod: SensorInterval.gameInterval,
+      ).listen(
+        (event) {
+          if (!mounted) return;
+          if (_calibrationSamples < 3) {
+            _baselineX = _baselineX == null
+                ? event.y
+                : (_baselineX! + event.y) / 2;
+            _baselineY = _baselineY == null
+                ? event.x
+                : (_baselineY! + event.x) / 2;
+            _calibrationSamples++;
+          }
+
+          final rawTiltX = ((event.y - _baselineX!) / 6.5).clamp(-0.26, 0.26);
+          final rawTiltY = (-(event.x - _baselineY!) / 6.5).clamp(-0.26, 0.26);
+
+          _smoothX = _smoothX * (1 - _emaAlpha) + rawTiltX * _emaAlpha;
+          _smoothY = _smoothY * (1 - _emaAlpha) + rawTiltY * _emaAlpha;
+
+          final deltaX = (_smoothX - _x).abs();
+          final deltaY = (_smoothY - _y).abs();
+          if (!_sensorAvailable ||
+              deltaX >= _deadzone ||
+              deltaY >= _deadzone) {
+            setState(() {
+              _sensorAvailable = true;
+              if (deltaX >= _deadzone) _x = _smoothX;
+              if (deltaY >= _deadzone) _y = _smoothY;
+            });
+          }
+        },
+        onError: (_) {
+          if (mounted) {
+            setState(() => _sensorAvailable = false);
+          }
+        },
+      );
+    } on MissingPluginException {
+      _sensorAvailable = false;
+    } on PlatformException {
+      _sensorAvailable = false;
+    }
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (!widget.enabled || MediaQuery.disableAnimationsOf(context)) return;
+    setState(() {
+      _x = (_x - event.delta.dy * 0.005).clamp(-0.26, 0.26);
+      _y = (_y + event.delta.dx * 0.005).clamp(-0.26, 0.26);
+    });
+  }
+
+  void _resetTilt() {
+    if (!widget.enabled || MediaQuery.disableAnimationsOf(context)) return;
+    if (_x == 0 && _y == 0) return;
+    setState(() {
+      _x = 0;
+      _y = 0;
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final animated = widget.enabled && !reducedMotion;
+    final x = !animated ? 0.0 : (widget.previewTilt ? 0.14 : _x);
+    final y = !animated ? 0.0 : (widget.previewTilt ? -0.12 : _y);
+
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerMove: animated ? _onPointerMove : null,
+      onPointerUp: animated ? (_) => _resetTilt() : null,
+      onPointerCancel: animated ? (_) => _resetTilt() : null,
+      child: widget.builder(context, x, y, _sensorAvailable),
+    );
+  }
+}
 
 class HolographicItemCard extends StatefulWidget {
   const HolographicItemCard({
@@ -26,221 +178,114 @@ class HolographicItemCard extends StatefulWidget {
 }
 
 class _HolographicItemCardState extends State<HolographicItemCard> {
-  StreamSubscription<GyroscopeEvent>? _subscription;
-  double _x = 0;
-  double _y = 0;
-  bool _sensorAvailable = false;
   bool _previewGlow = false;
   bool _showProofPhoto = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final reducedMotion = MediaQuery.disableAnimationsOf(context);
-      if (mounted &&
-          widget.isFoil &&
-          widget.item.isPhysicallyVerified &&
-          !reducedMotion) {
-        _listenToSensor();
-      }
-    });
-  }
-
-  void _listenToSensor() {
-    try {
-      _subscription = gyroscopeEventStream().listen(
-        (event) {
-          if (!mounted) {
-            return;
-          }
-          setState(() {
-            _sensorAvailable = true;
-            _x = (event.y / 4).clamp(-0.14, 0.14);
-            _y = (-event.x / 4).clamp(-0.14, 0.14);
-          });
-        },
-        onError: (_) {
-          if (mounted) {
-            setState(() => _sensorAvailable = false);
-          }
-        },
-      );
-    } on MissingPluginException {
-      _sensorAvailable = false;
-    } on PlatformException {
-      _sensorAvailable = false;
-    }
-  }
-
-  void _onPanUpdate(DragUpdateDetails details) {
-    if (!widget.isFoil ||
-        !widget.item.isPhysicallyVerified ||
-        MediaQuery.disableAnimationsOf(context)) {
-      return;
-    }
-    setState(() {
-      _x = (_x - details.delta.dy * 0.004).clamp(-0.18, 0.18);
-      _y = (_y + details.delta.dx * 0.004).clamp(-0.18, 0.18);
-    });
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    if (!widget.isFoil || MediaQuery.disableAnimationsOf(context)) {
-      return;
-    }
-    setState(() {
-      _x = 0;
-      _y = 0;
-    });
-  }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final verified = widget.item.isPhysicallyVerified;
-    final showFoil = widget.isFoil && verified;
+    final showFoil = widget.isFoil;
     final animated = showFoil && !reducedMotion;
-    final x = _previewGlow ? 0.10 : _x;
-    final y = _previewGlow ? -0.08 : _y;
     final proofUrl = widget.item.metadata['proof_image_url']?.toString();
     final activeUrl = (_showProofPhoto && proofUrl != null && proofUrl.isNotEmpty)
         ? proofUrl
         : widget.item.imageUrl;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
-        child: Column(
-          children: [
-            GestureDetector(
-              onPanUpdate: animated ? _onPanUpdate : null,
-              onPanEnd: animated ? _onPanEnd : null,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                curve: Curves.easeOut,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0012)
-                  ..rotateX(animated ? x : 0)
-                  ..rotateY(animated ? y : 0),
-                transformAlignment: Alignment.center,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.item.hasSlab) _SlabCapsuleHeader(item: widget.item),
-                    AspectRatio(
-                      aspectRatio: 0.714,
-                      child: Semantics(
-                        image: true,
-                        label: l10n.itemImageDescription(widget.item.name),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(
-                                  widget.item.hasSlab ? 4 : 20,
-                                ),
-                                bottom: const Radius.circular(20),
-                              ),
-                              child: activeUrl.startsWith('mock://')
-                                  ? AuraCardCrestPlaceholder(
-                                      name: widget.item.name,
-                                    )
-                                  : Image.network(
-                                      activeUrl,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          AuraCardCrestPlaceholder(
-                                            name: widget.item.name,
-                                          ),
-                                    ),
-                            ),
-                            if (showFoil)
-                              IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(
-                                        widget.item.hasSlab ? 4 : 20,
-                                      ),
-                                      bottom: const Radius.circular(20),
-                                    ),
-                                    border: Border.all(
-                                      color: AuraColors.champagneLight,
-                                      width: 2,
-                                    ),
-                                    gradient: LinearGradient(
-                                      begin: Alignment(
-                                        (x * 4).clamp(-1.0, 1.0),
-                                        (y * 4).clamp(-1.0, 1.0),
-                                      ),
-                                      end: Alignment(
-                                        (-x * 4).clamp(-1.0, 1.0),
-                                        (-y * 4).clamp(-1.0, 1.0),
-                                      ),
-                                      colors: [
-                                        AuraColors.manaCyan.withValues(
-                                          alpha: 0.16,
-                                        ),
-                                        AuraColors.solarGold.withValues(
-                                          alpha: 0.34,
-                                        ),
-                                        AuraColors.psychicMagenta.withValues(
-                                          alpha: 0.24,
-                                        ),
-                                        AuraColors.emeraldAura.withValues(
-                                          alpha: 0.18,
-                                        ),
-                                      ],
-                                    ),
+    return HolographicTiltWrapper(
+      enabled: showFoil,
+      previewTilt: _previewGlow,
+      builder: (context, x, y, sensorAvailable) {
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Column(
+              children: [
+                GestureDetector(
+                  onTap: () => showFullscreenCardViewer(
+                    context,
+                    item: widget.item,
+                    imageUrl: activeUrl,
+                    showFoil: showFoil,
+                  ),
+                  child: RepaintBoundary(
+                    child: Transform(
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0014)
+                        ..rotateX(animated ? x : 0)
+                        ..rotateY(animated ? y : 0),
+                      alignment: Alignment.center,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (showFoil
+                                ? AuraColors.solarGold
+                                : AuraColors.obsidianVoid)
+                            .withValues(alpha: showFoil ? 0.28 : 0.45),
+                        blurRadius: showFoil ? 22 : 14,
+                        offset: animated
+                            ? Offset(-y * 45, x * 45)
+                            : const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.item.hasSlab) _SlabCapsuleHeader(item: widget.item),
+                      AspectRatio(
+                        aspectRatio: 0.714,
+                        child: Semantics(
+                          image: true,
+                          label: l10n.itemImageDescription(widget.item.name),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(
+                                    widget.item.hasSlab ? 4 : 20,
                                   ),
+                                  bottom: const Radius.circular(20),
                                 ),
-                              ),
-                            if (showFoil)
-                              IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(
-                                        widget.item.hasSlab ? 4 : 20,
-                                      ),
-                                      bottom: const Radius.circular(20),
-                                    ),
-                                    gradient: RadialGradient(
-                                      center: Alignment(
-                                        (-x * 5).clamp(-0.9, 0.9),
-                                        (-y * 5).clamp(-0.9, 0.9),
-                                      ),
-                                      radius: 0.72,
-                                      colors: [
-                                        Colors.white.withValues(alpha: 0.28),
-                                        AuraColors.solarGold.withValues(
-                                          alpha: 0.08,
+                                child: HoloFoilImageEffect(
+                                  enabled: showFoil,
+                                  tiltX: x,
+                                  tiltY: y,
+                                  child: activeUrl.startsWith('mock://')
+                                      ? AuraCardCrestPlaceholder(
+                                          name: widget.item.name,
+                                        )
+                                      : Image.network(
+                                          activeUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              AuraCardCrestPlaceholder(
+                                                name: widget.item.name,
+                                              ),
                                         ),
-                                        Colors.transparent,
-                                      ],
-                                    ),
-                                  ),
                                 ),
                               ),
+                              if (showFoil)
+                                HoloFoilSpecularLayer(
+                                  tiltX: x,
+                                  tiltY: y,
+                                  topRadius: widget.item.hasSlab ? 4 : 20,
+                                ),
                             if (!verified)
                               Align(
+                                alignment: Alignment.bottomCenter,
                                 child: Container(
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
+                                    vertical: 6,
                                     horizontal: 10,
                                   ),
                                   color: AuraColors.obsidianVoid.withValues(
-                                    alpha: 0.88,
+                                    alpha: 0.85,
                                   ),
                                   child: Text(
                                     '☁️ ${l10n.apiReferenceWatermark}',
@@ -248,18 +293,38 @@ class _HolographicItemCardState extends State<HolographicItemCard> {
                                     style: const TextStyle(
                                       color: AuraColors.psychicMagenta,
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 11,
+                                      fontSize: 10,
                                       letterSpacing: 0.6,
                                     ),
                                   ),
                                 ),
                               ),
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: AuraColors.obsidianVoid.withValues(
+                                    alpha: 0.72,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.fullscreen,
+                                  size: 18,
+                                  color: AuraColors.champagneGold,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
                   ],
                 ),
+                ),
+              ),
               ),
             ),
             if (proofUrl != null && proofUrl.isNotEmpty) ...[
@@ -286,7 +351,7 @@ class _HolographicItemCardState extends State<HolographicItemCard> {
             if (showFoil) ...[
               const SizedBox(height: 12),
               Text(
-                _sensorAvailable
+                sensorAvailable
                     ? l10n.gyroscopeActive
                     : l10n.gyroscopeFallback,
                 textAlign: TextAlign.center,
@@ -304,6 +369,156 @@ class _HolographicItemCardState extends State<HolographicItemCard> {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+      },
+    );
+  }
+}
+
+/// Applies real `BlendMode.colorDodge` prismatic foil illumination directly onto
+/// the card artwork so highlights glow metallically while dark ink stays crisp.
+class HoloFoilImageEffect extends StatelessWidget {
+  const HoloFoilImageEffect({
+    required this.child,
+    required this.enabled,
+    required this.tiltX,
+    required this.tiltY,
+    super.key,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final double tiltX;
+  final double tiltY;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+
+    final angle = (tiltX == 0 && tiltY == 0)
+        ? 125 * math.pi / 180
+        : math.atan2(tiltX, tiltY) + math.pi / 2;
+    final shiftX = (tiltY * 5.2).clamp(-1.6, 1.6);
+    final shiftY = (tiltX * 5.2).clamp(-1.6, 1.6);
+
+    return ShaderMask(
+      blendMode: BlendMode.colorDodge,
+      shaderCallback: (bounds) => LinearGradient(
+        transform: GradientRotation(angle),
+        begin: Alignment(-1.3 + shiftX, -1.3 + shiftY),
+        end: Alignment(1.3 + shiftX, 1.3 + shiftY),
+        colors: const [
+          Color(0x00000000),
+          Color(0x4800E5FF),
+          Color(0x6200E5FF),
+          Color(0x66FF007A),
+          Color(0x6CFFD700),
+          Color(0x5800FF87),
+          Color(0x489D4EDD),
+          Color(0x00000000),
+        ],
+        stops: const [0.06, 0.20, 0.34, 0.49, 0.63, 0.76, 0.88, 0.98],
+      ).createShader(bounds),
+      child: child,
+    );
+  }
+}
+
+class HoloFoilSpecularLayer extends StatelessWidget {
+  const HoloFoilSpecularLayer({
+    required this.tiltX,
+    required this.tiltY,
+    this.topRadius = 20,
+    this.bottomRadius = 20,
+    this.showBorder = true,
+    super.key,
+  });
+
+  final double tiltX;
+  final double tiltY;
+  final double topRadius;
+  final double bottomRadius;
+  final bool showBorder;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(
+      top: Radius.circular(topRadius),
+      bottom: Radius.circular(bottomRadius),
+    );
+    final angle = (tiltX == 0 && tiltY == 0)
+        ? 125 * math.pi / 180
+        : math.atan2(tiltX, tiltY) + math.pi / 2;
+    final shiftX = (tiltY * 5.5).clamp(-1.8, 1.8);
+    final shiftY = (tiltX * 5.5).clamp(-1.8, 1.8);
+
+    return IgnorePointer(
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Micro-textura diagonal de lámina foil sin shaders externos
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment(-0.88, -0.88),
+                  tileMode: TileMode.repeated,
+                  colors: [
+                    Color(0x16FFFFFF),
+                    Color(0x00FFFFFF),
+                    Color(0x1000E5FF),
+                    Color(0x00FFFFFF),
+                  ],
+                  stops: [0.0, 0.25, 0.5, 0.75],
+                ),
+              ),
+            ),
+            // Haz prismático especular que cruza la carta al inclinarla
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  transform: GradientRotation(angle),
+                  begin: Alignment(-1.4 + shiftX, -1.4 + shiftY),
+                  end: Alignment(1.4 + shiftX, 1.4 + shiftY),
+                  colors: [
+                    AuraColors.manaCyan.withValues(alpha: 0.0),
+                    AuraColors.manaCyan.withValues(alpha: 0.16),
+                    Colors.white.withValues(alpha: 0.24),
+                    AuraColors.solarGold.withValues(alpha: 0.20),
+                    AuraColors.psychicMagenta.withValues(alpha: 0.16),
+                    Colors.white.withValues(alpha: 0.0),
+                  ],
+                  stops: const [0.15, 0.34, 0.48, 0.60, 0.74, 0.90],
+                ),
+              ),
+            ),
+            // Destello radial concentrado (Glare) que sigue el ángulo de luz
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: showBorder
+                    ? Border.all(color: AuraColors.champagneLight, width: 2.0)
+                    : null,
+                borderRadius: radius,
+                gradient: RadialGradient(
+                  center: Alignment(
+                    (-tiltY * 4.2).clamp(-0.95, 0.95),
+                    (-tiltX * 4.2).clamp(-0.95, 0.95),
+                  ),
+                  radius: 0.72,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.44),
+                    Colors.white.withValues(alpha: 0.10),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.38, 1.0],
+                ),
+              ),
+            ),
           ],
         ),
       ),

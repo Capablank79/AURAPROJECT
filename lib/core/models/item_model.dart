@@ -208,7 +208,21 @@ class TrashedItemRecord {
     required this.deletedAt,
   });
 
+  factory TrashedItemRecord.fromJson(Map<String, dynamic> json) {
+    return TrashedItemRecord(
+      item: ItemModel.fromJson(Map<String, dynamic>.from(json['item'] as Map)),
+      binderTitle: json['binder_title'] as String,
+      deletedAt: DateTime.parse(json['deleted_at'] as String),
+    );
+  }
+
   final ItemModel item;
   final String binderTitle;
   final DateTime deletedAt;
+
+  Map<String, dynamic> toJson() => {
+    'item': item.toJson(),
+    'binder_title': binderTitle,
+    'deleted_at': deletedAt.toUtc().toIso8601String(),
+  };
 }

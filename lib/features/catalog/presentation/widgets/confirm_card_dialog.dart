@@ -103,73 +103,12 @@ class _ConfirmCardDialogState extends ConsumerState<_ConfirmCardDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CardPreviewHeader(result: widget.result, formatUsd: formatUsd),
-            if (widget.fromApiSearch) ...[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AuraColors.psychicMagenta.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AuraColors.psychicMagenta.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.cloud_outlined,
-                          size: 15,
-                          color: AuraColors.psychicMagenta,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            l10n.apiConfirmWarningTitle,
-                            style: const TextStyle(
-                              color: AuraColors.psychicMagenta,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.apiConfirmWarningBody,
-                      style: const TextStyle(
-                        color: AuraColors.creamText,
-                        fontSize: 11,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _condition,
-              isDense: true,
-              decoration: InputDecoration(labelText: l10n.conditionLabel),
-              items: [
-                DropdownMenuItem(value: 'NM', child: Text(l10n.conditionNm)),
-                DropdownMenuItem(value: 'LP', child: Text(l10n.conditionLp)),
-                DropdownMenuItem(value: 'MP', child: Text(l10n.conditionMp)),
-                DropdownMenuItem(value: 'HP', child: Text(l10n.conditionHp)),
-                DropdownMenuItem(
-                  value: 'SEALED',
-                  child: Text(l10n.conditionSealed),
-                ),
-              ],
-              onChanged: (value) =>
-                  setState(() => _condition = value ?? _condition),
+            _CardPreviewHeader(
+              result: widget.result,
+              formatUsd: formatUsd,
+              fromApiSearch: widget.fromApiSearch,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
@@ -177,102 +116,176 @@ class _ConfirmCardDialogState extends ConsumerState<_ConfirmCardDialog> {
               value: _isFoil,
               onChanged: (value) => setState(() => _isFoil = value),
             ),
-            const SizedBox(height: 6),
-            Row(
+            ExpansionTile(
+              initiallyExpanded: false,
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(top: 6),
+              title: Text(
+                l10n.optionalDetailsLabel,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AuraColors.silverMuted,
+                ),
+              ),
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _priceController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                DropdownButtonFormField<String>(
+                  initialValue: _condition,
+                  isExpanded: true,
+                  isDense: true,
+                  decoration: InputDecoration(labelText: l10n.conditionLabel),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'NM',
+                      child: Text(l10n.conditionNm, overflow: TextOverflow.ellipsis),
                     ),
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      labelText: '${l10n.estimatedPriceLabel} (USD)',
-                      prefixText: '\$ ',
-                      helperText: parsedPrice != null && parsedPrice > 0
-                          ? formatUsd(parsedPrice)
-                          : null,
+                    DropdownMenuItem(
+                      value: 'LP',
+                      child: Text(l10n.conditionLp, overflow: TextOverflow.ellipsis),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _costController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                    DropdownMenuItem(
+                      value: 'MP',
+                      child: Text(l10n.conditionMp, overflow: TextOverflow.ellipsis),
                     ),
-                    decoration: InputDecoration(
-                      labelText: l10n.purchaseCostLabel,
-                      prefixText: '\$ ',
+                    DropdownMenuItem(
+                      value: 'HP',
+                      child: Text(l10n.conditionHp, overflow: TextOverflow.ellipsis),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (!widget.fromApiSearch) ...[
-              DropdownButtonFormField<String>(
-                initialValue: _tradeStatus,
-                isDense: true,
-                decoration: InputDecoration(labelText: l10n.tradeStatusLabel),
-                items: [
-                  DropdownMenuItem(
-                    value: ItemTradeStatus.none,
-                    child: Text(l10n.tradeStatusNone),
-                  ),
-                  DropdownMenuItem(
-                    value: ItemTradeStatus.forTrade,
-                    child: Text(l10n.tradeStatusForTrade),
-                  ),
-                  DropdownMenuItem(
-                    value: ItemTradeStatus.forSale,
-                    child: Text(l10n.tradeStatusForSale),
-                  ),
-                ],
-                onChanged: (value) =>
-                    setState(() => _tradeStatus = value ?? _tradeStatus),
-              ),
-              const SizedBox(height: 10),
-            ],
-            DropdownButtonFormField<String?>(
-              initialValue: _slabGrader,
-              isDense: true,
-              decoration: InputDecoration(labelText: l10n.slabGraderLabel),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l10n.slabNoneOption)),
-                const DropdownMenuItem(value: 'PSA', child: Text('PSA')),
-                const DropdownMenuItem(value: 'BGS', child: Text('BGS')),
-                const DropdownMenuItem(value: 'CGC', child: Text('CGC')),
-              ],
-              onChanged: (value) => setState(() => _slabGrader = value),
-            ),
-            if (_slabGrader != null) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _slabScoreController,
-                      decoration: InputDecoration(
-                        labelText: l10n.slabScoreLabel,
+                    DropdownMenuItem(
+                      value: 'SEALED',
+                      child: Text(
+                        l10n.conditionSealed,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: _slabCertController,
-                      decoration: InputDecoration(
-                        labelText: l10n.slabCertLabel,
+                  ],
+                  onChanged: (value) =>
+                      setState(() => _condition = value ?? _condition),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _priceController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          labelText: '${l10n.estimatedPriceLabel} (USD)',
+                          prefixText: '\$ ',
+                          helperText: parsedPrice != null && parsedPrice > 0
+                              ? formatUsd(parsedPrice)
+                              : null,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _costController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.purchaseCostLabel,
+                          prefixText: '\$ ',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (!widget.fromApiSearch) ...[
+                  DropdownButtonFormField<String>(
+                    initialValue: _tradeStatus,
+                    isExpanded: true,
+                    isDense: true,
+                    decoration: InputDecoration(labelText: l10n.tradeStatusLabel),
+                    items: [
+                      DropdownMenuItem(
+                        value: ItemTradeStatus.none,
+                        child: Text(
+                          l10n.tradeStatusNone,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: ItemTradeStatus.forTrade,
+                        child: Text(
+                          l10n.tradeStatusForTrade,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: ItemTradeStatus.forSale,
+                        child: Text(
+                          l10n.tradeStatusForSale,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) =>
+                        setState(() => _tradeStatus = value ?? _tradeStatus),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                DropdownButtonFormField<String?>(
+                  initialValue: _slabGrader,
+                  isExpanded: true,
+                  isDense: true,
+                  decoration: InputDecoration(labelText: l10n.slabGraderLabel),
+                  items: [
+                    DropdownMenuItem(
+                      value: null,
+                      child: Text(
+                        l10n.slabNoneOption,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const DropdownMenuItem(
+                      value: 'PSA',
+                      child: Text('PSA', overflow: TextOverflow.ellipsis),
+                    ),
+                    const DropdownMenuItem(
+                      value: 'BGS',
+                      child: Text('BGS', overflow: TextOverflow.ellipsis),
+                    ),
+                    const DropdownMenuItem(
+                      value: 'CGC',
+                      child: Text('CGC', overflow: TextOverflow.ellipsis),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _slabGrader = value),
+                ),
+                if (_slabGrader != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _slabScoreController,
+                          decoration: InputDecoration(
+                            labelText: l10n.slabScoreLabel,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: _slabCertController,
+                          decoration: InputDecoration(
+                            labelText: l10n.slabCertLabel,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ],
         ),
       ),
@@ -282,6 +295,10 @@ class _ConfirmCardDialogState extends ConsumerState<_ConfirmCardDialog> {
           child: Text(l10n.cancelButton),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: AuraColors.solarGold,
+            foregroundColor: AuraColors.obsidianVoid,
+          ),
           onPressed: () => Navigator.pop(
             context,
             ConfirmCardSelection(
@@ -299,7 +316,7 @@ class _ConfirmCardDialogState extends ConsumerState<_ConfirmCardDialog> {
               slabCert: _slabGrader != null ? _slabCertController.text : null,
             ),
           ),
-          child: Text(l10n.addItemButton),
+          child: Text(l10n.addToShowcaseButton),
         ),
       ],
     );
@@ -307,14 +324,21 @@ class _ConfirmCardDialogState extends ConsumerState<_ConfirmCardDialog> {
 }
 
 class _CardPreviewHeader extends StatelessWidget {
-  const _CardPreviewHeader({required this.result, required this.formatUsd});
+  const _CardPreviewHeader({
+    required this.result,
+    required this.formatUsd,
+    required this.fromApiSearch,
+  });
 
   final CatalogResult result;
   final String Function(double) formatUsd;
+  final bool fromApiSearch;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
@@ -334,9 +358,45 @@ class _CardPreviewHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                result.name,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      result.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (fromApiSearch
+                              ? AuraColors.manaCyan
+                              : AuraColors.emeraldAura)
+                          .withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: (fromApiSearch
+                                ? AuraColors.manaCyan
+                                : AuraColors.emeraldAura)
+                            .withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      fromApiSearch ? l10n.sourceApiPill : l10n.sourcePhysicalPill,
+                      style: TextStyle(
+                        color: fromApiSearch
+                            ? AuraColors.manaCyan
+                            : AuraColors.emeraldAura,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (result.metadata['expansion'] != null)
                 Text(

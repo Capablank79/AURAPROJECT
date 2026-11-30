@@ -379,5 +379,113 @@
   "tradeContactHint": "Shown on your public showcases to coordinate trades or sales",
   "contactSellerButton": "Contact ({handle})",
   "contactCopiedMessage": "Contact \"{handle}\" copied to clipboard.",
-  "costBasisLabel": "Cost basis"
+  "costBasisLabel": "Cost basis",
+  "preGraderTitle": "PSA / BGS Pre-Grader",
+  "preGraderSubtitle": "Measure your card centering with precision guides before submitting for grading.",
+  "preGraderOpenButton": "Measure Centering (PSA / BGS)",
+  "graderQuotaRemaining": "{remaining} / {total} free checks today",
+  "graderQuotaUnlimited": "Unlimited checks (Pro)",
+  "graderQuotaExhaustedTitle": "Daily limit reached",
+  "graderQuotaExhaustedMessage": "You used your 2 free pre-grades today. Upgrade to Aura Pro Annual for unlimited centering checks.",
+  "graderSampleButton": "Sample Card",
+  "graderCalibrateHint": "Align the cyan frame (card edges) and gold frame (printed border).",
+  "graderModeCalibrate": "Calibrate",
+  "graderModeZoom": "Zoom / Loupe",
+  "graderOuterBorder": "Outer Frame",
+  "graderInnerBorder": "Inner Frame",
+  "graderEvaluateButton": "Calculate Centering",
+  "graderHorizontalAxis": "Horizontal Axis (Left / Right)",
+  "graderVerticalAxis": "Vertical Axis (Top / Bottom)",
+  "graderPsa10": "PSA 10 Gem Mint Candidate",
+  "graderPsa9": "PSA 9 Mint Candidate",
+  "graderPsa8": "PSA 8 NM-MT Candidate",
+  "graderPsa7": "PSA 7 or lower",
+  "graderBgs10Black": "BGS 10 Black Label",
+  "graderBgs10Pristine": "BGS 10 Pristine",
+  "graderBgs95": "BGS 9.5 Gem Mint",
+  "graderBgs9": "BGS 9 Mint",
+  "graderBgs85": "BGS 8.5 or lower",
+  "graderShareResultButton": "Share Result",
+  "graderShareMessage": "AuraDeck Pre-Grade: {psa} · {bgs} (H: {h}, V: {v})",
+  "graderDisclaimer": "Orientative geometric centering estimate only. Does not replace official PSA or Beckett (BGS) grading.",
+  "graderEdgeLeft": "Left",
+  "graderEdgeTop": "Top",
+  "graderEdgeRight": "Right",
+  "graderEdgeBottom": "Bot",
+  "goldfishButton": "Test Hand (Goldfish)",
+  "goldfishTitle": "Ghost Deck Playtester",
+  "goldfishTurnLabel": "Turn {turn}",
+  "goldfishMulliganCount": "Mulligan #{count}",
+  "goldfishLibraryCount": "Deck: {count}",
+  "goldfishHandTitle": "Hand ({count})",
+  "goldfishFieldTitle": "Battlefield ({count})",
+  "goldfishNextTurnButton": "Next turn (+1)",
+  "goldfishMulliganButton": "Mulligan (7)",
+  "goldfishNewHandButton": "Reset",
+  "goldfishKeyCardLabel": "Key card (probability)",
+  "goldfishNextDrawChance": "Next draw: {next}% · Next 3 turns: {three}%",
+  "goldfishTapToPlayHint": "Tap a card in your hand to play it to the field.",
+  "goldfishEmptyDeck": "Add cards to this deck to test opening hands.",
+  "liveAutoScanActive": "Live auto-scan active — point at card",
+  "sendToShowcaseTooltip": "Send to showcase",
+  "sentToShowcaseMessage": "{card} sent to {binder}",
+  "@sentToShowcaseMessage": {
+    "placeholders": {
+      "card": {"type": "String"},
+      "binder": {"type": "String"}
+    }
+  },
+  "tryScannerGuestButton": "Try Scanner & Build Deck (No account)",
+  "provisionalDeckTitle": "Provisional Deck",
+  "provisionalDeckWarning": "Temporary deck: if you leave without saving & signing in, it will be lost.",
+  "saveDeckToAccountButton": "Save Deck to My Account",
+  "discardProvisionalDeckButton": "Don't save",
+  "scanHistoryTitle": "Scan History",
+  "scanHistoryEmpty": "Scan cards to check prices and translations without using binder slots.",
+  "translateEffectButton": "Translate effect offline",
+  "scanQueueReadyLabel": "{count} ready",
+  "@scanQueueReadyLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scanMoreCardsButton": "Open camera to scan",
+  "foilDetectedBadge": "✨ FOIL",
+  "scanAnotherButton": "Scan another",
+  "cardsCountLabel": "{count} cards",
+  "@cardsCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "discardDeckConfirm": "Discard these {count} scanned cards? They will be lost if you leave without saving.",
+  "@discardDeckConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "clearHistoryConfirm": "Clear the entire scan history?",
+  "clearHistoryTooltip": "Clear history",
+  "saveDeckLoggedInButton": "Save to my account",
+  "mvpPieceLabel": "Top piece: {name}",
+  "@mvpPieceLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "onlineSearchHint": "Sol Ring, Pikachu, Blue-Eyes...",
+  "orExploreFirstLabel": "or explore first",
+  "sourceApiPill": "API",
+  "sourcePhysicalPill": "Physical",
+  "optionalDetailsLabel": "Optional details",
+  "addToShowcaseButton": "Add to showcase",
+  "navProfile": "Profile",
+  "searchByTextButton": "Text search",
+  "importPendingScansButton": "Add {count} scanned cards to your showcase",
+  "@importPendingScansButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "addToListTooltip": "Add to list"
 }

@@ -9,6 +9,7 @@ import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../binder/data/repositories/binder_repository.dart';
 import '../../../binder/providers/binder_providers.dart';
 import '../../data/catalog_repository.dart';
 import '../../providers/catalog_providers.dart';
@@ -317,6 +318,7 @@ class _BatchScannerSheetState extends ConsumerState<_BatchScannerSheet> {
       var cursor = 0;
       var added = 0;
 
+      final batch = <ItemModel>[];
       for (final entry in _queue) {
         while (occupied.contains(cursor) && cursor < widget.binder.maxSlots) {
           cursor++;
@@ -324,21 +326,26 @@ class _BatchScannerSheetState extends ConsumerState<_BatchScannerSheet> {
         if (cursor >= widget.binder.maxSlots) {
           break;
         }
-        final item = entry.result
-            .toItem(
-              binderId: widget.binder.id,
-              userId: profile.id,
-              positionIndex: cursor,
-              condition: 'NM',
-              isFoil: entry.isFoil,
-            )
-            .withVaultMetadata(
-              verificationOrigin: ItemVerificationOrigin.scanned,
-            );
-        await ref.read(binderRepositoryProvider).addItem(item);
+        batch.add(
+          entry.result
+              .toItem(
+                binderId: widget.binder.id,
+                userId: profile.id,
+                positionIndex: cursor,
+                condition: 'NM',
+                isFoil: entry.isFoil,
+              )
+              .withVaultMetadata(
+                verificationOrigin: ItemVerificationOrigin.scanned,
+              ),
+        );
         occupied.add(cursor);
-        added++;
       }
+
+      final inserted = await ref
+          .read(binderRepositoryProvider)
+          .insertItemsBatch(binderId: widget.binder.id, items: batch);
+      added = inserted.length;
 
       ref.invalidate(binderItemsProvider(widget.binder.id));
       if (mounted) {
@@ -346,6 +353,12 @@ class _BatchScannerSheetState extends ConsumerState<_BatchScannerSheet> {
           SnackBar(content: Text(l10n.batchCommittedMessage(added))),
         );
         Navigator.pop(context, added);
+      }
+    } on BinderCapacityException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.binderFullButton)),
+        );
       }
     } finally {
       if (mounted) {

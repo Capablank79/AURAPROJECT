@@ -118,8 +118,8 @@ void main() {
       final binders = await repository.getBinders();
       expect(binders.single.collectionCode, 'magic');
 
-      // Settings tab shows active user and sign out redirects to /auth
-      await tester.tap(find.byIcon(Icons.settings_outlined));
+      // Settings/Profile tab shows active user and sign out redirects to /auth
+      await tester.tap(find.byIcon(Icons.person_outline));
       await tester.pumpAndSettle();
       expect(find.text('@auracollector'), findsOneWidget);
       await tester.scrollUntilVisible(
@@ -442,7 +442,7 @@ void main() {
       expect(find.text('Confirmar pieza'), findsOneWidget);
       await tester.tap(find.text('¿Es versión Foil / Holográfica?'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Agregar pieza'));
+      await tester.tap(find.text('Agregar a vitrina'));
       await tester.pumpAndSettle();
 
       final saved = await repository.getItems('b-magic');
@@ -578,6 +578,8 @@ void main() {
         reason: 'Spam o engaño',
       );
 
+      await repository.updateProfileEntitlements(isAdmin: true);
+
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -613,10 +615,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('1 créditos'), findsOneWidget);
 
-      // Enable admin audit mode and moderate pending report
-      await tester.scrollUntilVisible(find.text('Modo auditoría Admin'), 250);
-      await tester.tap(find.text('Modo auditoría Admin'));
-      await tester.pumpAndSettle();
+      // Open moderation panel when admin is enabled
       await tester.scrollUntilVisible(find.text('Panel de Moderación'), 250);
       await tester.tap(find.text('Panel de Moderación'));
       await tester.pumpAndSettle();
