@@ -201,7 +201,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createFreeBinderButton => 'Create my free showcase';
 
   @override
-  String get freeBinderCapacityHint => '360 slots · 3×3 grid · free';
+  String get freeBinderCapacityHint => '360 slots · 2×2 grid · free';
 
   @override
   String get categoryPokemonDescription => 'Pokémon TCG cards and expansions.';
@@ -267,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBinderButton => 'New showcase';
 
   @override
-  String get chooseFirstCollectionButton => 'Choose my first collection';
+  String get chooseFirstCollectionButton => 'Create my first collection';
 
   @override
   String get emptyCollectionTitle => 'Your showcase starts here';
@@ -1556,4 +1556,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addToListTooltip => 'Add to list';
+
+  @override
+  String get scannerCardLangLabel => 'Card language';
+
+  @override
+  String get scannerRateLimitCooldown => 'Rate limit reached — cooling down...';
+
+  @override
+  String get scannerOfflineError => 'No connection — check your network';
+
+  @override
+  String get scannerNoMatchHint =>
+      'No match found — adjust framing or search manually';
+
+  @override
+  String get scannerManualCapture => 'Capture';
+
+  @override
+  String get scannerManualSearch => 'Manual search';
+
+  @override
+  String get scannerFinishNormal => 'Normal';
+
+  @override
+  String get scannerFinishFoil => 'Foil';
+
+  @override
+  String get scannerPriceUnavailable => 'N/A';
+
+  @override
+  String scannerEditionFallback(int index) {
+    return 'Ed. $index';
+  }
+
+  @override
+  String get tabCollection => 'Collection';
+
+  @override
+  String get tabDecks => 'Decks';
+
+  @override
+  String get comingSoonBadge => 'Coming soon';
+
+  @override
+  String get scanListTitle => 'Scan List';
+
+  @override
+  String get sendToBinderButton => 'Send to Showcase';
+
+  @override
+  String get sendToDeckButton => 'Send to Deck';
+
+  @override
+  String get selectTargetBinderTitle => 'Select Target Showcase';
+
+  @override
+  String get noCompatibleBinderHint =>
+      'No compatible showcase yet. Create a new one to store these cards.';
+
+  @override
+  String binderCapacityError(String binder, int remaining) {
+    return 'Not enough free slots in \"$binder\" ($remaining remaining).';
+  }
+
+  @override
+  String get searchInBindersLabel => 'In my showcases';
+
+  @override
+  String get searchOnlineCatalogLabel => 'Online catalog';
+
+  @override
+  String scanListPendingBanner(int count) {
+    return 'You have $count cards in Scan List';
+  }
+
+  @override
+  String get openScanListButton => 'Open Scan List';
+
+  @override
+  String get chooseScannerGameTitle => 'Which game are you scanning?';
+
+  @override
+  String get preGraderProTeaserTitle => 'Optical PreGrader (Aura Pro)';
+
+  @override
+  String get preGraderProTeaserBody =>
+      'Calibrate outer and inner borders with precision guides to estimate PSA 10 and BGS Black Label centering before submitting cards for grading. Coming soon to Aura Pro.';
+
+  @override
+  String get decksComingSoonTitle => 'Decks & Playtesting (Coming Soon)';
+
+  @override
+  String get decksComingSoonBody =>
+      'Soon you will be able to build competitive deck lists, generate physical pull lists from your Showcases, and test opening hands with Goldfish Playtester without mixing your collection.';
+
+  @override
+  String get scanHeroTitle => 'Live Scan Vault';
+
+  @override
+  String get scanHeroSubtitle =>
+      'Point at your Magic or Pokémon cards for instant pricing and watch your vault come alive.';
+
+  @override
+  String get scanLootBannerTitle => 'Valued loot ready to save!';
+
+  @override
+  String scanLootBannerSubtitle(int count, String value) {
+    return 'You have $count cards ($value) ready to secure in your free Showcase.';
+  }
+
+  @override
+  String scanMvpLabel(String name) {
+    return 'MVP: $name';
+  }
+
+  @override
+  String get radarTitle => 'AuraDeck Radar';
+
+  @override
+  String get radarFeaturedTag => 'Featured Cards';
+
+  @override
+  String get radarTrendLabel => 'Trending ↑';
+
+  @override
+  String get radarNewsTag => 'What\'s New';
+
+  @override
+  String get radarNewsTitle => 'Optical PreGrader & Goldfish Decks';
+
+  @override
+  String get radarNewsBody =>
+      'Soon you can measure PSA/BGS centering and playtest your decks right from your vault.';
+
+  @override
+  String get radarEventTag => 'Event / Partner';
+
+  @override
+  String get radarEventTitle => 'Regional Commander Tournament';
+
+  @override
+  String get radarEventBody =>
+      'Scan your cards in-store and enter to win exclusive foil packs.';
+
+  @override
+  String get bgmOnLabel => 'BGM ON';
+
+  @override
+  String get bgmMutedLabel => 'MUTED';
+
+  @override
+  String avgCostLabel(String avg) {
+    return 'Avg: $avg';
+  }
+
+  @override
+  String get testDeckButton => 'Playtest Deck';
+
+  @override
+  String get tapToEquipHint => 'Your Collection (Tap to equip)';
+
+  @override
+  String get selectTargetDeckTitle => 'Select Target Deck';
+
+  @override
+  String get createNewDeckButton => 'Create new deck';
+
+  @override
+  String get noDecksEmptyHint =>
+      'Create your first deck or send cards from Scan List.';
 }

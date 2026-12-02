@@ -193,7 +193,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createFreeBinderButton => '無料展示棚を作成';
 
   @override
-  String get freeBinderCapacityHint => '360スロット・3×3グリッド・無料';
+  String get freeBinderCapacityHint => '360スロット・2×2グリッド・無料';
 
   @override
   String get categoryPokemonDescription => 'ポケモン TCG のカードと拡張セット。';
@@ -256,7 +256,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addBinderButton => '新しい展示棚';
 
   @override
-  String get chooseFirstCollectionButton => '最初のコレクションを選ぶ';
+  String get chooseFirstCollectionButton => '最初のコレクションを作成';
 
   @override
   String get emptyCollectionTitle => 'あなたの展示棚はここから始まります';
@@ -1505,4 +1505,168 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get addToListTooltip => 'リストに追加';
+
+  @override
+  String get scannerCardLangLabel => 'カードの言語';
+
+  @override
+  String get scannerRateLimitCooldown => 'リクエスト制限中 — 少しお待ちください';
+
+  @override
+  String get scannerOfflineError => 'オフライン — ネットワークを確認してください';
+
+  @override
+  String get scannerNoMatchHint => '一致なし — 枠を調整するか手動で検索してください';
+
+  @override
+  String get scannerManualCapture => '撮影';
+
+  @override
+  String get scannerManualSearch => '手動検索';
+
+  @override
+  String get scannerFinishNormal => '通常';
+
+  @override
+  String get scannerFinishFoil => 'フォイル';
+
+  @override
+  String get scannerPriceUnavailable => 'N/A';
+
+  @override
+  String scannerEditionFallback(int index) {
+    return '版 $index';
+  }
+
+  @override
+  String get tabCollection => 'コレクション';
+
+  @override
+  String get tabDecks => 'デッキ';
+
+  @override
+  String get comingSoonBadge => '近日公開';
+
+  @override
+  String get scanListTitle => 'スキャンリスト';
+
+  @override
+  String get sendToBinderButton => 'バインダーへ送る';
+
+  @override
+  String get sendToDeckButton => 'デッキへ送る';
+
+  @override
+  String get selectTargetBinderTitle => '送信先バインダーを選択';
+
+  @override
+  String get noCompatibleBinderHint => '対応するバインダーがありません。新しく作成してください。';
+
+  @override
+  String binderCapacityError(String binder, int remaining) {
+    return '「$binder」の空き枠が不足しています（残り$remaining枠）。';
+  }
+
+  @override
+  String get searchInBindersLabel => 'マイバインダー';
+
+  @override
+  String get searchOnlineCatalogLabel => 'オンラインカタログ';
+
+  @override
+  String scanListPendingBanner(int count) {
+    return 'スキャンリストに$count枚のカードがあります';
+  }
+
+  @override
+  String get openScanListButton => 'スキャンリストを開く';
+
+  @override
+  String get chooseScannerGameTitle => 'どのゲームをスキャンしますか？';
+
+  @override
+  String get preGraderProTeaserTitle => '光学PreGrader（Aura Pro）';
+
+  @override
+  String get preGraderProTeaserBody =>
+      '精密ガイドで外枠と内枠を測定し、鑑定提出前にPSA 10やBGSブラックラベルのセンタリングを予測します。Aura Proで近日公開予定です。';
+
+  @override
+  String get decksComingSoonTitle => 'デッキ＆テストプレイ（近日公開）';
+
+  @override
+  String get decksComingSoonBody =>
+      'まもなく競技用デッキ構築、バインダーからの実物ピックアップリスト生成、Goldfishプレイテスターでの初手テストが利用可能になります。';
+
+  @override
+  String get scanHeroTitle => 'ライブスキャン保管庫';
+
+  @override
+  String get scanHeroSubtitle => 'MagicやPokémonカードをかざして瞬時に査定し、コレクションを視覚化しましょう。';
+
+  @override
+  String get scanLootBannerTitle => '査定済みカードを保存できます！';
+
+  @override
+  String scanLootBannerSubtitle(int count, String value) {
+    return '$count枚のカード（$value）を無料バインダーに保存する準備が整いました。';
+  }
+
+  @override
+  String scanMvpLabel(String name) {
+    return 'MVP: $name';
+  }
+
+  @override
+  String get radarTitle => 'AuraDeck レーダー';
+
+  @override
+  String get radarFeaturedTag => '注目カード';
+
+  @override
+  String get radarTrendLabel => 'トレンド ↑';
+
+  @override
+  String get radarNewsTag => '新機能';
+
+  @override
+  String get radarNewsTitle => '光学PreGrader＆Goldfishデッキ';
+
+  @override
+  String get radarNewsBody => 'まもなくPSA/BGSセンタリング測定や保管庫からのテストプレイが可能になります。';
+
+  @override
+  String get radarEventTag => 'イベント / パートナー';
+
+  @override
+  String get radarEventTitle => 'リージョナル Commander 大会';
+
+  @override
+  String get radarEventBody => '店舗でカードをスキャンして限定フォイルパックを当てよう。';
+
+  @override
+  String get bgmOnLabel => 'BGM ON';
+
+  @override
+  String get bgmMutedLabel => 'MUTED';
+
+  @override
+  String avgCostLabel(String avg) {
+    return '平均: $avg';
+  }
+
+  @override
+  String get testDeckButton => 'テストプレイ';
+
+  @override
+  String get tapToEquipHint => 'コレクション（タップで編成）';
+
+  @override
+  String get selectTargetDeckTitle => '送信先デッキを選択';
+
+  @override
+  String get createNewDeckButton => '新しいデッキを作成';
+
+  @override
+  String get noDecksEmptyHint => '最初のデッキを作成するかスキャンリストから送信してください。';
 }

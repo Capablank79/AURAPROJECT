@@ -2,17 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/collections/collection_l10n.dart';
 import '../../../core/collections/collection_registry.dart';
+import '../../../core/models/binder_model.dart';
+import '../../../core/models/deck_model.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/aura_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../binder/data/repositories/binder_repository.dart';
+import '../../binder/presentation/widgets/create_binder_sheet.dart';
 import '../../binder/presentation/widgets/holo_foil_card_widget.dart';
+import '../../binder/providers/binder_providers.dart';
+import '../providers/deck_providers.dart';
 import '../providers/provisional_deck_provider.dart';
 import 'card_scanner_screen.dart';
+import 'widgets/scan_list_vault_widgets.dart';
 
 class ProvisionalDeckScreen extends ConsumerStatefulWidget {
-  const ProvisionalDeckScreen({super.key});
+  const ProvisionalDeckScreen({super.key, this.autoStartScanner = false});
+
+  final bool autoStartScanner;
 
   @override
   ConsumerState<ProvisionalDeckScreen> createState() =>
@@ -20,21 +30,22 @@ class ProvisionalDeckScreen extends ConsumerStatefulWidget {
 }
 
 class _ProvisionalDeckScreenState extends ConsumerState<ProvisionalDeckScreen> {
-  late final TextEditingController _titleController;
   bool _saving = false;
+  bool _didAutoStart = false;
 
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(
-      text: ref.read(provisionalDeckProvider).title,
-    );
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    super.dispose();
+    if (widget.autoStartScanner) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _didAutoStart) return;
+        final state = ref.read(provisionalDeckProvider);
+        if (state.entries.isEmpty) {
+          _didAutoStart = true;
+          _openScanner(AppLocalizations.of(context), state.gameType);
+        }
+      });
+    }
   }
 
   CatalogProvider _providerForGame(String gameType) => switch (gameType) {
@@ -68,20 +79,235 @@ class _ProvisionalDeckScreenState extends ConsumerState<ProvisionalDeckScreen> {
     );
   }
 
-  Future<void> _saveToAccount(AppLocalizations l10n) async {
-    final user = ref.read(authStateProvider);
-    if (user == null) {
-      await context.push('/auth');
+  Future<void> _sendToBinder(AppLocalizations l10n) async {
+    final state = ref.read(provisionalDeckProvider);
+    if (state.entries.isEmpty) {
       return;
     }
+    final binders = await ref.read(bindersProvider.future);
+    if (!mounted) {
+      return;
+    }
+    final entryCodes = state.entries
+        .map((e) => e.collectionCode ?? state.gameType)
+        .toSet();
+    final compatible = binders
+        .where(
+          (b) =>
+              b.collectionCode == 'other_card' ||
+              entryCodes.contains(b.collectionCode),
+        )
+        .toList(growable: false);
+
+    final selected = await showModalBottomSheet<BinderModel>(
+      context: context,
+      backgroundColor: AuraColors.smokedCharcoal,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.selectTargetBinderTitle,
+                style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                  color: AuraColors.champagneGold,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (compatible.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    l10n.noCompatibleBinderHint,
+                    style: const TextStyle(color: AuraColors.silverMuted),
+                  ),
+                )
+              else
+                ...compatible.map(
+                  (b) => ListTile(
+                    leading: const Icon(
+                      Icons.collections_bookmark_outlined,
+                      color: AuraColors.solarGold,
+                    ),
+                    title: Text(b.title),
+                    subtitle: Text(
+                      CollectionL10n.binderCollectionLabel(l10n, b),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(sheetContext).pop(b),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  Navigator.of(sheetContext).pop();
+                  await showCreateBinderFlow(context, ref);
+                },
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addBinderButton),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+
     setState(() => _saving = true);
     try {
-      await commitProvisionalDeckIfNeeded(
-        ref,
-        fallbackTitle: l10n.provisionalDeckTitle,
+      final count = await commitProvisionalScansToBinder(ref, binder: selected);
+      if (!mounted) {
+        return;
+      }
+      if (count > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.saved)),
+        );
+        if (ref.read(provisionalDeckProvider).entries.isEmpty) {
+          context.go('/home');
+        }
+      }
+    } on BinderCapacityException {
+      if (!mounted) {
+        return;
+      }
+      final existing = await ref
+          .read(binderRepositoryProvider)
+          .getItems(selected.id);
+      final remaining = (selected.maxSlots - existing.length).clamp(
+        0,
+        selected.maxSlots,
       );
       if (mounted) {
-        context.go('/home');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.binderCapacityError(selected.title, remaining)),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  Future<void> _sendToDeck(AppLocalizations l10n) async {
+    final state = ref.read(provisionalDeckProvider);
+    if (state.entries.isEmpty) {
+      return;
+    }
+    final decks = await ref.read(decksProvider.future);
+    if (!mounted) {
+      return;
+    }
+    final selected = await showModalBottomSheet<DeckModel>(
+      context: context,
+      backgroundColor: AuraColors.smokedCharcoal,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.selectTargetDeckTitle,
+                style: Theme.of(sheetCtx).textTheme.titleMedium?.copyWith(
+                  color: AuraColors.manaCyan,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (decks.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    l10n.noDecksEmptyHint,
+                    style: const TextStyle(color: AuraColors.silverMuted),
+                  ),
+                )
+              else
+                ...decks.map(
+                  (d) => ListTile(
+                    leading: const Icon(
+                      Icons.style_outlined,
+                      color: AuraColors.manaCyan,
+                    ),
+                    title: Text(d.title),
+                    subtitle: Text(
+                      CollectionL10n.collectionName(l10n, d.gameType),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(sheetCtx).pop(d),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final created = await ref
+                      .read(decksProvider.notifier)
+                      .createDeck(
+                        title: '${l10n.tabDecks} ${decks.length + 1}',
+                        gameType: state.gameType,
+                      );
+                  if (sheetCtx.mounted) {
+                    Navigator.of(sheetCtx).pop(created);
+                  }
+                },
+                icon: const Icon(Icons.add),
+                label: Text(l10n.createNewDeckButton),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      final matching = state.entries.where((e) {
+        final code = e.collectionCode ?? state.gameType;
+        return code == selected.gameType;
+      }).toList(growable: false);
+      final committedKeys = <String>{};
+      for (final entry in matching) {
+        committedKeys.add(provisionalEntryKey(entry));
+        for (var i = 0; i < entry.quantity; i++) {
+          await ref.read(decksProvider.notifier).addCard(
+            deckId: selected.id,
+            cardName: entry.name,
+            cost: entry.cost,
+            estimatedUnitUsd: entry.estimatedUnitUsd,
+            imageUrl: entry.imageUrl,
+          );
+        }
+      }
+      ref.read(provisionalDeckProvider.notifier).removeEntries(committedKeys);
+      ref.read(selectedDeckIdProvider.notifier).select(selected.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.saved)),
+        );
+        if (ref.read(provisionalDeckProvider).entries.isEmpty) {
+          context.go('/home');
+        }
       }
     } finally {
       if (mounted) {
@@ -130,90 +356,99 @@ class _ProvisionalDeckScreenState extends ConsumerState<ProvisionalDeckScreen> {
     final isLoggedIn = ref.watch(authStateProvider) != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.provisionalDeckTitle)),
+      appBar: AppBar(
+        title: Text(l10n.scanListTitle),
+        actions: [
+          if (state.entries.isNotEmpty)
+            IconButton(
+              tooltip: l10n.discardProvisionalDeckButton,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _saving ? null : _discardAndExit,
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AuraColors.solarGold.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AuraColors.solarGold.withValues(alpha: 0.45),
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  color: AuraColors.solarGold,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l10n.provisionalDeckWarning,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AuraColors.pureWhite,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
           SegmentedButton<String>(
             segments: [
               ButtonSegment(value: 'magic', label: Text(l10n.gameMagic)),
               ButtonSegment(value: 'pokemon', label: Text(l10n.gamePokemon)),
-              ButtonSegment(value: 'yugioh', label: Text(l10n.gameYugioh)),
             ],
-            selected: {state.gameType},
+            selected: {state.gameType == 'pokemon' ? 'pokemon' : 'magic'},
             onSelectionChanged: (values) {
               ref.read(provisionalDeckProvider.notifier).setGameType(values.first);
             },
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _titleController,
-            decoration: InputDecoration(
-              labelText: l10n.deckNameLabel,
-              hintText: l10n.provisionalDeckTitle,
-            ),
-            onChanged: (value) =>
-                ref.read(provisionalDeckProvider.notifier).setTitle(value),
-          ),
           const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: () => _openScanner(l10n, state.gameType),
-            icon: const Icon(Icons.document_scanner_outlined),
-            label: Text(l10n.scanMoreCardsButton),
-          ),
-          const SizedBox(height: 16),
-          if (state.entries.isNotEmpty) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.cardsCountLabel(state.totalCards),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AuraColors.manaCyan,
-                    fontWeight: FontWeight.w700,
+          if (state.entries.isEmpty) ...[
+            if (!isLoggedIn) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AuraColors.solarGold.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AuraColors.solarGold.withValues(alpha: 0.45),
                   ),
                 ),
-                Text(
-                  formatUsd(state.totalEstimatedUsd),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AuraColors.emeraldAura,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AuraColors.solarGold,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l10n.provisionalDeckWarning,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AuraColors.pureWhite,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(height: 14),
+            ],
+            ScanListHeroEmptyCard(
+              onStartScan: () => _openScanner(l10n, state.gameType),
             ),
-            const SizedBox(height: 8),
+          ] else ...[
+            ScanListVaultTicker(
+              totalCards: state.totalCards,
+              totalUsd: state.totalEstimatedUsd,
+              formatUsd: formatUsd,
+              mvpName: state.entries
+                  .reduce(
+                    (a, b) => a.estimatedUnitUsd >= b.estimatedUnitUsd ? a : b,
+                  )
+                  .name,
+            ),
+            const SizedBox(height: 12),
+            if (!isLoggedIn) ...[
+              ScanLootGuestBanner(
+                totalCards: state.totalCards,
+                formattedValue: formatUsd(state.totalEstimatedUsd),
+              ),
+              const SizedBox(height: 12),
+            ],
+            ScanListShowcaseCarousel(
+              entries: state.entries,
+              formatUsd: formatUsd,
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () => _openScanner(l10n, state.gameType),
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: Text(l10n.scanMoreCardsButton),
+            ),
+            const SizedBox(height: 14),
             ...state.entries.asMap().entries.map((item) {
               final idx = item.key;
               final entry = item.value;
+              final code = entry.collectionCode ?? state.gameType;
               return Card(
                 color: AuraColors.smokedCharcoal,
                 margin: const EdgeInsets.only(bottom: 8),
@@ -248,10 +483,18 @@ class _ProvisionalDeckScreenState extends ConsumerState<ProvisionalDeckScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Row(
+                  subtitle: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
                     children: [
                       Text(formatUsd(entry.estimatedUnitUsd)),
-                      const SizedBox(width: 8),
+                      Text(
+                        CollectionL10n.collectionName(l10n, code),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AuraColors.manaCyan,
+                        ),
+                      ),
                       FilterChip(
                         label: Text(
                           l10n.foilBadge,
@@ -308,44 +551,72 @@ class _ProvisionalDeckScreenState extends ConsumerState<ProvisionalDeckScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _saving ? null : _discardAndExit,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AuraColors.silverMuted,
-                    side: BorderSide(
-                      color: AuraColors.silverMuted.withValues(alpha: 0.4),
+          child: isLoggedIn
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: state.entries.isEmpty || _saving
+                          ? null
+                          : () => _sendToBinder(l10n),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AuraColors.solarGold,
+                        foregroundColor: AuraColors.obsidianVoid,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      icon: const Icon(Icons.collections_bookmark_outlined),
+                      label: Text(l10n.sendToBinderButton),
                     ),
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  icon: const Icon(Icons.close),
-                  label: Text(l10n.discardProvisionalDeckButton),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: state.entries.isEmpty || _saving
+                          ? null
+                          : () => _sendToDeck(l10n),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AuraColors.manaCyan,
+                        side: const BorderSide(color: AuraColors.manaCyan),
+                        minimumSize: const Size.fromHeight(44),
+                      ),
+                      icon: const Icon(Icons.style_outlined),
+                      label: Text(l10n.sendToDeckButton),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _saving ? null : _discardAndExit,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AuraColors.silverMuted,
+                          side: BorderSide(
+                            color: AuraColors.silverMuted.withValues(alpha: 0.4),
+                          ),
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        icon: const Icon(Icons.close),
+                        label: Text(l10n.discardProvisionalDeckButton),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton.icon(
+                        onPressed: state.entries.isEmpty || _saving
+                            ? null
+                            : () => context.push('/auth'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AuraColors.solarGold,
+                          foregroundColor: AuraColors.obsidianVoid,
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        icon: const Icon(Icons.login),
+                        label: Text(l10n.saveDeckToAccountButton),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: FilledButton.icon(
-                  onPressed: state.entries.isEmpty || _saving
-                      ? null
-                      : () => _saveToAccount(l10n),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AuraColors.solarGold,
-                    foregroundColor: AuraColors.obsidianVoid,
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  icon: const Icon(Icons.bookmark_added_outlined),
-                  label: Text(
-                    isLoggedIn
-                        ? l10n.saveDeckLoggedInButton
-                        : l10n.saveDeckToAccountButton,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

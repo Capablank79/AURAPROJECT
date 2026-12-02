@@ -12,6 +12,7 @@ import '../../features/catalog/presentation/provisional_deck_screen.dart';
 import '../../features/grader/presentation/pre_grader_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../constants/app_constants.dart';
 import '../providers/app_providers.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -55,6 +56,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (location == '/onboarding' && onboardingComplete) {
         return '/home';
       }
+      if (location == '/grader' && !AppConstants.preGraderEnabled) {
+        return '/home';
+      }
       return null;
     },
     routes: [
@@ -65,7 +69,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       GoRoute(
         path: '/provisional-deck',
-        builder: (context, state) => const ProvisionalDeckScreen(),
+        builder: (context, state) => ProvisionalDeckScreen(
+          autoStartScanner: state.uri.queryParameters['autostart'] == '1',
+        ),
       ),
       GoRoute(
         path: '/home',

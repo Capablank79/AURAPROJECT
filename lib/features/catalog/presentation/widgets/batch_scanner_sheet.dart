@@ -250,7 +250,7 @@ class _BatchScannerSheetState extends ConsumerState<_BatchScannerSheet> {
         return;
       }
       final title = await ref
-          .read(cardTextExtractorProvider)
+          .read(mlKitServiceProvider)
           .extractSuggestedTitle(image.path);
       if (!mounted) {
         return;

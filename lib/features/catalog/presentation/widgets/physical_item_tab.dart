@@ -334,7 +334,7 @@ class _PhysicalItemTabState extends ConsumerState<PhysicalItemTab> {
       }
       if (_nameController.text.trim().isEmpty) {
         final suggested = await ref
-            .read(cardTextExtractorProvider)
+            .read(mlKitServiceProvider)
             .extractSuggestedTitle(image.path);
         if (mounted &&
             suggested != null &&

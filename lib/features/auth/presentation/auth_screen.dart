@@ -6,7 +6,6 @@ import '../../../core/theme/aura_colors.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../binder/presentation/widgets/language_menu.dart';
-import '../../catalog/providers/provisional_deck_provider.dart';
 import '../data/repositories/auth_repository.dart';
 import '../providers/auth_providers.dart';
 
@@ -105,7 +104,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     OutlinedButton.icon(
                       onPressed: _loading
                           ? null
-                          : () => context.push('/provisional-deck'),
+                          : () => context.push('/provisional-deck?autostart=1'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AuraColors.manaCyan,
                         side: const BorderSide(color: AuraColors.manaCyan),
@@ -126,20 +125,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Future<void> _commitProvisionalDeck() async {
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    await commitProvisionalDeckIfNeeded(
-      ref,
-      fallbackTitle: l10n.provisionalDeckTitle,
-    );
-  }
-
   Future<void> _runAuthAction(Future<void> Function() action) async {
     setState(() => _loading = true);
     try {
       await action();
-      await _commitProvisionalDeck();
     } catch (_) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -170,7 +159,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           await ref
               .read(authStateProvider.notifier)
               .signInWithEmail(email: email, password: password);
-          await _commitProvisionalDeck();
         },
       ),
     );

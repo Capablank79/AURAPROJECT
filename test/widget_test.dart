@@ -3,7 +3,7 @@ import 'package:aura_deck/core/collections/collection_registry.dart';
 import 'package:aura_deck/core/models/binder_model.dart';
 import 'package:aura_deck/core/models/item_model.dart';
 import 'package:aura_deck/core/providers/app_providers.dart';
-import 'package:aura_deck/core/services/card_text_extractor_service.dart';
+import 'package:aura_deck/core/router/app_router.dart';
 import 'package:aura_deck/core/services/ml_kit_service.dart';
 import 'package:aura_deck/features/auth/data/mock_auth_repository.dart';
 import 'package:aura_deck/features/auth/providers/auth_providers.dart';
@@ -15,6 +15,7 @@ import 'package:aura_deck/features/binder/providers/binder_providers.dart';
 import 'package:aura_deck/features/catalog/data/catalog_repository.dart';
 import 'package:aura_deck/features/catalog/presentation/catalog_screen.dart';
 import 'package:aura_deck/features/catalog/providers/catalog_providers.dart';
+import 'package:aura_deck/features/catalog/providers/provisional_deck_provider.dart';
 import 'package:aura_deck/features/profile/data/report_repository.dart';
 import 'package:aura_deck/features/profile/presentation/profile_screen.dart';
 import 'package:aura_deck/l10n/generated/app_localizations.dart';
@@ -76,37 +77,17 @@ void main() {
       await tester.tap(find.text('Continuar con Google'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cartas coleccionables'), findsOneWidget);
-      expect(find.text('Colección de objetos'), findsOneWidget);
-
-      final continueOnFamily = tester.widget<FilledButton>(
-        find.byType(FilledButton),
-      );
-      expect(continueOnFamily.onPressed, isNull);
-
-      await tester.tap(find.text('Cartas coleccionables'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Continuar'));
-      await tester.tap(find.text('Continuar'));
-      await tester.pumpAndSettle();
-
-      // Step 2: Open dropdown and verify Magic appears above Pokemon
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      final magicOption = find.text('Magic: The Gathering').last;
-      final pokemonOption = find.text('Pokémon TCG').last;
-      expect(
-        tester.getTopLeft(magicOption).dy,
-        lessThan(tester.getTopLeft(pokemonOption).dy),
-      );
+      // Unified HTML-approved CreateBinderForm: no family step, Magic & Pokemon visible directly
+      expect(find.text('Cartas coleccionables'), findsNothing);
+      final magicOption = find.text('Magic: The Gathering');
+      final pokemonOption = find.text('Pokémon TCG');
+      expect(magicOption, findsOneWidget);
+      expect(pokemonOption, findsOneWidget);
 
       await tester.tap(magicOption);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Continuar'));
-      await tester.tap(find.text('Continuar'));
-      await tester.pumpAndSettle();
 
-      // Step 3: Name & create free showcase
+      // Name & create free showcase
       await tester.enterText(find.byType(TextField).first, 'Mis Commanders');
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Crear mi vitrina gratis'));
@@ -210,9 +191,7 @@ void main() {
           overrides: [
             sharedPreferencesProvider.overrideWithValue(preferences),
             binderRepositoryProvider.overrideWithValue(repository),
-            cardTextExtractorProvider.overrideWithValue(
-              const NoopCardTextExtractorService(),
-            ),
+            mlKitServiceProvider.overrideWithValue(const MockMlKitService()),
           ],
           child: const MaterialApp(
             locale: Locale('es'),
@@ -244,9 +223,7 @@ void main() {
           overrides: [
             sharedPreferencesProvider.overrideWithValue(preferences),
             binderRepositoryProvider.overrideWithValue(repository),
-            cardTextExtractorProvider.overrideWithValue(
-              const NoopCardTextExtractorService(),
-            ),
+            mlKitServiceProvider.overrideWithValue(const MockMlKitService()),
           ],
           child: const MaterialApp(
             locale: Locale('es'),
@@ -412,9 +389,7 @@ void main() {
             catalogRepositoryProvider.overrideWithValue(
               _FakeCatalogRepository(),
             ),
-            cardTextExtractorProvider.overrideWithValue(
-              const NoopCardTextExtractorService(),
-            ),
+            mlKitServiceProvider.overrideWithValue(const MockMlKitService()),
           ],
           child: const MaterialApp(
             locale: Locale('es'),
@@ -635,14 +610,10 @@ void main() {
       await tester.pumpWidget(_app(preferences, repository: repository));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Elegir mi primera colección'));
+      await tester.tap(find.text('Crear mi primera colección'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Cartas coleccionables'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pokémon TCG').last);
+      await tester.tap(find.text('Pokémon TCG'));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.byType(TextField).last);
@@ -654,6 +625,148 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Mi Primera Vitrina'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Coleccion/Mazos tabs, PreGrader Pro teaser, /grader guard, and local search toggle',
+    (tester) async {
+      final preferences = await _preferences(onboardingComplete: true);
+      final binder = _sampleBinder();
+      final item = ItemModel(
+        id: 'local-1',
+        binderId: binder.id,
+        userId: binder.userId,
+        collectionCode: 'magic',
+        sourceType: 'api_scryfall',
+        name: 'Black Lotus',
+        imageUrl: '',
+        isFoil: false,
+        condition: 'NM',
+        positionIndex: 0,
+        metadata: const {},
+        createdAt: DateTime.utc(2026),
+      );
+      final repository = MockBinderRepository(
+        binders: [binder],
+        items: [item],
+      );
+
+      await tester.pumpWidget(_app(preferences, repository: repository));
+      await tester.pumpAndSettle();
+
+      // Top tabs: Colección | Mazos (active with Clash-style UI + BGM toggle)
+      expect(find.text('Colección'), findsOneWidget);
+      expect(find.text('Mazos'), findsOneWidget);
+      expect(find.text('BGM ON'), findsOneWidget);
+
+      // Toggle BGM -> MUTED
+      await tester.tap(find.text('BGM ON'));
+      await tester.pumpAndSettle();
+      expect(find.text('MUTED'), findsOneWidget);
+
+      // Tap Mazos tab -> shows active DecksTabView
+      await tester.tap(find.text('Mazos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Probar Mazo'), findsOneWidget);
+      expect(find.text('Lista de Extracción'), findsOneWidget);
+
+      // Switch back to Colección and tap PreGrader icon -> opens Pro Teaser sheet
+      await tester.tap(find.text('Colección'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.straighten));
+      await tester.pumpAndSettle();
+      expect(find.text('PreGrader Óptico (Aura Pro)'), findsOneWidget);
+      await tester.tap(find.text('Ahora no'));
+      await tester.pumpAndSettle();
+
+      // /grader route redirects to /home when preGraderEnabled == false
+      final element = tester.element(find.byType(Scaffold).first);
+      final container = ProviderScope.containerOf(element);
+      container.read(appRouterProvider).go('/grader');
+      await tester.pumpAndSettle();
+      expect(find.text('Tus vitrinas'), findsOneWidget);
+
+      // Scanner bottom tab -> Buscar por texto -> En mis vitrinas local search
+      await tester.tap(find.text('Escanear'));
+      await tester.pumpAndSettle();
+      expect(find.text('Abrir Lista de Escaneo'), findsOneWidget);
+      await tester.tap(find.text('Búsqueda por texto'));
+      await tester.pumpAndSettle();
+      expect(find.text('En mis vitrinas'), findsOneWidget);
+      expect(find.text('Black Lotus'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Lista de Escaneo hides guest warning when logged in and sends cards to chosen Vitrina',
+    (tester) async {
+      final preferences = await _preferences(onboardingComplete: true);
+      final binder = _sampleBinder();
+      final repository = MockBinderRepository(binders: [binder]);
+
+      await tester.pumpWidget(_app(preferences, repository: repository));
+      await tester.pumpAndSettle();
+
+      final element = tester.element(find.byType(Scaffold).first);
+      final container = ProviderScope.containerOf(element);
+      container.read(provisionalDeckProvider.notifier).addScannedCard(
+        const CatalogResult(
+          externalId: 'sol-ring',
+          name: 'Sol Ring',
+          imageUrl: '',
+          collectionCode: 'magic',
+          sourceType: 'api_scryfall',
+          metadata: {},
+          estimatedPrice: 2.5,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Pending banner in Colección opens Lista de Escaneo
+      expect(find.text('Abrir Lista de Escaneo'), findsOneWidget);
+      await tester.tap(find.text('Abrir Lista de Escaneo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lista de Escaneo'), findsOneWidget);
+      // Guest warning is hidden when logged in
+      expect(
+        find.text('Mazo temporal: si sales sin guardar e iniciar sesión, se perderá.'),
+        findsNothing,
+      );
+      expect(find.text('Enviar a Vitrina'), findsOneWidget);
+      expect(find.text('Enviar a Mazo'), findsOneWidget);
+
+      await tester.tap(find.text('Enviar a Vitrina'));
+      await tester.pumpAndSettle();
+      expect(find.text('Elegir Vitrina destino'), findsOneWidget);
+      await tester.tap(find.text('Vitrina Demo'));
+      await tester.pumpAndSettle();
+
+      final stored = await repository.getItems(binder.id);
+      expect(stored.length, 1);
+      expect(stored.first.name, 'Sol Ring');
+      expect(stored.first.positionIndex, 0);
+    },
+  );
+
+  testWidgets(
+    'CreateBinderSheet and OnboardingScreen do not overflow in 360x640 portrait',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final preferences = await _preferences(onboardingComplete: true);
+      final repository = MockBinderRepository(binders: []);
+
+      await tester.pumpWidget(_app(preferences, repository: repository));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Crear mi primera colección'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
     },
   );
 }
@@ -676,6 +789,15 @@ class _FakeCatalogRepository implements CatalogRepository {
       ),
     ];
   }
+
+  @override
+  Future<List<CatalogResult>> resolveScanCandidate({
+    required CatalogProvider provider,
+    required String title,
+    String? setCode,
+    String? collectorNumber,
+    required String cardLanguage,
+  }) => search(provider: provider, query: title, languageCode: cardLanguage);
 }
 
 BinderModel _sampleBinder({String id = 'binder-1', String code = 'magic'}) {

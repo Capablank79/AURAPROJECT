@@ -202,7 +202,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get createFreeBinderButton => 'Criar minha vitrine gratuita';
 
   @override
-  String get freeBinderCapacityHint => '360 espaços · grade 3×3 · grátis';
+  String get freeBinderCapacityHint => '360 espaços · grade 2×2 · grátis';
 
   @override
   String get categoryPokemonDescription => 'Cartas e expansões de Pokémon TCG.';
@@ -271,7 +271,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addBinderButton => 'Nova vitrine';
 
   @override
-  String get chooseFirstCollectionButton => 'Escolher minha primeira coleção';
+  String get chooseFirstCollectionButton => 'Criar minha primeira coleção';
 
   @override
   String get emptyCollectionTitle => 'Sua vitrine começa aqui';
@@ -1565,4 +1565,174 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addToListTooltip => 'Adicionar à lista';
+
+  @override
+  String get scannerCardLangLabel => 'Idioma da carta';
+
+  @override
+  String get scannerRateLimitCooldown => 'Limite de consultas — aguardando...';
+
+  @override
+  String get scannerOfflineError => 'Sem conexão — verifique sua rede';
+
+  @override
+  String get scannerNoMatchHint =>
+      'Sem correspondência — ajuste ou busque manualmente';
+
+  @override
+  String get scannerManualCapture => 'Capturar';
+
+  @override
+  String get scannerManualSearch => 'Busca manual';
+
+  @override
+  String get scannerFinishNormal => 'Normal';
+
+  @override
+  String get scannerFinishFoil => 'Foil';
+
+  @override
+  String get scannerPriceUnavailable => 'N/D';
+
+  @override
+  String scannerEditionFallback(int index) {
+    return 'Ed. $index';
+  }
+
+  @override
+  String get tabCollection => 'Coleção';
+
+  @override
+  String get tabDecks => 'Decks';
+
+  @override
+  String get comingSoonBadge => 'Em breve';
+
+  @override
+  String get scanListTitle => 'Lista de Escaneamento';
+
+  @override
+  String get sendToBinderButton => 'Enviar para Vitrine';
+
+  @override
+  String get sendToDeckButton => 'Enviar para Deck';
+
+  @override
+  String get selectTargetBinderTitle => 'Selecionar Vitrine de destino';
+
+  @override
+  String get noCompatibleBinderHint =>
+      'Nenhuma vitrine compatível. Crie uma nova para guardar estas cartas.';
+
+  @override
+  String binderCapacityError(String binder, int remaining) {
+    return 'Sem espaços livres suficientes em \"$binder\" ($remaining restantes).';
+  }
+
+  @override
+  String get searchInBindersLabel => 'Nas minhas vitrinas';
+
+  @override
+  String get searchOnlineCatalogLabel => 'Catálogo online';
+
+  @override
+  String scanListPendingBanner(int count) {
+    return 'Você tem $count cartas na Lista de Escaneamento';
+  }
+
+  @override
+  String get openScanListButton => 'Abrir Lista de Escaneamento';
+
+  @override
+  String get chooseScannerGameTitle => 'Qual jogo você vai escanear?';
+
+  @override
+  String get preGraderProTeaserTitle => 'PreGrader Óptico (Aura Pro)';
+
+  @override
+  String get preGraderProTeaserBody =>
+      'Calibre bordas externas e internas com guias de precisão para estimar a centralização PSA 10 e BGS Black Label antes de enviar cartas para certificação. Em breve no Aura Pro.';
+
+  @override
+  String get decksComingSoonTitle => 'Decks e Playtesting (Em breve)';
+
+  @override
+  String get decksComingSoonBody =>
+      'Em breve você poderá montar listas competitivas, gerar listas de retirada física das suas Vitrines e testar mãos iniciais no Goldfish Playtester sem misturar sua coleção.';
+
+  @override
+  String get scanHeroTitle => 'Cofre de Escaneamento ao Vivo';
+
+  @override
+  String get scanHeroSubtitle =>
+      'Aponte para suas cartas Magic ou Pokémon para avaliar na hora e vê-las ganhar vida.';
+
+  @override
+  String get scanLootBannerTitle => 'Espólio avaliado pronto para salvar!';
+
+  @override
+  String scanLootBannerSubtitle(int count, String value) {
+    return 'Você tem $count cartas ($value) prontas para guardar grátis na sua Vitrine.';
+  }
+
+  @override
+  String scanMvpLabel(String name) {
+    return 'MVP: $name';
+  }
+
+  @override
+  String get radarTitle => 'Radar AuraDeck';
+
+  @override
+  String get radarFeaturedTag => 'Cartas em Destaque';
+
+  @override
+  String get radarTrendLabel => 'Em alta ↑';
+
+  @override
+  String get radarNewsTag => 'Novidades';
+
+  @override
+  String get radarNewsTitle => 'PreGrader Óptico & Decks Goldfish';
+
+  @override
+  String get radarNewsBody =>
+      'Em breve meça a centralização PSA/BGS e teste seus decks direto do cofre.';
+
+  @override
+  String get radarEventTag => 'Evento / Parceiro';
+
+  @override
+  String get radarEventTitle => 'Torneio Regional Commander';
+
+  @override
+  String get radarEventBody =>
+      'Escaneie suas cartas na loja e concorra a boosters foil exclusivos.';
+
+  @override
+  String get bgmOnLabel => 'BGM ON';
+
+  @override
+  String get bgmMutedLabel => 'MUTED';
+
+  @override
+  String avgCostLabel(String avg) {
+    return 'Custo: $avg';
+  }
+
+  @override
+  String get testDeckButton => 'Testar Deck';
+
+  @override
+  String get tapToEquipHint => 'Sua Coleção (Toque para equipar)';
+
+  @override
+  String get selectTargetDeckTitle => 'Selecionar Deck de destino';
+
+  @override
+  String get createNewDeckButton => 'Criar novo deck';
+
+  @override
+  String get noDecksEmptyHint =>
+      'Crie seu primeiro deck ou envie cartas da Lista de Escaneamento.';
 }

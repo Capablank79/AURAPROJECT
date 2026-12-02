@@ -74,7 +74,7 @@
   "magicBinderSuggestion": "Mi colección de Magic",
   "customBinderSuggestion": "Mi vitrina personal",
   "createFreeBinderButton": "Crear mi vitrina gratis",
-  "freeBinderCapacityHint": "360 espacios · cuadrícula 3×3 · gratis",
+  "freeBinderCapacityHint": "360 espacios · cuadrícula 2×2 · gratis",
   "categoryPokemonDescription": "Cartas y expansiones de Pokémon TCG.",
   "categoryMagicDescription": "Cartas y ediciones de Magic: The Gathering.",
   "categoryCustomDescription": "Figuras, cómics, videojuegos, piezas retro y más.",
@@ -109,7 +109,7 @@
     }
   },
   "addBinderButton": "Nueva vitrina",
-  "chooseFirstCollectionButton": "Elegir mi primera colección",
+  "chooseFirstCollectionButton": "Crear mi primera colección",
   "emptyCollectionTitle": "Tu vitrina comienza aquí",
   "emptyCollectionMessage": "Elige qué coleccionar y crea gratis tu primera vitrina de 360 espacios.",
   "changeLanguage": "Cambiar idioma",
@@ -714,5 +714,87 @@
       "count": {"type": "int"}
     }
   },
-  "addToListTooltip": "Agregar a la lista"
+  "addToListTooltip": "Agregar a la lista",
+  "scannerCardLangLabel": "Idioma de la carta",
+  "scannerRateLimitCooldown": "Límite de consultas — esperando...",
+  "scannerOfflineError": "Sin conexión — revisa tu red",
+  "scannerNoMatchHint": "Sin coincidencia — ajusta el encuadre o busca manual",
+  "scannerManualCapture": "Capturar",
+  "scannerManualSearch": "Buscar manual",
+  "scannerFinishNormal": "Normal",
+  "scannerFinishFoil": "Foil",
+  "scannerPriceUnavailable": "N/D",
+  "scannerEditionFallback": "Ed. {index}",
+  "@scannerEditionFallback": {
+    "placeholders": {
+      "index": {"type": "int"}
+    }
+  },
+  "tabCollection": "Colección",
+  "tabDecks": "Mazos",
+  "comingSoonBadge": "Próximamente",
+  "scanListTitle": "Lista de Escaneo",
+  "sendToBinderButton": "Enviar a Vitrina",
+  "sendToDeckButton": "Enviar a Mazo",
+  "selectTargetBinderTitle": "Elegir Vitrina destino",
+  "noCompatibleBinderHint": "No tienes una vitrina compatible. Crea una nueva para guardar estas cartas.",
+  "binderCapacityError": "No hay suficientes espacios libres en «{binder}» (quedan {remaining}).",
+  "@binderCapacityError": {
+    "placeholders": {
+      "binder": {"type": "String"},
+      "remaining": {"type": "int"}
+    }
+  },
+  "searchInBindersLabel": "En mis vitrinas",
+  "searchOnlineCatalogLabel": "Catálogo online",
+  "scanListPendingBanner": "Tienes {count} cartas en Lista de Escaneo",
+  "@scanListPendingBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "openScanListButton": "Abrir Lista de Escaneo",
+  "chooseScannerGameTitle": "¿Qué juego vas a escanear?",
+  "preGraderProTeaserTitle": "PreGrader Óptico (Aura Pro)",
+  "preGraderProTeaserBody": "Calibra bordes exteriores e interiores con guías de precisión para estimar el centrado PSA 10 y BGS Black Label antes de enviar tus cartas a certificar. Disponible próximamente en Aura Pro.",
+  "decksComingSoonTitle": "Mazos y Playtesting (Próximamente)",
+  "decksComingSoonBody": "Muy pronto podrás armar listas competitivas, generar listas de extracción física desde tus Vitrinas y probar manos iniciales con Goldfish Playtester sin mezclar tu colección.",
+  "scanHeroTitle": "Bóveda de Escaneo en Vivo",
+  "scanHeroSubtitle": "Apunta a tus cartas Magic o Pokémon para valuarlas al instante y verlas cobrar vida.",
+  "scanLootBannerTitle": "¡Botín valuado listo para guardar!",
+  "scanLootBannerSubtitle": "Tienes {count} cartas ({value}) listas para asegurar en tu Vitrina gratis.",
+  "@scanLootBannerSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "value": {"type": "String"}
+    }
+  },
+  "scanMvpLabel": "MVP: {name}",
+  "@scanMvpLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "radarTitle": "Radar AuraDeck",
+  "radarFeaturedTag": "Cartas Destacadas",
+  "radarTrendLabel": "Tendencia ↑",
+  "radarNewsTag": "Novedades",
+  "radarNewsTitle": "PreGrader Óptico & Mazos Goldfish",
+  "radarNewsBody": "Muy pronto mide centrado PSA/BGS y prueba tus mazos directo en tu bóveda.",
+  "radarEventTag": "Evento / Partner",
+  "radarEventTitle": "Torneo Regional Commander",
+  "radarEventBody": "Escanea tus cartas en tienda y participa por sobres foil exclusivos.",
+  "bgmOnLabel": "BGM ON",
+  "bgmMutedLabel": "MUTED",
+  "avgCostLabel": "Coste: {avg}",
+  "@avgCostLabel": {
+    "placeholders": {
+      "avg": {"type": "String"}
+    }
+  },
+  "testDeckButton": "Probar Mazo",
+  "tapToEquipHint": "Tu Colección (Toca para equipar)",
+  "selectTargetDeckTitle": "Elegir Mazo destino",
+  "createNewDeckButton": "Crear nuevo mazo",
+  "noDecksEmptyHint": "Crea tu primer mazo o envía cartas desde Lista de Escaneo."
 }

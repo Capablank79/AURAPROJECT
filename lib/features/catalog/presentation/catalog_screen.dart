@@ -886,7 +886,7 @@ class _CardScannerModeState extends ConsumerState<_CardScannerMode> {
         return;
       }
       final title = await ref
-          .read(cardTextExtractorProvider)
+          .read(mlKitServiceProvider)
           .extractSuggestedTitle(image.path);
       if (!mounted) {
         return;

@@ -459,7 +459,7 @@ abstract class AppLocalizations {
   /// No description provided for @freeBinderCapacityHint.
   ///
   /// In es, this message translates to:
-  /// **'360 espacios · cuadrícula 3×3 · gratis'**
+  /// **'360 espacios · cuadrícula 2×2 · gratis'**
   String get freeBinderCapacityHint;
 
   /// No description provided for @categoryPokemonDescription.
@@ -573,7 +573,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseFirstCollectionButton.
   ///
   /// In es, this message translates to:
-  /// **'Elegir mi primera colección'**
+  /// **'Crear mi primera colección'**
   String get chooseFirstCollectionButton;
 
   /// No description provided for @emptyCollectionTitle.
@@ -2843,6 +2843,306 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Agregar a la lista'**
   String get addToListTooltip;
+
+  /// No description provided for @scannerCardLangLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma de la carta'**
+  String get scannerCardLangLabel;
+
+  /// No description provided for @scannerRateLimitCooldown.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de consultas — esperando...'**
+  String get scannerRateLimitCooldown;
+
+  /// No description provided for @scannerOfflineError.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión — revisa tu red'**
+  String get scannerOfflineError;
+
+  /// No description provided for @scannerNoMatchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin coincidencia — ajusta el encuadre o busca manual'**
+  String get scannerNoMatchHint;
+
+  /// No description provided for @scannerManualCapture.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar'**
+  String get scannerManualCapture;
+
+  /// No description provided for @scannerManualSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar manual'**
+  String get scannerManualSearch;
+
+  /// No description provided for @scannerFinishNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get scannerFinishNormal;
+
+  /// No description provided for @scannerFinishFoil.
+  ///
+  /// In es, this message translates to:
+  /// **'Foil'**
+  String get scannerFinishFoil;
+
+  /// No description provided for @scannerPriceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'N/D'**
+  String get scannerPriceUnavailable;
+
+  /// No description provided for @scannerEditionFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Ed. {index}'**
+  String scannerEditionFallback(int index);
+
+  /// No description provided for @tabCollection.
+  ///
+  /// In es, this message translates to:
+  /// **'Colección'**
+  String get tabCollection;
+
+  /// No description provided for @tabDecks.
+  ///
+  /// In es, this message translates to:
+  /// **'Mazos'**
+  String get tabDecks;
+
+  /// No description provided for @comingSoonBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Próximamente'**
+  String get comingSoonBadge;
+
+  /// No description provided for @scanListTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista de Escaneo'**
+  String get scanListTitle;
+
+  /// No description provided for @sendToBinderButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a Vitrina'**
+  String get sendToBinderButton;
+
+  /// No description provided for @sendToDeckButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a Mazo'**
+  String get sendToDeckButton;
+
+  /// No description provided for @selectTargetBinderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir Vitrina destino'**
+  String get selectTargetBinderTitle;
+
+  /// No description provided for @noCompatibleBinderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes una vitrina compatible. Crea una nueva para guardar estas cartas.'**
+  String get noCompatibleBinderHint;
+
+  /// No description provided for @binderCapacityError.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay suficientes espacios libres en «{binder}» (quedan {remaining}).'**
+  String binderCapacityError(String binder, int remaining);
+
+  /// No description provided for @searchInBindersLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'En mis vitrinas'**
+  String get searchInBindersLabel;
+
+  /// No description provided for @searchOnlineCatalogLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo online'**
+  String get searchOnlineCatalogLabel;
+
+  /// No description provided for @scanListPendingBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {count} cartas en Lista de Escaneo'**
+  String scanListPendingBanner(int count);
+
+  /// No description provided for @openScanListButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Lista de Escaneo'**
+  String get openScanListButton;
+
+  /// No description provided for @chooseScannerGameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué juego vas a escanear?'**
+  String get chooseScannerGameTitle;
+
+  /// No description provided for @preGraderProTeaserTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'PreGrader Óptico (Aura Pro)'**
+  String get preGraderProTeaserTitle;
+
+  /// No description provided for @preGraderProTeaserBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Calibra bordes exteriores e interiores con guías de precisión para estimar el centrado PSA 10 y BGS Black Label antes de enviar tus cartas a certificar. Disponible próximamente en Aura Pro.'**
+  String get preGraderProTeaserBody;
+
+  /// No description provided for @decksComingSoonTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mazos y Playtesting (Próximamente)'**
+  String get decksComingSoonTitle;
+
+  /// No description provided for @decksComingSoonBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Muy pronto podrás armar listas competitivas, generar listas de extracción física desde tus Vitrinas y probar manos iniciales con Goldfish Playtester sin mezclar tu colección.'**
+  String get decksComingSoonBody;
+
+  /// No description provided for @scanHeroTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bóveda de Escaneo en Vivo'**
+  String get scanHeroTitle;
+
+  /// No description provided for @scanHeroSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Apunta a tus cartas Magic o Pokémon para valuarlas al instante y verlas cobrar vida.'**
+  String get scanHeroSubtitle;
+
+  /// No description provided for @scanLootBannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Botín valuado listo para guardar!'**
+  String get scanLootBannerTitle;
+
+  /// No description provided for @scanLootBannerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes {count} cartas ({value}) listas para asegurar en tu Vitrina gratis.'**
+  String scanLootBannerSubtitle(int count, String value);
+
+  /// No description provided for @scanMvpLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'MVP: {name}'**
+  String scanMvpLabel(String name);
+
+  /// No description provided for @radarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radar AuraDeck'**
+  String get radarTitle;
+
+  /// No description provided for @radarFeaturedTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Cartas Destacadas'**
+  String get radarFeaturedTag;
+
+  /// No description provided for @radarTrendLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tendencia ↑'**
+  String get radarTrendLabel;
+
+  /// No description provided for @radarNewsTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get radarNewsTag;
+
+  /// No description provided for @radarNewsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'PreGrader Óptico & Mazos Goldfish'**
+  String get radarNewsTitle;
+
+  /// No description provided for @radarNewsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Muy pronto mide centrado PSA/BGS y prueba tus mazos directo en tu bóveda.'**
+  String get radarNewsBody;
+
+  /// No description provided for @radarEventTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Evento / Partner'**
+  String get radarEventTag;
+
+  /// No description provided for @radarEventTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Torneo Regional Commander'**
+  String get radarEventTitle;
+
+  /// No description provided for @radarEventBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea tus cartas en tienda y participa por sobres foil exclusivos.'**
+  String get radarEventBody;
+
+  /// No description provided for @bgmOnLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'BGM ON'**
+  String get bgmOnLabel;
+
+  /// No description provided for @bgmMutedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'MUTED'**
+  String get bgmMutedLabel;
+
+  /// No description provided for @avgCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste: {avg}'**
+  String avgCostLabel(String avg);
+
+  /// No description provided for @testDeckButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar Mazo'**
+  String get testDeckButton;
+
+  /// No description provided for @tapToEquipHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu Colección (Toca para equipar)'**
+  String get tapToEquipHint;
+
+  /// No description provided for @selectTargetDeckTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir Mazo destino'**
+  String get selectTargetDeckTitle;
+
+  /// No description provided for @createNewDeckButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear nuevo mazo'**
+  String get createNewDeckButton;
+
+  /// No description provided for @noDecksEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu primer mazo o envía cartas desde Lista de Escaneo.'**
+  String get noDecksEmptyHint;
 }
 
 class _AppLocalizationsDelegate

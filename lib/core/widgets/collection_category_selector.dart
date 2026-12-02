@@ -31,16 +31,6 @@ class CollectionFamilySelector extends StatelessWidget {
           leading: const _MiniCardsPreview(),
           onTap: () => onSelected(CollectionFamily.cards),
         ),
-        const SizedBox(height: 14),
-        _FamilyCard(
-          selected: selectedFamily == CollectionFamily.objects,
-          title: l10n.familyObjectsTitle,
-          subtitle: l10n.familyObjectsSubtitle,
-          semanticLabel: l10n.selectCategorySemantic(l10n.familyObjectsTitle),
-          accentColor: AuraColors.manaCyan,
-          leading: const _MiniObjectsPreview(),
-          onTap: () => onSelected(CollectionFamily.objects),
-        ),
       ],
     );
   }
@@ -167,28 +157,6 @@ class _MiniCardsPreview extends StatelessWidget {
   }
 }
 
-class _MiniObjectsPreview extends StatelessWidget {
-  const _MiniObjectsPreview();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: const [
-        Icon(Icons.toys_outlined, color: AuraColors.psychicMagenta, size: 26),
-        SizedBox(width: 8),
-        Icon(Icons.menu_book_outlined, color: AuraColors.manaCyan, size: 24),
-        SizedBox(width: 8),
-        Icon(
-          Icons.sports_esports_outlined,
-          color: AuraColors.emeraldAura,
-          size: 24,
-        ),
-      ],
-    );
-  }
-}
-
 /// Selector desplegable de colección específica dentro de una familia.
 /// Para Cartas coleccionables muestra Magic en primer lugar, luego Pokémon, Yu-Gi-Oh!, etc.
 class CollectionSpecSelector extends StatelessWidget {
@@ -210,7 +178,9 @@ class CollectionSpecSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final allSpecs = CollectionRegistry.forFamily(family);
+    final allSpecs = CollectionRegistry.forFamily(family)
+        .where((s) => s.code == 'magic' || s.code == 'pokemon')
+        .toList();
     final currentSpec = selectedCode == null
         ? null
         : CollectionRegistry.byCode(selectedCode!);

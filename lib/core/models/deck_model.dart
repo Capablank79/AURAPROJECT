@@ -6,6 +6,8 @@ class DeckCardEntry {
     this.estimatedUnitUsd = 4.5,
     this.imageUrl,
     this.isFoil = false,
+    this.collectionCode,
+    this.externalId,
   });
 
   factory DeckCardEntry.fromJson(Map<String, dynamic> json) {
@@ -16,6 +18,8 @@ class DeckCardEntry {
       estimatedUnitUsd: (json['estimated_unit_usd'] as num?)?.toDouble() ?? 4.5,
       imageUrl: json['image_url'] as String?,
       isFoil: (json['is_foil'] as bool?) ?? false,
+      collectionCode: json['collection_code'] as String?,
+      externalId: json['external_id'] as String?,
     );
   }
 
@@ -25,6 +29,8 @@ class DeckCardEntry {
   final double estimatedUnitUsd;
   final String? imageUrl;
   final bool isFoil;
+  final String? collectionCode;
+  final String? externalId;
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -33,6 +39,8 @@ class DeckCardEntry {
     'estimated_unit_usd': estimatedUnitUsd,
     if (imageUrl != null) 'image_url': imageUrl,
     if (isFoil) 'is_foil': true,
+    if (collectionCode != null) 'collection_code': collectionCode,
+    if (externalId != null) 'external_id': externalId,
   };
 
   DeckCardEntry copyWith({
@@ -42,6 +50,8 @@ class DeckCardEntry {
     double? estimatedUnitUsd,
     String? imageUrl,
     bool? isFoil,
+    String? collectionCode,
+    String? externalId,
   }) {
     return DeckCardEntry(
       name: name ?? this.name,
@@ -50,6 +60,8 @@ class DeckCardEntry {
       estimatedUnitUsd: estimatedUnitUsd ?? this.estimatedUnitUsd,
       imageUrl: imageUrl ?? this.imageUrl,
       isFoil: isFoil ?? this.isFoil,
+      collectionCode: collectionCode ?? this.collectionCode,
+      externalId: externalId ?? this.externalId,
     );
   }
 }

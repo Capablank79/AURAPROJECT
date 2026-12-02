@@ -59,7 +59,7 @@
   "magicBinderSuggestion": "Meus Commanders favoritos",
   "customBinderSuggestion": "Minha vitrine pessoal",
   "createFreeBinderButton": "Criar minha vitrine gratuita",
-  "freeBinderCapacityHint": "360 espaços · grade 3×3 · grátis",
+  "freeBinderCapacityHint": "360 espaços · grade 2×2 · grátis",
   "categoryPokemonDescription": "Cartas e expansões de Pokémon TCG.",
   "categoryMagicDescription": "Cartas e edições de Magic: The Gathering.",
   "categoryCustomDescription": "Figuras, quadrinhos, jogos, retrô e mais.",
@@ -78,7 +78,7 @@
   "binderSummary": "{grid} · {slots} espaços",
   "emptySlot": "Espaço vazio {number}",
   "addBinderButton": "Nova vitrine",
-  "chooseFirstCollectionButton": "Escolher minha primeira coleção",
+  "chooseFirstCollectionButton": "Criar minha primeira coleção",
   "emptyCollectionTitle": "Sua vitrine começa aqui",
   "emptyCollectionMessage": "Escolha o que colecionar e crie gratuitamente sua primeira vitrine de 360 espaços.",
   "changeLanguage": "Mudar idioma",
@@ -487,5 +487,87 @@
       "count": {"type": "int"}
     }
   },
-  "addToListTooltip": "Adicionar à lista"
+  "addToListTooltip": "Adicionar à lista",
+  "scannerCardLangLabel": "Idioma da carta",
+  "scannerRateLimitCooldown": "Limite de consultas — aguardando...",
+  "scannerOfflineError": "Sem conexão — verifique sua rede",
+  "scannerNoMatchHint": "Sem correspondência — ajuste ou busque manualmente",
+  "scannerManualCapture": "Capturar",
+  "scannerManualSearch": "Busca manual",
+  "scannerFinishNormal": "Normal",
+  "scannerFinishFoil": "Foil",
+  "scannerPriceUnavailable": "N/D",
+  "scannerEditionFallback": "Ed. {index}",
+  "@scannerEditionFallback": {
+    "placeholders": {
+      "index": {"type": "int"}
+    }
+  },
+  "tabCollection": "Coleção",
+  "tabDecks": "Decks",
+  "comingSoonBadge": "Em breve",
+  "scanListTitle": "Lista de Escaneamento",
+  "sendToBinderButton": "Enviar para Vitrine",
+  "sendToDeckButton": "Enviar para Deck",
+  "selectTargetBinderTitle": "Selecionar Vitrine de destino",
+  "noCompatibleBinderHint": "Nenhuma vitrine compatível. Crie uma nova para guardar estas cartas.",
+  "binderCapacityError": "Sem espaços livres suficientes em \"{binder}\" ({remaining} restantes).",
+  "@binderCapacityError": {
+    "placeholders": {
+      "binder": {"type": "String"},
+      "remaining": {"type": "int"}
+    }
+  },
+  "searchInBindersLabel": "Nas minhas vitrinas",
+  "searchOnlineCatalogLabel": "Catálogo online",
+  "scanListPendingBanner": "Você tem {count} cartas na Lista de Escaneamento",
+  "@scanListPendingBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "openScanListButton": "Abrir Lista de Escaneamento",
+  "chooseScannerGameTitle": "Qual jogo você vai escanear?",
+  "preGraderProTeaserTitle": "PreGrader Óptico (Aura Pro)",
+  "preGraderProTeaserBody": "Calibre bordas externas e internas com guias de precisão para estimar a centralização PSA 10 e BGS Black Label antes de enviar cartas para certificação. Em breve no Aura Pro.",
+  "decksComingSoonTitle": "Decks e Playtesting (Em breve)",
+  "decksComingSoonBody": "Em breve você poderá montar listas competitivas, gerar listas de retirada física das suas Vitrines e testar mãos iniciais no Goldfish Playtester sem misturar sua coleção.",
+  "scanHeroTitle": "Cofre de Escaneamento ao Vivo",
+  "scanHeroSubtitle": "Aponte para suas cartas Magic ou Pokémon para avaliar na hora e vê-las ganhar vida.",
+  "scanLootBannerTitle": "Espólio avaliado pronto para salvar!",
+  "scanLootBannerSubtitle": "Você tem {count} cartas ({value}) prontas para guardar grátis na sua Vitrine.",
+  "@scanLootBannerSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "value": {"type": "String"}
+    }
+  },
+  "scanMvpLabel": "MVP: {name}",
+  "@scanMvpLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "radarTitle": "Radar AuraDeck",
+  "radarFeaturedTag": "Cartas em Destaque",
+  "radarTrendLabel": "Em alta ↑",
+  "radarNewsTag": "Novidades",
+  "radarNewsTitle": "PreGrader Óptico & Decks Goldfish",
+  "radarNewsBody": "Em breve meça a centralização PSA/BGS e teste seus decks direto do cofre.",
+  "radarEventTag": "Evento / Parceiro",
+  "radarEventTitle": "Torneio Regional Commander",
+  "radarEventBody": "Escaneie suas cartas na loja e concorra a boosters foil exclusivos.",
+  "bgmOnLabel": "BGM ON",
+  "bgmMutedLabel": "MUTED",
+  "avgCostLabel": "Custo: {avg}",
+  "@avgCostLabel": {
+    "placeholders": {
+      "avg": {"type": "String"}
+    }
+  },
+  "testDeckButton": "Testar Deck",
+  "tapToEquipHint": "Sua Coleção (Toque para equipar)",
+  "selectTargetDeckTitle": "Selecionar Deck de destino",
+  "createNewDeckButton": "Criar novo deck",
+  "noDecksEmptyHint": "Crie seu primeiro deck ou envie cartas da Lista de Escaneamento."
 }

@@ -18,6 +18,7 @@ abstract final class AuraTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: 'CCBackbeat',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AuraColors.obsidianVoid,
       appBarTheme: const AppBarTheme(

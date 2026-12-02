@@ -59,7 +59,7 @@
   "magicBinderSuggestion": "お気に入り統率者",
   "customBinderSuggestion": "マイコレクション展示棚",
   "createFreeBinderButton": "無料展示棚を作成",
-  "freeBinderCapacityHint": "360スロット・3×3グリッド・無料",
+  "freeBinderCapacityHint": "360スロット・2×2グリッド・無料",
   "categoryPokemonDescription": "ポケモン TCG のカードと拡張セット。",
   "categoryMagicDescription": "Magic: The Gathering のカードとセット。",
   "categoryCustomDescription": "フィギュア、コミック、ゲーム、レトロ品など。",
@@ -78,7 +78,7 @@
   "binderSummary": "{grid}・{slots} スロット",
   "emptySlot": "空きスロット {number}",
   "addBinderButton": "新しい展示棚",
-  "chooseFirstCollectionButton": "最初のコレクションを選ぶ",
+  "chooseFirstCollectionButton": "最初のコレクションを作成",
   "emptyCollectionTitle": "あなたの展示棚はここから始まります",
   "emptyCollectionMessage": "収集するものを選び、360スロットの最初の展示棚を無料で作成してください。",
   "changeLanguage": "言語を変更",
@@ -487,5 +487,87 @@
       "count": {"type": "int"}
     }
   },
-  "addToListTooltip": "リストに追加"
+  "addToListTooltip": "リストに追加",
+  "scannerCardLangLabel": "カードの言語",
+  "scannerRateLimitCooldown": "リクエスト制限中 — 少しお待ちください",
+  "scannerOfflineError": "オフライン — ネットワークを確認してください",
+  "scannerNoMatchHint": "一致なし — 枠を調整するか手動で検索してください",
+  "scannerManualCapture": "撮影",
+  "scannerManualSearch": "手動検索",
+  "scannerFinishNormal": "通常",
+  "scannerFinishFoil": "フォイル",
+  "scannerPriceUnavailable": "N/A",
+  "scannerEditionFallback": "版 {index}",
+  "@scannerEditionFallback": {
+    "placeholders": {
+      "index": {"type": "int"}
+    }
+  },
+  "tabCollection": "コレクション",
+  "tabDecks": "デッキ",
+  "comingSoonBadge": "近日公開",
+  "scanListTitle": "スキャンリスト",
+  "sendToBinderButton": "バインダーへ送る",
+  "sendToDeckButton": "デッキへ送る",
+  "selectTargetBinderTitle": "送信先バインダーを選択",
+  "noCompatibleBinderHint": "対応するバインダーがありません。新しく作成してください。",
+  "binderCapacityError": "「{binder}」の空き枠が不足しています（残り{remaining}枠）。",
+  "@binderCapacityError": {
+    "placeholders": {
+      "binder": {"type": "String"},
+      "remaining": {"type": "int"}
+    }
+  },
+  "searchInBindersLabel": "マイバインダー",
+  "searchOnlineCatalogLabel": "オンラインカタログ",
+  "scanListPendingBanner": "スキャンリストに{count}枚のカードがあります",
+  "@scanListPendingBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "openScanListButton": "スキャンリストを開く",
+  "chooseScannerGameTitle": "どのゲームをスキャンしますか？",
+  "preGraderProTeaserTitle": "光学PreGrader（Aura Pro）",
+  "preGraderProTeaserBody": "精密ガイドで外枠と内枠を測定し、鑑定提出前にPSA 10やBGSブラックラベルのセンタリングを予測します。Aura Proで近日公開予定です。",
+  "decksComingSoonTitle": "デッキ＆テストプレイ（近日公開）",
+  "decksComingSoonBody": "まもなく競技用デッキ構築、バインダーからの実物ピックアップリスト生成、Goldfishプレイテスターでの初手テストが利用可能になります。",
+  "scanHeroTitle": "ライブスキャン保管庫",
+  "scanHeroSubtitle": "MagicやPokémonカードをかざして瞬時に査定し、コレクションを視覚化しましょう。",
+  "scanLootBannerTitle": "査定済みカードを保存できます！",
+  "scanLootBannerSubtitle": "{count}枚のカード（{value}）を無料バインダーに保存する準備が整いました。",
+  "@scanLootBannerSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "value": {"type": "String"}
+    }
+  },
+  "scanMvpLabel": "MVP: {name}",
+  "@scanMvpLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "radarTitle": "AuraDeck レーダー",
+  "radarFeaturedTag": "注目カード",
+  "radarTrendLabel": "トレンド ↑",
+  "radarNewsTag": "新機能",
+  "radarNewsTitle": "光学PreGrader＆Goldfishデッキ",
+  "radarNewsBody": "まもなくPSA/BGSセンタリング測定や保管庫からのテストプレイが可能になります。",
+  "radarEventTag": "イベント / パートナー",
+  "radarEventTitle": "リージョナル Commander 大会",
+  "radarEventBody": "店舗でカードをスキャンして限定フォイルパックを当てよう。",
+  "bgmOnLabel": "BGM ON",
+  "bgmMutedLabel": "MUTED",
+  "avgCostLabel": "平均: {avg}",
+  "@avgCostLabel": {
+    "placeholders": {
+      "avg": {"type": "String"}
+    }
+  },
+  "testDeckButton": "テストプレイ",
+  "tapToEquipHint": "コレクション（タップで編成）",
+  "selectTargetDeckTitle": "送信先デッキを選択",
+  "createNewDeckButton": "新しいデッキを作成",
+  "noDecksEmptyHint": "最初のデッキを作成するかスキャンリストから送信してください。"
 }

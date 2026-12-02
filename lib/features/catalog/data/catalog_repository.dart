@@ -52,6 +52,14 @@ abstract interface class CatalogRepository {
     required String query,
     required String languageCode,
   });
+
+  Future<List<CatalogResult>> resolveScanCandidate({
+    required CatalogProvider provider,
+    required String title,
+    String? setCode,
+    String? collectorNumber,
+    required String cardLanguage,
+  });
 }
 
 class CatalogRepositoryException implements Exception {

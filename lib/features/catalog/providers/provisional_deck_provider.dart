@@ -7,12 +7,17 @@ import '../../../core/models/binder_model.dart';
 import '../../../core/models/deck_model.dart';
 import '../../../core/models/item_model.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../auth/providers/auth_providers.dart';
+import '../../binder/data/repositories/binder_repository.dart';
+import '../../binder/domain/binder_slot_helper.dart';
 import '../../binder/providers/binder_providers.dart';
 import '../data/catalog_repository.dart';
-import 'deck_providers.dart';
 import 'scan_history_provider.dart';
 
 const String _provisionalDeckPrefsKey = 'auradeck_provisional_deck_v1';
+
+String provisionalEntryKey(DeckCardEntry entry) =>
+    '${entry.name.trim().toLowerCase()}::${entry.isFoil}::${entry.collectionCode ?? ''}';
 
 class ProvisionalDeckState {
   const ProvisionalDeckState({
@@ -56,6 +61,12 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
     } catch (_) {
       _prefs = null;
     }
+    ref.listen(authStateProvider, (prev, next) {
+      if (prev != null && next == null) {
+        clear();
+        ref.read(scanHistoryProvider.notifier).clear();
+      }
+    });
     return _load();
   }
 
@@ -103,21 +114,27 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
     _persist(next);
   }
 
-  void addScannedCard(CatalogResult card) {
+  void addScannedCard(CatalogResult card, {bool isFoil = false}) {
     final normalized = card.name.trim();
     if (normalized.isEmpty) {
       return;
     }
-    final foil = card.metadata['foil_hint'] == true;
+    final foil = isFoil || card.metadata['foil_hint'] == true;
+    final code = card.collectionCode.isNotEmpty
+        ? card.collectionCode
+        : state.gameType;
     final next = List<DeckCardEntry>.from(state.entries);
     final idx = next.indexWhere(
-      (e) => e.name.toLowerCase() == normalized.toLowerCase(),
+      (e) =>
+          e.name.toLowerCase() == normalized.toLowerCase() &&
+          e.isFoil == foil &&
+          (e.collectionCode ?? state.gameType) == code,
     );
     if (idx >= 0) {
       next[idx] = next[idx].copyWith(
         quantity: next[idx].quantity + 1,
         imageUrl: next[idx].imageUrl ?? card.imageUrl,
-        isFoil: next[idx].isFoil || foil,
+        externalId: next[idx].externalId ?? card.externalId,
       );
     } else {
       next.add(
@@ -127,6 +144,8 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
           estimatedUnitUsd: card.estimatedPrice ?? 4.5,
           imageUrl: card.imageUrl,
           isFoil: foil,
+          collectionCode: code,
+          externalId: card.externalId,
         ),
       );
     }
@@ -156,10 +175,41 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
       return;
     }
     final next = List<DeckCardEntry>.from(state.entries);
-    next[index] = next[index].copyWith(isFoil: !next[index].isFoil);
+    final current = next[index];
+    final toggled = current.copyWith(isFoil: !current.isFoil);
+    final targetKey = provisionalEntryKey(toggled);
+    final duplicateIdx = next.indexWhere(
+      (e) => provisionalEntryKey(e) == targetKey,
+    );
+    if (duplicateIdx >= 0 && duplicateIdx != index) {
+      next[duplicateIdx] = next[duplicateIdx].copyWith(
+        quantity: next[duplicateIdx].quantity + current.quantity,
+        imageUrl: next[duplicateIdx].imageUrl ?? current.imageUrl,
+        externalId: next[duplicateIdx].externalId ?? current.externalId,
+      );
+      next.removeAt(index);
+    } else {
+      next[index] = toggled;
+    }
     final nextState = state.copyWith(entries: next);
     state = nextState;
     _persist(nextState);
+  }
+
+  void removeEntries(Set<String> entryKeys) {
+    if (entryKeys.isEmpty) {
+      return;
+    }
+    final remaining = state.entries
+        .where((e) => !entryKeys.contains(provisionalEntryKey(e)))
+        .toList(growable: false);
+    final nextState = state.copyWith(entries: remaining);
+    state = nextState;
+    if (remaining.isEmpty) {
+      _prefs?.remove(_provisionalDeckPrefsKey);
+    } else {
+      _persist(nextState);
+    }
   }
 
   void clear() {
@@ -173,43 +223,12 @@ final provisionalDeckProvider =
       ProvisionalDeckController.new,
     );
 
-Future<String?> commitProvisionalDeckIfNeeded(
-  WidgetRef ref, {
-  required String fallbackTitle,
-}) async {
-  final provisional = ref.read(provisionalDeckProvider);
-  if (provisional.entries.isEmpty) {
-    return null;
-  }
-  final title = provisional.title.trim().isEmpty
-      ? fallbackTitle
-      : provisional.title.trim();
-  final created = await ref
-      .read(decksProvider.notifier)
-      .createDeck(title: title, gameType: provisional.gameType);
-  for (final entry in provisional.entries) {
-    for (var i = 0; i < entry.quantity; i++) {
-      await ref
-          .read(decksProvider.notifier)
-          .addCard(
-            deckId: created.id,
-            cardName: entry.name,
-            cost: entry.cost,
-            estimatedUnitUsd: entry.estimatedUnitUsd,
-            imageUrl: entry.imageUrl,
-          );
-    }
-  }
-  ref.read(selectedDeckIdProvider.notifier).select(created.id);
-  final onboardingDone =
-      ref.read(sharedPreferencesProvider).getBool(onboardingCompleteKey) ?? false;
-  if (onboardingDone) {
-    // Si ya tiene vitrina, conserva las cartas en provisionalDeckProvider solo
-    // hasta que el usuario las importe desde Vitrinas o las descarte, pero
-    // limpia el historial residual de escaneos.
-    ref.read(scanHistoryProvider.notifier).clear();
-  }
-  return created.id;
+String _sourceTypeForCollection(String collectionCode) {
+  return switch (collectionCode) {
+    'pokemon' => 'api_tcgdex',
+    'yugioh' => 'api_ygoprodeck',
+    _ => 'api_scryfall',
+  };
 }
 
 Future<int> commitProvisionalScansToBinder(
@@ -220,19 +239,36 @@ Future<int> commitProvisionalScansToBinder(
   if (provisional.entries.isEmpty) {
     return 0;
   }
-  if (binder.collectionCode != provisional.gameType &&
-      binder.collectionCode != 'other_card') {
+  final matching = provisional.entries
+      .where((entry) {
+        final code = entry.collectionCode ?? provisional.gameType;
+        return binder.collectionCode == 'other_card' ||
+            code == binder.collectionCode;
+      })
+      .toList(growable: false);
+  if (matching.isEmpty) {
     return 0;
   }
-  final sourceType = switch (provisional.gameType) {
-    'pokemon' => 'api_tcgdex',
-    'yugioh' => 'api_ygoprodeck',
-    _ => 'api_scryfall',
-  };
+
+  final totalNeeded = matching.fold<int>(0, (sum, e) => sum + e.quantity);
+  final repo = ref.read(binderRepositoryProvider);
+  final existingItems = await repo.getItems(binder.id);
+  final freeSlots = computeFreeSlots(existingItems, binder.maxSlots);
+  if (freeSlots.length < totalNeeded) {
+    throw const BinderCapacityException();
+  }
+
   final batch = <ItemModel>[];
+  final committedKeys = <String>{};
   var seq = 0;
-  for (final entry in provisional.entries) {
+  for (final entry in matching) {
+    committedKeys.add(provisionalEntryKey(entry));
+    final entryCode = entry.collectionCode ?? provisional.gameType;
+    final sourceType = _sourceTypeForCollection(entryCode);
+    final extId =
+        entry.externalId ?? entry.name.toLowerCase().replaceAll(' ', '-');
     for (var i = 0; i < entry.quantity; i++) {
+      final slot = freeSlots[seq];
       seq++;
       batch.add(
         ItemModel(
@@ -241,13 +277,13 @@ Future<int> commitProvisionalScansToBinder(
           userId: binder.userId,
           collectionCode: binder.collectionCode,
           sourceType: sourceType,
-          externalId: entry.name.toLowerCase().replaceAll(' ', '-'),
+          externalId: extId,
           name: entry.name,
           imageUrl: entry.imageUrl ?? '',
           isFoil: entry.isFoil,
           condition: 'NM',
           estimatedPrice: entry.estimatedUnitUsd,
-          positionIndex: 0,
+          positionIndex: slot,
           metadata: const {
             'verification_origin': ItemVerificationOrigin.scanned,
           },
@@ -256,13 +292,17 @@ Future<int> commitProvisionalScansToBinder(
       );
     }
   }
-  final inserted = await ref
-      .read(binderRepositoryProvider)
-      .insertItemsBatch(binderId: binder.id, items: batch);
+
+  final inserted = await repo.insertItemsBatch(
+    binderId: binder.id,
+    items: batch,
+  );
   ref.invalidate(binderItemsProvider(binder.id));
   ref.invalidate(bindersProvider);
   ref.invalidate(portfolioValuationProvider);
-  ref.read(provisionalDeckProvider.notifier).clear();
-  ref.read(scanHistoryProvider.notifier).clear();
+  ref.read(provisionalDeckProvider.notifier).removeEntries(committedKeys);
+  if (ref.read(provisionalDeckProvider).entries.isEmpty) {
+    ref.read(scanHistoryProvider.notifier).clear();
+  }
   return inserted.length;
 }

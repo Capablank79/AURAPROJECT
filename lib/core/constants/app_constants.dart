@@ -6,5 +6,7 @@ abstract final class AppConstants {
   static const int maxBinderSlots = 900;
   static const int sheetSlots = 9;
   static const int binderGridSize = 9;
+  static const bool preGraderEnabled = false;
+  static const bool decksTabEnabled = true;
   static const List<String> supportedLanguageCodes = ['es', 'en', 'pt', 'ja'];
 }

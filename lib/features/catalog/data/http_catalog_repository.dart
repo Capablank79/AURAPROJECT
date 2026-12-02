@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../core/collections/collection_registry.dart';
 import '../../../core/constants/api_constants.dart';
+import '../domain/scan_card_parser.dart';
 import 'catalog_mappers.dart';
 import 'catalog_repository.dart';
 
@@ -13,9 +15,13 @@ class HttpCatalogRepository implements CatalogRepository {
     : _client = client ?? http.Client();
 
   static const _cacheTtl = Duration(minutes: 10);
+  static const _scryfallSpacing = Duration(milliseconds: 100);
+
   final http.Client _client;
   final Map<String, ({DateTime cachedAt, List<CatalogResult> results})>
   _searchCache = {};
+  final Map<String, Future<List<CatalogResult>>> _inFlightScans = {};
+  DateTime? _lastScryfallRequestAt;
 
   @override
   Future<List<CatalogResult>> search({
@@ -28,11 +34,10 @@ class HttpCatalogRepository implements CatalogRepository {
       return const [];
     }
     final cacheKey =
-        '${provider.sourceType}:$languageCode:${normalizedQuery.toLowerCase()}';
-    final cached = _searchCache[cacheKey];
-    if (cached != null &&
-        DateTime.now().difference(cached.cachedAt) < _cacheTtl) {
-      return cached.results;
+        'search:${provider.sourceType}:$languageCode:${normalizedQuery.toLowerCase()}';
+    final cached = _readCache(cacheKey);
+    if (cached != null) {
+      return cached;
     }
 
     final results = await switch (provider) {
@@ -43,13 +48,225 @@ class HttpCatalogRepository implements CatalogRepository {
         languageCode,
       ),
     };
-    if (results.isNotEmpty) {
-      if (_searchCache.length >= 150) {
-        _searchCache.remove(_searchCache.keys.first);
-      }
-      _searchCache[cacheKey] = (cachedAt: DateTime.now(), results: results);
-    }
+    _writeCache(cacheKey, results);
     return results;
+  }
+
+  @override
+  Future<List<CatalogResult>> resolveScanCandidate({
+    required CatalogProvider provider,
+    required String title,
+    String? setCode,
+    String? collectorNumber,
+    required String cardLanguage,
+  }) {
+    final normalizedTitle = title.trim();
+    final normalizedSet = setCode?.trim().toLowerCase() ?? '';
+    final normalizedNum =
+        ScanCardParser.normalizeCollectorNumber(collectorNumber)?.toLowerCase() ??
+        '';
+
+    if (normalizedTitle.isEmpty &&
+        (normalizedSet.isEmpty || normalizedNum.isEmpty)) {
+      return Future.value(const []);
+    }
+
+    final cacheKey =
+        'scan:${provider.sourceType}:$cardLanguage:$normalizedSet:$normalizedNum:${normalizedTitle.toLowerCase()}';
+    final cached = _readCache(cacheKey);
+    if (cached != null) {
+      return Future.value(cached);
+    }
+
+    final existing = _inFlightScans[cacheKey];
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = switch (provider) {
+      CatalogProvider.scryfall => _resolveMagicScan(
+        title: normalizedTitle,
+        setCode: normalizedSet,
+        collectorNumber: normalizedNum,
+        cardLanguage: cardLanguage,
+      ),
+      CatalogProvider.tcgdex => _resolvePokemonScan(
+        title: normalizedTitle,
+        setCode: normalizedSet,
+        collectorNumber: normalizedNum,
+        cardLanguage: cardLanguage,
+      ),
+      CatalogProvider.ygoprodeck => search(
+        provider: provider,
+        query: normalizedTitle,
+        languageCode: cardLanguage,
+      ),
+    }.then((results) {
+      _writeCache(cacheKey, results);
+      return results;
+    }).whenComplete(() {
+      _inFlightScans.remove(cacheKey);
+    });
+
+    _inFlightScans[cacheKey] = future;
+    return future;
+  }
+
+  List<CatalogResult>? _readCache(String key) {
+    final cached = _searchCache[key];
+    if (cached != null &&
+        DateTime.now().difference(cached.cachedAt) < _cacheTtl) {
+      return cached.results;
+    }
+    return null;
+  }
+
+  void _writeCache(String key, List<CatalogResult> results) {
+    if (results.isEmpty) return;
+    if (_searchCache.length >= 150) {
+      _searchCache.remove(_searchCache.keys.first);
+    }
+    _searchCache[key] = (cachedAt: DateTime.now(), results: results);
+  }
+
+  Future<List<CatalogResult>> _resolveMagicScan({
+    required String title,
+    required String setCode,
+    required String collectorNumber,
+    required String cardLanguage,
+  }) async {
+    if (setCode.isNotEmpty && collectorNumber.isNotEmpty) {
+      final exact = await _getScryfallExactCard(
+        setCode: setCode,
+        collectorNumber: collectorNumber,
+        cardLanguage: cardLanguage,
+      );
+      if (exact != null) {
+        final enriched = cardLanguage == 'en'
+            ? [exact]
+            : await _enrichScryfallEnglishPrices([exact]);
+        return enriched;
+      }
+    }
+
+    if (title.isEmpty) {
+      return const [];
+    }
+    final safeName = title.replaceAll('"', '').replaceAll(':', ' ').trim();
+    final localized = await _getScryfall(
+      '!"$safeName" lang:$cardLanguage',
+      uniquePrints: true,
+    );
+    if (localized.isNotEmpty) {
+      return cardLanguage == 'en'
+          ? localized
+          : _enrichScryfallEnglishPrices(localized);
+    }
+    if (cardLanguage != 'en') {
+      final english = await _getScryfall(
+        '!"$safeName" lang:en',
+        uniquePrints: true,
+      );
+      if (english.isNotEmpty) {
+        return english;
+      }
+    }
+    return const [];
+  }
+
+  Future<CatalogResult?> _getScryfallExactCard({
+    required String setCode,
+    required String collectorNumber,
+    required String cardLanguage,
+  }) async {
+    final path = cardLanguage != 'en'
+        ? '/cards/$setCode/$collectorNumber/$cardLanguage'
+        : '/cards/$setCode/$collectorNumber';
+    var response = await _get(Uri.https(ApiConstants.scryfallHost, path));
+    if (response.statusCode == 404 && cardLanguage != 'en') {
+      response = await _get(
+        Uri.https(ApiConstants.scryfallHost, '/cards/$setCode/$collectorNumber'),
+      );
+    }
+    if (response.statusCode != 200) {
+      return null;
+    }
+    final decoded = _decodeObject(response);
+    return CatalogMappers.fromScryfallCard(decoded);
+  }
+
+  Future<List<CatalogResult>> _resolvePokemonScan({
+    required String title,
+    required String setCode,
+    required String collectorNumber,
+    required String cardLanguage,
+  }) async {
+    if (title.isEmpty && setCode.isNotEmpty && collectorNumber.isNotEmpty) {
+      final direct = await _fetchTcgdexSetCard(
+        setCode: setCode,
+        localId: collectorNumber,
+        language: cardLanguage,
+      );
+      if (direct != null) {
+        return [direct];
+      }
+    }
+
+    if (title.isEmpty) {
+      return const [];
+    }
+
+    var summaries = await _getTcgdexSummaries(title, cardLanguage);
+    var activeLang = cardLanguage;
+    if (summaries.isEmpty && cardLanguage != 'en') {
+      summaries = await _getTcgdexSummaries(title, 'en');
+      activeLang = 'en';
+    }
+    if (summaries.isEmpty) {
+      return const [];
+    }
+
+    var prioritized = summaries;
+    if (collectorNumber.isNotEmpty) {
+      final matching = summaries.where((item) {
+        final itemNum =
+            ScanCardParser.normalizeCollectorNumber(
+              item.metadata['number']?.toString(),
+            )?.toLowerCase() ??
+            '';
+        return itemNum == collectorNumber;
+      }).toList();
+      if (matching.isNotEmpty) {
+        prioritized = matching;
+      }
+    }
+
+    final detailCap = prioritized.length < 2 ? prioritized.length : 2;
+    final enriched = List<CatalogResult>.from(prioritized);
+    for (var i = 0; i < detailCap; i++) {
+      if (enriched[i].estimatedPrice == null) {
+        enriched[i] = await _fetchTcgdexDetail(enriched[i], activeLang);
+      }
+    }
+    return enriched;
+  }
+
+  Future<CatalogResult?> _fetchTcgdexSetCard({
+    required String setCode,
+    required String localId,
+    required String language,
+  }) async {
+    final uri = Uri.https(
+      ApiConstants.tcgdexHost,
+      '/v2/$language/sets/$setCode/$localId',
+    );
+    final resp = await _get(uri);
+    if (resp.statusCode != 200) {
+      return null;
+    }
+    final decoded = _decodeObject(resp);
+    if (decoded.isEmpty) return null;
+    return CatalogMappers.fromTcgdexDetail(decoded);
   }
 
   Future<List<CatalogResult>> _searchPokemon(
@@ -70,7 +287,10 @@ class HttpCatalogRepository implements CatalogRepository {
     return const [];
   }
 
-  Future<List<CatalogResult>> _getTcgdex(String query, String language) async {
+  Future<List<CatalogResult>> _getTcgdexSummaries(
+    String query,
+    String language,
+  ) async {
     final uri = Uri.https(
       ApiConstants.tcgdexHost,
       ApiConstants.tcgdexCardsPath(language),
@@ -80,9 +300,13 @@ class HttpCatalogRepository implements CatalogRepository {
     if (response.statusCode == 404) {
       return const [];
     }
-    final results = CatalogMappers.fromTcgdex(
+    return CatalogMappers.fromTcgdex(
       _decodeObject(response, expectsSingleValue: true),
     );
+  }
+
+  Future<List<CatalogResult>> _getTcgdex(String query, String language) async {
+    final results = await _getTcgdexSummaries(query, language);
     return _enrichTcgdexPrices(results, language);
   }
 
@@ -126,52 +350,11 @@ class HttpCatalogRepository implements CatalogRepository {
       if (decoded is! Map<String, dynamic>) {
         return item;
       }
-      var price = CatalogMappers.extractTcgdexPrice(decoded['pricing']);
-      if (price == null && decoded['variants_detailed'] is List) {
-        final variants = decoded['variants_detailed'] as List;
-        if (variants.isNotEmpty && variants.first is Map) {
-          price = CatalogMappers.extractTcgdexPrice(
-            (variants.first as Map)['pricing'],
-          );
-        }
+      return CatalogMappers.fromTcgdexDetail(decoded, fallback: item);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('TCGdex detail error (${item.externalId}): $error');
       }
-      final setName = (decoded['set'] as Map?)?['name']?.toString();
-      final attacks = decoded['attacks'];
-      final attackLines = <String>[];
-      if (attacks is List) {
-        for (final atk in attacks.whereType<Map>()) {
-          final name = atk['name']?.toString() ?? '';
-          final effect = atk['effect']?.toString() ?? '';
-          final damage = atk['damage']?.toString() ?? '';
-          final header = damage.isNotEmpty ? '$name ($damage)' : name;
-          if (header.isNotEmpty) {
-            attackLines.add(effect.isNotEmpty ? '$header: $effect' : header);
-          }
-        }
-      }
-      final updatedMeta = Map<String, dynamic>.from(item.metadata);
-      if (setName != null && setName.isNotEmpty) {
-        updatedMeta['expansion'] = setName;
-      }
-      if (decoded['rarity'] != null) {
-        updatedMeta['rarity'] = decoded['rarity'].toString();
-      }
-      if (decoded['types'] is List) {
-        updatedMeta['type'] = (decoded['types'] as List).join(', ');
-      }
-      if (attackLines.isNotEmpty) {
-        updatedMeta['oracleText'] = attackLines.join('\n');
-      }
-      return CatalogResult(
-        externalId: item.externalId,
-        name: item.name,
-        imageUrl: item.imageUrl,
-        collectionCode: item.collectionCode,
-        sourceType: item.sourceType,
-        estimatedPrice: price ?? item.estimatedPrice,
-        metadata: updatedMeta,
-      );
-    } catch (_) {
       return item;
     }
   }
@@ -228,6 +411,7 @@ class HttpCatalogRepository implements CatalogRepository {
     }
 
     try {
+      await _waitForScryfallSlot();
       final uri = Uri.https(ApiConstants.scryfallHost, '/cards/collection');
       final resp = await _client
           .post(
@@ -249,24 +433,18 @@ class HttpCatalogRepository implements CatalogRepository {
         return enriched;
       }
 
-      final priceByKey = <String, double>{};
+      final priceByKey = <String, ({double? normal, double? foil})>{};
       for (final raw in (decoded['data'] as List).whereType<Map>()) {
         final setCode = raw['set']?.toString();
         final number = raw['collector_number']?.toString();
         if (setCode == null || number == null) {
           continue;
         }
-        final prices = raw['prices'] as Map?;
-        final usd = double.tryParse(prices?['usd']?.toString() ?? '');
-        final usdFoil = double.tryParse(prices?['usd_foil']?.toString() ?? '');
-        final usdEtched = double.tryParse(
-          prices?['usd_etched']?.toString() ?? '',
+        final finish = CatalogMappers.extractScryfallFinishPrices(
+          raw['prices'] as Map?,
         );
-        final eur = double.tryParse(prices?['eur']?.toString() ?? '');
-        final resolved =
-            usd ?? usdFoil ?? usdEtched ?? (eur != null ? eur * 1.08 : null);
-        if (resolved != null) {
-          priceByKey['$setCode/$number'] = resolved;
+        if (finish.normal != null || finish.foil != null) {
+          priceByKey['$setCode/$number'] = finish;
         }
       }
 
@@ -274,21 +452,28 @@ class HttpCatalogRepository implements CatalogRepository {
         final item = enriched[idx];
         final key =
             '${item.metadata['setCode']?.toString()}/${item.metadata['number']?.toString()}';
-        final resolvedPrice = priceByKey[key];
-        if (resolvedPrice != null) {
+        final finish = priceByKey[key];
+        if (finish != null) {
+          final updatedMeta = Map<String, dynamic>.from(item.metadata);
+          if (finish.normal != null) updatedMeta['priceNormal'] = finish.normal;
+          if (finish.foil != null) updatedMeta['priceFoil'] = finish.foil;
+          updatedMeta['foilOnly'] =
+              finish.normal == null && finish.foil != null;
           enriched[idx] = CatalogResult(
             externalId: item.externalId,
             name: item.name,
             imageUrl: item.imageUrl,
             collectionCode: item.collectionCode,
             sourceType: item.sourceType,
-            estimatedPrice: resolvedPrice,
-            metadata: item.metadata,
+            estimatedPrice: finish.normal ?? finish.foil,
+            metadata: updatedMeta,
           );
         }
       }
-    } catch (_) {
-      // Keep localized results if batch price enrichment fails.
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Scryfall batch price enrichment error: $error');
+      }
     }
     return enriched;
   }
@@ -296,10 +481,14 @@ class HttpCatalogRepository implements CatalogRepository {
   Future<List<CatalogResult>> _getScryfall(
     String query, {
     bool includeMultilingual = false,
+    bool uniquePrints = false,
   }) async {
     final params = <String, String>{'q': query};
     if (includeMultilingual) {
       params['include_multilingual'] = 'true';
+    }
+    if (uniquePrints) {
+      params['unique'] = 'prints';
     }
     final uri = Uri.https(
       ApiConstants.scryfallHost,
@@ -340,14 +529,27 @@ class HttpCatalogRepository implements CatalogRepository {
       params,
     );
     final response = await _get(uri);
-    // YGOPRODeck returns 400 when no card matches the query.
     if (response.statusCode == 400 || response.statusCode == 404) {
       return const [];
     }
     return CatalogMappers.fromYgoprodeck(_decodeObject(response));
   }
 
+  Future<void> _waitForScryfallSlot() async {
+    final last = _lastScryfallRequestAt;
+    if (last != null) {
+      final elapsed = DateTime.now().difference(last);
+      if (elapsed < _scryfallSpacing) {
+        await Future<void>.delayed(_scryfallSpacing - elapsed);
+      }
+    }
+    _lastScryfallRequestAt = DateTime.now();
+  }
+
   Future<http.Response> _get(Uri uri) async {
+    if (uri.host == ApiConstants.scryfallHost) {
+      await _waitForScryfallSlot();
+    }
     try {
       final response = await _client
           .get(
@@ -359,15 +561,29 @@ class HttpCatalogRepository implements CatalogRepository {
           )
           .timeout(ApiConstants.apiTimeout);
       if (response.statusCode == 429) {
+        if (kDebugMode) {
+          debugPrint('HttpCatalogRepository 429 rate-limited: $uri');
+        }
         throw const CatalogRepositoryException(CatalogErrorType.rateLimited);
       }
       if (response.statusCode >= 500) {
+        if (kDebugMode) {
+          debugPrint(
+            'HttpCatalogRepository ${response.statusCode} unavailable: $uri',
+          );
+        }
         throw const CatalogRepositoryException(CatalogErrorType.unavailable);
       }
       return response;
-    } on http.ClientException {
+    } on http.ClientException catch (error) {
+      if (kDebugMode) {
+        debugPrint('HttpCatalogRepository offline ($uri): $error');
+      }
       throw const CatalogRepositoryException(CatalogErrorType.offline);
     } on TimeoutException {
+      if (kDebugMode) {
+        debugPrint('HttpCatalogRepository timeout ($uri)');
+      }
       throw const CatalogRepositoryException(CatalogErrorType.offline);
     }
   }
@@ -387,7 +603,10 @@ class HttpCatalogRepository implements CatalogRepository {
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
-    } on FormatException {
+    } on FormatException catch (error) {
+      if (kDebugMode) {
+        debugPrint('HttpCatalogRepository JSON parse error: $error');
+      }
       throw const CatalogRepositoryException(CatalogErrorType.unavailable);
     }
     return const {};

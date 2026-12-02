@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
-import '../../../../core/services/ml_kit_service.dart';
 import '../../../../core/theme/aura_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/catalog_repository.dart';
+import '../../domain/scan_card_parser.dart';
 
 class ScannerZonalReticle extends StatelessWidget {
   const ScannerZonalReticle({
@@ -75,7 +75,6 @@ class ScannerZonalReticle extends StatelessWidget {
                         ),
                       ),
                     ),
-                  // Zona Superior: Nombre (ignora HP / coste a la derecha)
                   Positioned(
                     top: h * 0.08,
                     left: w * 0.07,
@@ -86,22 +85,6 @@ class ScannerZonalReticle extends StatelessWidget {
                       color: AuraColors.solarGold,
                     ),
                   ),
-                  // Zona Central: Ventana de huella visual dHash 64-bit
-                  Positioned(
-                    top: h * 0.21,
-                    left: w * 0.12,
-                    right: w * 0.12,
-                    height: h * 0.36,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AuraColors.manaCyan.withValues(alpha: 0.35),
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Zona Inferior: Set + Número de Coleccionista
                   Positioned(
                     bottom: h * 0.05,
                     left: w * 0.07,
@@ -155,17 +138,13 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
   const ScannerDetectedArHud({
     required this.candidates,
     required this.scanMatch,
-    required this.hasProofPhoto,
     required this.onConfirm,
     required this.onRescan,
-    this.detectedFoil = false,
     super.key,
   });
 
   final List<CatalogResult> candidates;
   final CardScanMatch scanMatch;
-  final bool hasProofPhoto;
-  final bool detectedFoil;
   final void Function(CatalogResult selected, bool isFoil) onConfirm;
   final VoidCallback onRescan;
 
@@ -178,19 +157,34 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
   int _selectedIndex = 0;
   bool? _foilOverride;
 
-  bool _isCardFoil(CatalogResult card) =>
-      widget.detectedFoil || card.metadata['foilOnly'] == true;
+  @override
+  void didUpdateWidget(covariant ScannerDetectedArHud oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(widget.candidates, oldWidget.candidates)) {
+      _selectedIndex = 0;
+      _foilOverride = null;
+    }
+  }
+
+  bool _isFoilDefault(CatalogResult card) => card.metadata['foilOnly'] == true;
+
+  double? _resolvePrice(CatalogResult card, bool isFoil) {
+    final priceNormal = card.metadata['priceNormal'] as double?;
+    final priceFoil = card.metadata['priceFoil'] as double?;
+    if (isFoil) {
+      return priceFoil;
+    }
+    return priceNormal ?? card.estimatedPrice;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final formatUsd = ref.watch(formatUsdProvider);
-    final card = widget.candidates[_selectedIndex];
-    final isFoil = _foilOverride ?? _isCardFoil(card);
-    final basePrice = card.estimatedPrice;
-    final effectivePrice = basePrice == null
-        ? null
-        : (isFoil ? basePrice * 1.35 : basePrice);
+    final safeIndex = _selectedIndex.clamp(0, widget.candidates.length - 1);
+    final card = widget.candidates[safeIndex];
+    final isFoil = _foilOverride ?? _isFoilDefault(card);
+    final effectivePrice = _resolvePrice(card, isFoil);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -204,50 +198,6 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AuraColors.emeraldAura.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  l10n.scannerCenteringLabel(
-                    widget.scanMatch.centeringRatio,
-                    widget.scanMatch.estimatedGrade,
-                  ),
-                  style: const TextStyle(
-                    color: AuraColors.emeraldAura,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              if (widget.hasProofPhoto)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AuraColors.manaCyan.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    l10n.proofSnapshotSavedBadge,
-                    style: const TextStyle(
-                      color: AuraColors.manaCyan,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
               ClipRRect(
@@ -289,69 +239,28 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                         fontSize: 12,
                       ),
                     ),
-                    if (effectivePrice != null) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        formatUsd(effectivePrice),
-                        style: const TextStyle(
-                          color: AuraColors.solarGold,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
+                    const SizedBox(height: 3),
+                    Text(
+                      effectivePrice != null
+                          ? formatUsd(effectivePrice)
+                          : l10n.scannerPriceUnavailable,
+                      style: TextStyle(
+                        color: effectivePrice != null
+                            ? AuraColors.solarGold
+                            : AuraColors.silverMuted,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
-              if (isFoil)
-                InkWell(
-                  borderRadius: BorderRadius.circular(999),
-                  onTap: () => setState(() => _foilOverride = false),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          AuraColors.manaCyan,
-                          AuraColors.solarGold,
-                          AuraColors.psychicMagenta,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.foilDetectedBadge,
-                          style: const TextStyle(
-                            color: AuraColors.obsidianVoid,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.close,
-                          size: 13,
-                          color: AuraColors.obsidianVoid,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else if (_foilOverride == false)
-                ActionChip(
-                  visualDensity: VisualDensity.compact,
-                  label: Text(
-                    l10n.foilDetectedBadge,
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  onPressed: () => setState(() => _foilOverride = true),
-                ),
+              _FinishToggleChip(
+                isFoil: isFoil,
+                normalLabel: l10n.scannerFinishNormal,
+                foilLabel: l10n.scannerFinishFoil,
+                onToggle: () => setState(() => _foilOverride = !isFoil),
+              ),
             ],
           ),
           if (widget.candidates.length > 1) ...[
@@ -377,11 +286,14 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                     ChoiceChip(
                       visualDensity: VisualDensity.compact,
                       label: Text(
-                        _variantLabel(widget.candidates[i], i),
+                        _variantLabel(l10n, widget.candidates[i], i),
                         style: const TextStyle(fontSize: 11),
                       ),
-                      selected: _selectedIndex == i,
-                      onSelected: (_) => setState(() => _selectedIndex = i),
+                      selected: safeIndex == i,
+                      onSelected: (_) => setState(() {
+                        _selectedIndex = i;
+                        _foilOverride = null;
+                      }),
                     ),
                     const SizedBox(width: 6),
                   ],
@@ -413,10 +325,65 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
     );
   }
 
-  String _variantLabel(CatalogResult item, int index) {
-    final exp = item.metadata['expansion']?.toString() ?? 'Ed. ${index + 1}';
+  String _variantLabel(
+    AppLocalizations l10n,
+    CatalogResult item,
+    int index,
+  ) {
+    final exp =
+        item.metadata['expansion']?.toString() ??
+        l10n.scannerEditionFallback(index + 1);
     final num = item.metadata['number']?.toString();
     final shortExp = exp.length > 16 ? '${exp.substring(0, 16)}…' : exp;
     return num != null ? '$shortExp #$num' : shortExp;
+  }
+}
+
+class _FinishToggleChip extends StatelessWidget {
+  const _FinishToggleChip({
+    required this.isFoil,
+    required this.normalLabel,
+    required this.foilLabel,
+    required this.onToggle,
+  });
+
+  final bool isFoil;
+  final String normalLabel;
+  final String foilLabel;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onToggle,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          gradient: isFoil
+              ? const LinearGradient(
+                  colors: [
+                    AuraColors.manaCyan,
+                    AuraColors.solarGold,
+                    AuraColors.psychicMagenta,
+                  ],
+                )
+              : null,
+          color: isFoil ? null : AuraColors.obsidianVoid,
+          borderRadius: BorderRadius.circular(999),
+          border: isFoil
+              ? null
+              : Border.all(color: AuraColors.silverMuted.withValues(alpha: 0.4)),
+        ),
+        child: Text(
+          isFoil ? foilLabel : normalLabel,
+          style: TextStyle(
+            color: isFoil ? AuraColors.obsidianVoid : AuraColors.pureWhite,
+            fontWeight: FontWeight.w800,
+            fontSize: 11,
+          ),
+        ),
+      ),
+    );
   }
 }

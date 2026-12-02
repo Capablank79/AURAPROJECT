@@ -1,14 +1,11 @@
-import 'dart:typed_data';
-
 import 'package:aura_deck/core/collections/collection_registry.dart';
 import 'package:aura_deck/core/models/binder_model.dart';
 import 'package:aura_deck/core/models/item_model.dart';
 import 'package:aura_deck/core/providers/app_providers.dart';
-import 'package:aura_deck/core/services/card_text_extractor_service.dart';
 import 'package:aura_deck/core/services/ml_kit_service.dart';
 import 'package:aura_deck/core/theme/aura_theme.dart';
-import 'package:aura_deck/core/utils/card_art_hasher.dart';
 import 'package:aura_deck/core/utils/tcg_text_translator.dart';
+import 'package:aura_deck/features/catalog/domain/scan_card_parser.dart';
 import 'package:aura_deck/features/binder/data/mock_binder_repository.dart';
 import 'package:aura_deck/features/binder/presentation/widgets/holo_foil_card_widget.dart';
 import 'package:aura_deck/features/binder/presentation/widgets/trash_bin_sheet.dart';
@@ -215,9 +212,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           binderRepositoryProvider.overrideWithValue(repo),
           catalogRepositoryProvider.overrideWithValue(_StubCatalog()),
-          cardTextExtractorProvider.overrideWithValue(
-            const NoopCardTextExtractorService(),
-          ),
+          mlKitServiceProvider.overrideWithValue(const MockMlKitService()),
         ],
         child: const MaterialApp(
           locale: Locale('es'),
@@ -288,27 +283,7 @@ void main() {
     );
   });
 
-  test('MagicFrame dHash, candidate ranker, and optical centering estimator', () {
-    final planeA = Uint8List.fromList(List<int>.generate(64 * 64, (i) => i % 255));
-    final planeB = Uint8List.fromList(
-      List<int>.generate(64 * 64, (i) => (255 - (i % 255))),
-    );
-
-    final hashA = CardArtHasher.computeLuminanceDHash(
-      yPlane: planeA,
-      width: 64,
-      height: 64,
-      bytesPerRow: 64,
-    );
-    final hashB = CardArtHasher.computeLuminanceDHash(
-      yPlane: planeB,
-      width: 64,
-      height: 64,
-      bytesPerRow: 64,
-    );
-    expect(CardArtHasher.hammingDistance64(hashA, hashA), 0);
-    expect(CardArtHasher.hammingDistance64(hashA, hashB), greaterThan(20));
-
+  test('ScanCardParser candidate ranker prioritizes exact set and collector number', () {
     final candidates = [
       const CatalogResult(
         collectionCode: 'magic',
@@ -327,7 +302,7 @@ void main() {
         metadata: {'expansion': 'Commander Masters', 'set_code': 'CMM', 'number': '399'},
       ),
     ];
-    final ranked = CardArtHasher.rankCandidates(
+    final ranked = ScanCardParser.rankCandidates(
       candidates,
       const CardScanMatch(
         title: 'Sol Ring',
@@ -336,26 +311,9 @@ void main() {
       ),
     );
     expect(ranked.first.externalId, 'sol-cmm');
-
-    expect(
-      DeviceMlKitService.estimateCentering(
-        minLeft: 51,
-        maxRight: 951,
-        frameWidth: 1000,
-      ),
-      ('51/49', 'PSA 10'),
-    );
-    expect(
-      DeviceMlKitService.estimateCentering(
-        minLeft: 58,
-        maxRight: 958,
-        frameWidth: 1000,
-      ),
-      ('58/42', 'PSA 9'),
-    );
   });
 
-  testWidgets('MagicFrame AR HUD switches printings, toggles Foil, and proof toggle works', (
+  testWidgets('Scanner AR HUD switches printings and toggles Normal/Foil with real prices', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'locale': 'es'});
@@ -371,7 +329,13 @@ void main() {
         name: 'Sol Ring',
         imageUrl: 'mock://1.webp',
         estimatedPrice: 10.0,
-        metadata: {'expansion': 'Alpha', 'number': '1'},
+        metadata: {
+          'expansion': 'Alpha',
+          'number': '1',
+          'priceNormal': 10.0,
+          'priceFoil': 25.0,
+          'foilOnly': false,
+        },
       ),
       CatalogResult(
         collectionCode: 'magic',
@@ -380,7 +344,12 @@ void main() {
         name: 'Sol Ring',
         imageUrl: 'mock://2.webp',
         estimatedPrice: 20.0,
-        metadata: {'expansion': 'Masterpiece', 'number': '24'},
+        metadata: {
+          'expansion': 'Masterpiece',
+          'number': '24',
+          'priceFoil': 20.0,
+          'foilOnly': true,
+        },
       ),
     ];
 
@@ -401,13 +370,7 @@ void main() {
               children: [
                 ScannerDetectedArHud(
                   candidates: candidates,
-                  scanMatch: const CardScanMatch(
-                    title: 'Sol Ring',
-                    centeringRatio: '51/49',
-                    estimatedGrade: 'PSA 10',
-                  ),
-                  hasProofPhoto: true,
-                  detectedFoil: true,
+                  scanMatch: const CardScanMatch(title: 'Sol Ring'),
                   onConfirm: (sel, foil) {
                     confirmed = sel;
                     confirmedFoil = foil;
@@ -442,11 +405,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Estado estimado · Centrado 51/49 (PSA 10)'), findsOneWidget);
-
+    expect(find.text('Normal'), findsOneWidget);
     await tester.tap(find.text('Masterpiece #24'));
     await tester.pumpAndSettle();
-    expect(find.text('✨ BRILLANTE (FOIL)'), findsOneWidget);
+    expect(find.text('Foil'), findsOneWidget);
     await tester.tap(find.text('Agregar pieza'));
     await tester.pumpAndSettle();
 
@@ -603,4 +565,13 @@ class _StubCatalog implements CatalogRepository {
       ),
     ];
   }
+
+  @override
+  Future<List<CatalogResult>> resolveScanCandidate({
+    required CatalogProvider provider,
+    required String title,
+    String? setCode,
+    String? collectorNumber,
+    required String cardLanguage,
+  }) => search(provider: provider, query: title, languageCode: cardLanguage);
 }

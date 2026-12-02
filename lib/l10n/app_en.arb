@@ -59,7 +59,7 @@
   "magicBinderSuggestion": "My favorite Commanders",
   "customBinderSuggestion": "My personal showcase",
   "createFreeBinderButton": "Create my free showcase",
-  "freeBinderCapacityHint": "360 slots · 3×3 grid · free",
+  "freeBinderCapacityHint": "360 slots · 2×2 grid · free",
   "categoryPokemonDescription": "Pokémon TCG cards and expansions.",
   "categoryMagicDescription": "Magic: The Gathering cards and sets.",
   "categoryCustomDescription": "Figures, comics, video games, retro items, and more.",
@@ -78,7 +78,7 @@
   "binderSummary": "{grid} · {slots} slots",
   "emptySlot": "Empty slot {number}",
   "addBinderButton": "New showcase",
-  "chooseFirstCollectionButton": "Choose my first collection",
+  "chooseFirstCollectionButton": "Create my first collection",
   "emptyCollectionTitle": "Your showcase starts here",
   "emptyCollectionMessage": "Choose what to collect and create your first 360-slot showcase for free.",
   "changeLanguage": "Change language",
@@ -487,5 +487,87 @@
       "count": {"type": "int"}
     }
   },
-  "addToListTooltip": "Add to list"
+  "addToListTooltip": "Add to list",
+  "scannerCardLangLabel": "Card language",
+  "scannerRateLimitCooldown": "Rate limit reached — cooling down...",
+  "scannerOfflineError": "No connection — check your network",
+  "scannerNoMatchHint": "No match found — adjust framing or search manually",
+  "scannerManualCapture": "Capture",
+  "scannerManualSearch": "Manual search",
+  "scannerFinishNormal": "Normal",
+  "scannerFinishFoil": "Foil",
+  "scannerPriceUnavailable": "N/A",
+  "scannerEditionFallback": "Ed. {index}",
+  "@scannerEditionFallback": {
+    "placeholders": {
+      "index": {"type": "int"}
+    }
+  },
+  "tabCollection": "Collection",
+  "tabDecks": "Decks",
+  "comingSoonBadge": "Coming soon",
+  "scanListTitle": "Scan List",
+  "sendToBinderButton": "Send to Showcase",
+  "sendToDeckButton": "Send to Deck",
+  "selectTargetBinderTitle": "Select Target Showcase",
+  "noCompatibleBinderHint": "No compatible showcase yet. Create a new one to store these cards.",
+  "binderCapacityError": "Not enough free slots in \"{binder}\" ({remaining} remaining).",
+  "@binderCapacityError": {
+    "placeholders": {
+      "binder": {"type": "String"},
+      "remaining": {"type": "int"}
+    }
+  },
+  "searchInBindersLabel": "In my showcases",
+  "searchOnlineCatalogLabel": "Online catalog",
+  "scanListPendingBanner": "You have {count} cards in Scan List",
+  "@scanListPendingBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "openScanListButton": "Open Scan List",
+  "chooseScannerGameTitle": "Which game are you scanning?",
+  "preGraderProTeaserTitle": "Optical PreGrader (Aura Pro)",
+  "preGraderProTeaserBody": "Calibrate outer and inner borders with precision guides to estimate PSA 10 and BGS Black Label centering before submitting cards for grading. Coming soon to Aura Pro.",
+  "decksComingSoonTitle": "Decks & Playtesting (Coming Soon)",
+  "decksComingSoonBody": "Soon you will be able to build competitive deck lists, generate physical pull lists from your Showcases, and test opening hands with Goldfish Playtester without mixing your collection.",
+  "scanHeroTitle": "Live Scan Vault",
+  "scanHeroSubtitle": "Point at your Magic or Pokémon cards for instant pricing and watch your vault come alive.",
+  "scanLootBannerTitle": "Valued loot ready to save!",
+  "scanLootBannerSubtitle": "You have {count} cards ({value}) ready to secure in your free Showcase.",
+  "@scanLootBannerSubtitle": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "value": {"type": "String"}
+    }
+  },
+  "scanMvpLabel": "MVP: {name}",
+  "@scanMvpLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "radarTitle": "AuraDeck Radar",
+  "radarFeaturedTag": "Featured Cards",
+  "radarTrendLabel": "Trending ↑",
+  "radarNewsTag": "What's New",
+  "radarNewsTitle": "Optical PreGrader & Goldfish Decks",
+  "radarNewsBody": "Soon you can measure PSA/BGS centering and playtest your decks right from your vault.",
+  "radarEventTag": "Event / Partner",
+  "radarEventTitle": "Regional Commander Tournament",
+  "radarEventBody": "Scan your cards in-store and enter to win exclusive foil packs.",
+  "bgmOnLabel": "BGM ON",
+  "bgmMutedLabel": "MUTED",
+  "avgCostLabel": "Avg: {avg}",
+  "@avgCostLabel": {
+    "placeholders": {
+      "avg": {"type": "String"}
+    }
+  },
+  "testDeckButton": "Playtest Deck",
+  "tapToEquipHint": "Your Collection (Tap to equip)",
+  "selectTargetDeckTitle": "Select Target Deck",
+  "createNewDeckButton": "Create new deck",
+  "noDecksEmptyHint": "Create your first deck or send cards from Scan List."
 }

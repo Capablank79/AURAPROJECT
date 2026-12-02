@@ -150,7 +150,7 @@ class MockBinderRepository implements BinderRepository {
       customCollectionName: normalizedCustom == null || normalizedCustom.isEmpty
           ? null
           : normalizedCustom,
-      gridFormat: '3x3',
+      gridFormat: '2x2',
       maxSlots: targetSlots,
       isFreeTier: isFirst,
       theme: 'obsidian_gold',
@@ -555,7 +555,7 @@ class MockBinderRepository implements BinderRepository {
       title: 'Mis Commanders',
       family: 'cards',
       collectionCode: 'magic',
-      gridFormat: '3x3',
+      gridFormat: '2x2',
       maxSlots: AppConstants.standardBinderSlots,
       isFreeTier: true,
       theme: 'obsidian_gold',
@@ -568,7 +568,7 @@ class MockBinderRepository implements BinderRepository {
       title: 'Pokémon 151',
       family: 'cards',
       collectionCode: 'pokemon',
-      gridFormat: '3x3',
+      gridFormat: '2x2',
       maxSlots: AppConstants.standardBinderSlots,
       isFreeTier: false,
       theme: 'obsidian_gold',
