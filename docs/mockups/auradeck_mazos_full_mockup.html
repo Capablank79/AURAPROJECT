@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuraDeck · Mockup Completo Rama Mazos</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .cr-shadow { text-shadow: 0 2px 0 #000; }
+    .cr-gold {
+      background: linear-gradient(180deg, #FFE44D 0%, #FFB800 100%);
+      box-shadow: 0 3px 0 #9E6800;
+      border: 1.5px solid #FFF29C;
+      color: #1F1300;
+    }
+    .cr-cyan {
+      background: linear-gradient(180deg, #38F0FF 0%, #00A8CC 100%);
+      box-shadow: 0 3px 0 #005B73;
+      border: 1.5px solid #A6F8FF;
+      color: #031B24;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Top Controls -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-lg font-bold">AuraDeck · Mockup Completo de Rama Mazos (Pre-EGM)</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Prueba el <strong>Constructor Guiado</strong> (Commander, Torneo Clásico 60+15, Pokémon, Yu-Gi-Oh!), <strong>Salud &amp; Curva</strong>, <strong>Importar</strong>, <strong>Jugar (Goldfish)</strong> y <strong>Guías/Pull List</strong>.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="setFormat('commander')" id="fmt-commander" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">Commander 100</button>
+        <button onclick="setFormat('classic')" id="fmt-classic" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">Torneo Clásico 60+15</button>
+        <button onclick="setFormat('pokemon')" id="fmt-pokemon" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">Pokémon 60</button>
+        <button onclick="setFormat('yugioh')" id="fmt-yugioh" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]">Yu-Gi-Oh! 40+15</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- PHONE FRAME -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-[380px] rounded-[34px] border-[3px] border-[#2A3558] overflow-hidden shadow-2xl flex flex-col" style="background:radial-gradient(circle at 50% 0%, #1C274C 0%, #06070B 75%); color:#F8FAFC; min-height:700px;">
+          <!-- Header -->
+          <div class="px-4 pt-3 pb-2 flex items-center justify-between border-b" style="background:rgba(10,15,34,0.9); border-color:rgba(255,215,0,0.22);">
+            <div class="flex items-center gap-2">
+              <span style="color:#FFD700;">◆</span>
+              <span class="font-black text-sm tracking-wide cr-shadow" style="color:#FFD700;">AURADECK · MAZOS</span>
+            </div>
+            <span id="fmt-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black" style="background:rgba(0,229,255,0.15); color:#00E5FF; border:1px solid rgba(0,229,255,0.4);">Commander 100</span>
+          </div>
+
+          <!-- Sub-nav inside Mazos -->
+          <div class="px-3 pt-2.5 pb-1.5 flex gap-1">
+            <button onclick="setView('builder')" id="v-builder" class="flex-1 py-1.5 rounded-xl text-[11px] font-black cr-gold">🛠️ Constructor</button>
+            <button onclick="setView('health')" id="v-health" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold" style="background:#12141E; color:#94A3B8;">📊 Salud</button>
+            <button onclick="setView('play')" id="v-play" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold" style="background:#12141E; color:#94A3B8;">⚔️ Jugar</button>
+            <button onclick="setView('guide')" id="v-guide" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold" style="background:#12141E; color:#94A3B8;">📖 Guía</button>
+          </div>
+
+          <!-- VIEW 1: GUIDED BUILDER -->
+          <div id="view-builder" class="flex-1 p-3.5 space-y-3 overflow-y-auto">
+            <!-- Commander / Archetype Header -->
+            <div class="p-3 rounded-2xl border flex items-center justify-between gap-2" style="background:#12141E; border-color:rgba(255,215,0,0.4);">
+              <div>
+                <div id="leader-label" class="text-[10px] font-bold uppercase" style="color:#00E5FF;">Comandante &amp; Tema</div>
+                <div id="leader-name" class="text-sm font-black">Atraxa · Superfriends / Ramp</div>
+                <div id="leader-colors" class="text-[11px] mt-0.5" style="color:#FFD700;">Meta total: 100 cartas</div>
+              </div>
+              <button onclick="toggleImport()" class="px-2.5 py-1.5 rounded-xl text-[10px] font-black cr-cyan">📥 Importar</button>
+            </div>
+
+            <!-- Import Box (hidden by default) -->
+            <div id="import-box" class="hidden p-2.5 rounded-xl border space-y-2" style="background:#0B0E18; border-color:#00E5FF;">
+              <div class="text-[10px] font-bold" style="color:#00E5FF;">Pega lista de Moxfield / Archidekt / Texto:</div>
+              <textarea rows="2" class="w-full p-2 rounded-lg text-[11px] outline-none" style="background:#12141E; color:#F8FAFC; border:1px solid #334155;">1 Sol Ring&#10;1 Arcane Signet&#10;1 Cultivate</textarea>
+              <button onclick="importSample()" class="w-full py-1.5 rounded-lg text-[11px] font-black cr-gold">Importar al mazo</button>
+            </div>
+
+            <!-- Category Goals ("Cuántas te faltan") -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold uppercase tracking-wider" style="color:#94A3B8;">Metas por Rol (Toca una para rellenar)</span>
+                <span id="total-progress" class="font-black" style="color:#00FF87;">18 / 100</span>
+              </div>
+              <div id="roles-list" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Concrete Suggestions for Selected Role -->
+            <div class="p-3 rounded-2xl border space-y-2" style="background:#12141E; border-color:#2A3558;">
+              <div class="flex items-center justify-between">
+                <span id="active-role-title" class="text-xs font-black" style="color:#FFD700;">Ramp · Faltan 6</span>
+                <span class="text-[10px]" style="color:#00FF87;">Prioriza tus Vitrinas</span>
+              </div>
+              <div id="suggestions-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: DECK HEALTH & MANA CURVE -->
+          <div id="view-health" class="hidden flex-1 p-3.5 space-y-3">
+            <!-- Ownership & Missing Cost -->
+            <div class="p-3.5 rounded-2xl border space-y-2" style="background:#12141E; border-color:rgba(0,255,135,0.4);">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black">Cobertura en tus Vitrinas</span>
+                <span class="text-sm font-black" style="color:#00FF87;">64% en Bóveda</span>
+              </div>
+              <div class="h-2 rounded-full overflow-hidden" style="background:#06070B;">
+                <div class="h-full w-[64%] rounded-full" style="background:linear-gradient(90deg,#00FF87,#00E5FF);"></div>
+              </div>
+              <div class="flex justify-between text-[11px]" style="color:#94A3B8;">
+                <span>Tienes: <strong style="color:#F8FAFC;">$84.20</strong></span>
+                <span>Faltante por comprar: <strong style="color:#FFD700;">$46.80</strong></span>
+              </div>
+            </div>
+
+            <!-- Mana Curve -->
+            <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:#12141E; border-color:#2A3558;">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black">Curva de Coste (0 a 6+)</span>
+                <span class="text-[11px] font-bold" style="color:#FF66C4;">Promedio: 2.8</span>
+              </div>
+              <div class="flex items-end justify-between gap-2 h-24 pt-2 px-1">
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:20%; background:#00E5FF;"></div><span class="text-[10px]">0</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:55%; background:#00E5FF;"></div><span class="text-[10px]">1</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:90%; background:#FFD700;"></div><span class="text-[10px]">2</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:75%; background:#FFD700;"></div><span class="text-[10px]">3</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:45%; background:#FF007A;"></div><span class="text-[10px]">4</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:30%; background:#FF007A;"></div><span class="text-[10px]">5</span></div>
+                <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t" style="height:18%; background:#94A3B8;"></div><span class="text-[10px]">6+</span></div>
+              </div>
+            </div>
+
+            <!-- Lands vs Spells & Pull List -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl border" style="background:#12141E; border-color:#2A3558;">
+                <div class="text-[10px]" style="color:#94A3B8;">Tierras / Hechizos</div>
+                <div class="text-sm font-black mt-0.5" style="color:#00FF87;">37% / 63%</div>
+                <div class="text-[10px]" style="color:#00E5FF;">Balance óptimo ✓</div>
+              </div>
+              <div class="p-3 rounded-xl border" style="background:#12141E; border-color:#2A3558;">
+                <div class="text-[10px]" style="color:#94A3B8;">Lista de Extracción</div>
+                <div class="text-xs font-black mt-0.5" style="color:#FFD700;">2 Vitrinas</div>
+                <div class="text-[10px]" style="color:#94A3B8;">Toca para ubicar →</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 3: INTERACTIVE GOLDFISH TABLE -->
+          <div id="view-play" class="hidden flex-1 p-3.5 space-y-3">
+            <div class="flex items-center justify-between p-2.5 rounded-xl border" style="background:#12141E; border-color:#2A3558;">
+              <div class="text-xs font-black">Turno <span id="gf-turn" style="color:#FFD700;">1</span> · Maná: <span id="gf-mana" style="color:#00E5FF;">0</span></div>
+              <div class="flex gap-1.5">
+                <button onclick="gfNextTurn()" class="px-2.5 py-1 rounded-lg text-[10px] font-black cr-gold">+ Turno</button>
+                <button onclick="gfMulligan()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold" style="background:#1E293B; color:#F8FAFC;">Mulligan</button>
+              </div>
+            </div>
+
+            <!-- Battlefield -->
+            <div class="p-3 rounded-2xl border min-h-[170px] space-y-2" style="background:#090D1A; border-color:#3B4D80;">
+              <div class="text-[10px] font-bold uppercase" style="color:#94A3B8;">Campo de Batalla (Toca tierra para girar)</div>
+              <div id="gf-board" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Hand -->
+            <div class="p-3 rounded-2xl border space-y-2" style="background:#12141E; border-color:#FFD700;">
+              <div class="text-[10px] font-bold uppercase" style="color:#FFD700;">Mano Inicial (Toca carta para jugar)</div>
+              <div id="gf-hand" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- VIEW 4: GUIDES, COMBOS (PRO) & PULL LIST -->
+          <div id="view-guide" class="hidden flex-1 p-3.5 space-y-3">
+            <div class="p-3.5 rounded-2xl border space-y-2" style="background:#12141E; border-color:rgba(255,215,0,0.45);">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-black" style="background:rgba(255,215,0,0.18); color:#FFD700;">AURA PRO · GUÍA &amp; COMBOS</span>
+                <span class="text-[10px]" style="color:#00E5FF;">Bracket 3</span>
+              </div>
+              <div class="text-xs font-black">Cómo gana este mazo</div>
+              <p class="text-[11px] leading-relaxed" style="color:#94A3B8;">
+                Acelera maná en turnos 1–3, protege tu mesa con interacción barata y cierra con ventaja de proliferar / planeswalkers.
+              </p>
+              <div class="p-2 rounded-xl border text-[11px]" style="background:#06070B; border-color:#FF007A;">
+                <strong style="color:#FF66C4;">Combo detectado:</strong> Dramatic Reversal + Isochron Scepter <span style="color:#00FF87;">(Tienes 1/2 piezas)</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border space-y-2" style="background:#12141E; border-color:#2A3558;">
+              <div class="text-xs font-black" style="color:#00FF87;">Lista de Extracción Física (Pull List)</div>
+              <div class="text-[11px] flex justify-between"><span>1x Sol Ring</span><span style="color:#00FF87;">Mis Commanders · P1 #2</span></div>
+              <div class="text-[11px] flex justify-between"><span>1x Arcane Signet</span><span style="color:#00FF87;">Mis Commanders · P2 #1</span></div>
+              <div class="text-[11px] flex justify-between"><span>1x Rhystic Study</span><span style="color:#FF66C4;">Faltante ($42.00)</span></div>
+            </div>
+          </div>
+
+          <!-- Bottom Dock -->
+          <div class="px-4 py-2.5 border-t flex items-center justify-around text-[10px]" style="background:#06070B; border-color:rgba(255,215,0,0.18);">
+            <span style="color:#94A3B8;">🗂️ Vitrinas</span>
+            <span style="color:#FFD700; font-weight:800;">⚔️ Mazos</span>
+            <span style="color:#94A3B8;">📷 Escanear</span>
+            <span style="color:#94A3B8;">👤 Perfil</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT EXPLANATION PANEL -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
+          <h2 class="text-sm font-bold">Qué estás viendo en este mockup (listo para EGM)</h2>
+          <ul class="text-xs space-y-2 text-[var(--muted-foreground)] list-disc pl-4">
+            <li><strong>Multi-formato real:</strong> Cambia arriba entre <em>Commander 100</em>, <em>Torneo Clásico 60+15</em> (Aggro/Midrange/Control/Combo), <em>Pokémon 60</em> y <em>Yu-Gi-Oh! 40+15</em> y mira cómo cambian el líder/arquetipo y las metas por rol.</li>
+            <li><strong>Constructor Guiado ("Cuántas te faltan"):</strong> Toca cualquier rol (Tierras, Ramp, Interacción...) y añade cartas con 1 toque viendo primero las que <strong>ya tienes en tus Vitrinas</strong>.</li>
+            <li><strong>Salud del Mazo + Importar:</strong> Curva de coste (0–6+), % en bóveda + costo faltante, y botón <strong>Importar</strong> (Moxfield / Texto).</li>
+            <li><strong>Jugar (Goldfish de mesa):</strong> Baja tierras, gíralas para generar maná y juega cartas desde tu mano inicial.</li>
+            <li><strong>Guía &amp; Pull List:</strong> Cómo gana, combos detectados (Pro) y en qué Vitrina/bolsillo está cada carta física.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const formats = {
+      commander: {
+        badge: 'Commander 100',
+        label: 'Comandante & Tema',
+        name: 'Atraxa · Superfriends / Ramp',
+        target: 100,
+        roles: [
+          { id: 'land', name: 'Tierras', have: 8, goal: 37 },
+          { id: 'ramp', name: 'Ramp / Aceleración', have: 4, goal: 10 },
+          { id: 'draw', name: 'Robo / Ventaja', have: 2, goal: 10 },
+          { id: 'rem', name: 'Interacción / Removal', have: 3, goal: 10 },
+          { id: 'syn', name: 'Sinergia & Wincons', have: 1, goal: 32 },
+        ],
+        suggestions: {
+          land: [{ name: 'Command Tower', owned: true, loc: 'Vitrina Magic · P1 #4' }, { name: 'Breeding Pool', owned: false, price: '$18.50' }],
+          ramp: [{ name: 'Sol Ring', owned: true, loc: 'Vitrina Magic · P1 #2' }, { name: 'Arcane Signet', owned: true, loc: 'Vitrina Magic · P2 #1' }, { name: 'Farseek', owned: false, price: '$1.80' }],
+          draw: [{ name: 'Rhystic Study', owned: false, price: '$42.00' }, { name: 'Mystic Remora', owned: true, loc: 'Vitrina Magic · P3 #1' }],
+          rem: [{ name: 'Swords to Plowshares', owned: true, loc: 'Vitrina Magic · P1 #8' }, { name: 'Cyclonic Rift', owned: false, price: '$34.00' }],
+          syn: [{ name: 'Doubling Season', owned: false, price: '$48.00' }, { name: 'Deepglow Skate', owned: true, loc: 'Vitrina Magic · P4 #3' }],
+        }
+      },
+      classic: {
+        badge: 'Modern / Standard 60+15',
+        label: 'Formato & Arquetipo',
+        name: 'Modern · Rakdos Midrange',
+        target: 75,
+        roles: [
+          { id: 'land', name: 'Tierras', have: 12, goal: 24 },
+          { id: 'ramp', name: 'Amenazas (Coste 1–3)', have: 8, goal: 20 },
+          { id: 'rem', name: 'Removal & Descarte', have: 6, goal: 16 },
+          { id: 'syn', name: 'Sideboard (15)', have: 4, goal: 15 },
+        ],
+        suggestions: {
+          land: [{ name: 'Blood Crypt', owned: true, loc: 'Vitrina Magic · P2 #3' }, { name: 'Bloodstained Mire', owned: false, price: '$21.00' }],
+          ramp: [{ name: 'Orcish Bowmasters', owned: false, price: '$38.00' }, { name: 'Ragavan, Nimble Pilferer', owned: true, loc: 'Vitrina Magic · P1 #1' }],
+          rem: [{ name: 'Thoughtseize', owned: true, loc: 'Vitrina Magic · P1 #5' }, { name: 'Fatal Push', owned: true, loc: 'Vitrina Magic · P2 #6' }],
+          syn: [{ name: 'Surgical Extraction', owned: false, price: '$7.50' }],
+        }
+      },
+      pokemon: {
+        badge: 'Pokémon Estándar 60',
+        label: 'Insignia & Arquetipo',
+        name: 'Charizard ex · Fuego Acelerado',
+        target: 60,
+        roles: [
+          { id: 'land', name: 'Energías', have: 6, goal: 12 },
+          { id: 'ramp', name: 'Pokémon', have: 8, goal: 16 },
+          { id: 'draw', name: 'Entrenadores / Partidarios', have: 14, goal: 32 },
+        ],
+        suggestions: {
+          land: [{ name: 'Energía Fuego Básica', owned: true, loc: 'Pokémon 151 · P1 #1' }],
+          ramp: [{ name: 'Charizard ex', owned: true, loc: 'Pokémon 151 · P1 #3' }, { name: 'Pidgeot ex', owned: false, price: '$9.50' }],
+          draw: [{ name: 'Caramelo Raro', owned: true, loc: 'Pokémon 151 · P2 #4' }, { name: 'Órdenes de Jefes', owned: false, price: '$1.20' }],
+        }
+      },
+      yugioh: {
+        badge: 'Yu-Gi-Oh! 40+15',
+        label: 'Arquetipo',
+        name: 'Branded Despia · Fusión',
+        target: 55,
+        roles: [
+          { id: 'ramp', name: 'Monstruos / Handtraps', have: 9, goal: 20 },
+          { id: 'draw', name: 'Mágicas', have: 6, goal: 12 },
+          { id: 'rem', name: 'Trampas', have: 3, goal: 8 },
+          { id: 'syn', name: 'Extra Deck', have: 5, goal: 15 },
+        ],
+        suggestions: {
+          ramp: [{ name: 'Fallen of Albaz', owned: true, loc: 'Vitrina YGO · P1 #1' }, { name: 'Ash Blossom', owned: false, price: '$4.50' }],
+          draw: [{ name: 'Branded Fusion', owned: true, loc: 'Vitrina YGO · P1 #4' }],
+          rem: [{ name: 'Infinite Impermanence', owned: false, price: '$8.00' }],
+          syn: [{ name: 'Mirrorjade', owned: true, loc: 'Vitrina YGO · P2 #2' }],
+        }
+      }
+    };
+
+    let currentFmt = 'commander';
+    let activeRole = 'ramp';
+
+    function setFormat(f) {
+      currentFmt = f;
+      activeRole = formats[f].roles[0].id;
+      ['commander', 'classic', 'pokemon', 'yugioh'].forEach(k => {
+        const b = document.getElementById('fmt-' + k);
+        b.className = k === f
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)]';
+      });
+      renderBuilder();
+    }
+
+    function setView(v) {
+      ['builder', 'health', 'play', 'guide'].forEach(k => {
+        document.getElementById('view-' + k).classList.toggle('hidden', k !== v);
+        const btn = document.getElementById('v-' + k);
+        if (k === v) {
+          btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-black cr-gold';
+          btn.style.background = '';
+          btn.style.color = '';
+        } else {
+          btn.className = 'flex-1 py-1.5 rounded-xl text-[11px] font-bold';
+          btn.style.background = '#12141E';
+          btn.style.color = '#94A3B8';
+        }
+      });
+    }
+
+    function renderBuilder() {
+      const data = formats[currentFmt];
+      document.getElementById('fmt-badge').textContent = data.badge;
+      document.getElementById('leader-label').textContent = data.label;
+      document.getElementById('leader-name').textContent = data.name;
+      const sumHave = data.roles.reduce((s, r) => s + r.have, 0);
+      document.getElementById('leader-colors').textContent = `Meta total: ${data.target} cartas`;
+      document.getElementById('total-progress').textContent = `${sumHave} / ${data.target}`;
+
+      const rolesEl = document.getElementById('roles-list');
+      rolesEl.innerHTML = data.roles.map(r => {
+        const missing = Math.max(0, r.goal - r.have);
+        const pct = Math.min(100, Math.round((r.have / r.goal) * 100));
+        const selected = r.id === activeRole;
+        return `
+          <button onclick="selectRole('${r.id}')" class="w-full text-left p-2 rounded-xl border transition" style="background:${selected ? 'rgba(255,215,0,0.1)' : '#12141E'}; border-color:${selected ? '#FFD700' : '#263259'};">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span>${r.name}</span>
+              <span style="color:${missing === 0 ? '#00FF87' : '#FFD700'};">${r.have} / ${r.goal} · Faltan ${missing}</span>
+            </div>
+            <div class="h-1.5 rounded-full mt-1 overflow-hidden" style="background:#06070B;">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${missing === 0 ? '#00FF87' : '#00E5FF'};"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const roleObj = data.roles.find(r => r.id === activeRole) || data.roles[0];
+      const missing = Math.max(0, roleObj.goal - roleObj.have);
+      document.getElementById('active-role-title').textContent = `${roleObj.name} · Faltan ${missing}`;
+
+      const list = data.suggestions[roleObj.id] || [];
+      document.getElementById('suggestions-list').innerHTML = list.map((s, idx) => `
+        <div class="flex items-center justify-between p-2 rounded-xl border" style="background:#06070B; border-color:${s.owned ? 'rgba(0,255,135,0.35)' : '#263259'};">
+          <div>
+            <div class="text-xs font-bold">${s.name}</div>
+            <div class="text-[10px]" style="color:${s.owned ? '#00FF87' : '#94A3B8'};">
+              ${s.owned ? '✓ En Vitrina: ' + s.loc : 'Catálogo · ' + s.price}
+            </div>
+          </div>
+          <button onclick="addCardToRole('${roleObj.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-black cr-gold">+ Añadir</button>
+        </div>
+      `).join('');
+    }
+
+    function selectRole(id) {
+      activeRole = id;
+      renderBuilder();
+    }
+
+    function addCardToRole(id) {
+      const r = formats[currentFmt].roles.find(x => x.id === id);
+      if (r && r.have < r.goal) r.have++;
+      renderBuilder();
+    }
+
+    function toggleImport() {
+      document.getElementById('import-box').classList.toggle('hidden');
+    }
+
+    function importSample() {
+      formats[currentFmt].roles[0].have += 1;
+      if (formats[currentFmt].roles[1]) formats[currentFmt].roles[1].have += 2;
+      document.getElementById('import-box').classList.add('hidden');
+      renderBuilder();
+    }
+
+    // Goldfish Table State
+    let turn = 1, mana = 0;
+    let hand = [
+      { name: 'Island', land: true, cost: 0 },
+      { name: 'Forest', land: true, cost: 0 },
+      { name: 'Sol Ring', land: false, cost: 1 },
+      { name: 'Arcane Signet', land: false, cost: 2 },
+      { name: 'Rhystic Study', land: false, cost: 3 },
+    ];
+    let board = [];
+
+    function renderGoldfish() {
+      document.getElementById('gf-turn').textContent = turn;
+      document.getElementById('gf-mana').textContent = mana;
+      document.getElementById('gf-board').innerHTML = board.map((c, i) => `
+        <button onclick="tapBoard(${i})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition" style="background:${c.tapped ? '#1E293B' : '#122620'}; border-color:${c.tapped ? '#64748B' : '#00FF87'}; transform:${c.tapped ? 'rotate(6deg)' : 'none'};">
+          ${c.name} ${c.tapped ? '(Girada)' : ''}
+        </button>
+      `).join('') || '<span class="text-[11px] text-[#64748B]">Mesa vacía — juega una tierra de tu mano</span>';
+
+      document.getElementById('gf-hand').innerHTML = hand.map((c, i) => `
+        <button onclick="playFromHand(${i})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold" style="background:#06070B; border-color:${c.land ? '#00FF87' : '#FFD700'};">
+          ${c.name} ${c.cost > 0 ? '(' + c.cost + ')' : ''}
+        </button>
+      `).join('');
+    }
+
+    function playFromHand(i) {
+      const c = hand[i];
+      if (!c.land && mana < c.cost) return;
+      if (!c.land) mana -= c.cost;
+      hand.splice(i, 1);
+      board.push({ ...c, tapped: false });
+      renderGoldfish();
+    }
+
+    function tapBoard(i) {
+      if (board[i].land && !board[i].tapped) {
+        board[i].tapped = true;
+        mana += 1;
+        renderGoldfish();
+      }
+    }
+
+    function gfNextTurn() {
+      turn++;
+      board.forEach(c => c.tapped = false);
+      hand.push({ name: turn % 2 === 0 ? 'Cultivate' : 'Swamp', land: turn % 2 !== 0, cost: turn % 2 === 0 ? 3 : 0 });
+      renderGoldfish();
+    }
+
+    function gfMulligan() {
+      turn = 1; mana = 0; board = [];
+      hand = [
+        { name: 'Command Tower', land: true, cost: 0 },
+        { name: 'Sol Ring', land: false, cost: 1 },
+        { name: 'Farseek', land: false, cost: 2 },
+      ];
+      renderGoldfish();
+    }
+
+    renderBuilder();
+    renderGoldfish();
+  </script>
+</body>
+</html>
