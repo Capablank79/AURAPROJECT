@@ -135,43 +135,49 @@ class HttpCatalogRepository implements CatalogRepository {
     required String collectorNumber,
     required String cardLanguage,
   }) async {
+    CatalogResult? exact;
     if (setCode.isNotEmpty && collectorNumber.isNotEmpty) {
-      final exact = await _getScryfallExactCard(
+      exact = await _getScryfallExactCard(
         setCode: setCode,
         collectorNumber: collectorNumber,
         cardLanguage: cardLanguage,
       );
-      if (exact != null) {
-        final enriched = cardLanguage == 'en'
-            ? [exact]
-            : await _enrichScryfallEnglishPrices([exact]);
-        return enriched;
+    }
+
+    final searchTitle = title.isNotEmpty ? title : (exact?.name ?? '');
+    var prints = const <CatalogResult>[];
+    if (searchTitle.isNotEmpty) {
+      final safeName = searchTitle.replaceAll('"', '').replaceAll(':', ' ').trim();
+      prints = await _getScryfall(
+        '!"$safeName" lang:$cardLanguage',
+        uniquePrints: true,
+      );
+      if (prints.isEmpty && cardLanguage != 'en') {
+        prints = await _getScryfall(
+          '!"$safeName" lang:en',
+          uniquePrints: true,
+        );
       }
     }
 
-    if (title.isEmpty) {
-      return const [];
+    final merged = <CatalogResult>[];
+    final seenIds = <String>{};
+    if (exact != null) {
+      merged.add(exact);
+      seenIds.add(exact.externalId);
     }
-    final safeName = title.replaceAll('"', '').replaceAll(':', ' ').trim();
-    final localized = await _getScryfall(
-      '!"$safeName" lang:$cardLanguage',
-      uniquePrints: true,
-    );
-    if (localized.isNotEmpty) {
-      return cardLanguage == 'en'
-          ? localized
-          : _enrichScryfallEnglishPrices(localized);
-    }
-    if (cardLanguage != 'en') {
-      final english = await _getScryfall(
-        '!"$safeName" lang:en',
-        uniquePrints: true,
-      );
-      if (english.isNotEmpty) {
-        return english;
+    for (final p in prints) {
+      if (exact != null && p.name.toLowerCase() != exact.name.toLowerCase()) {
+        continue;
+      }
+      if (seenIds.add(p.externalId)) {
+        merged.add(p);
       }
     }
-    return const [];
+    if (merged.isEmpty) return const [];
+    return cardLanguage == 'en'
+        ? merged
+        : await _enrichScryfallEnglishPrices(merged);
   }
 
   Future<CatalogResult?> _getScryfallExactCard({
@@ -228,25 +234,40 @@ class HttpCatalogRepository implements CatalogRepository {
 
     var prioritized = summaries;
     if (collectorNumber.isNotEmpty) {
-      final matching = summaries.where((item) {
+      final matching = <CatalogResult>[];
+      final rest = <CatalogResult>[];
+      for (final item in summaries) {
         final itemNum =
             ScanCardParser.normalizeCollectorNumber(
               item.metadata['number']?.toString(),
             )?.toLowerCase() ??
             '';
-        return itemNum == collectorNumber;
-      }).toList();
+        if (itemNum == collectorNumber) {
+          matching.add(item);
+        } else {
+          rest.add(item);
+        }
+      }
       if (matching.isNotEmpty) {
-        prioritized = matching;
+        prioritized = [...matching, ...rest];
       }
     }
 
     final detailCap = prioritized.length < 2 ? prioritized.length : 2;
     final enriched = List<CatalogResult>.from(prioritized);
+    final futures = <Future<void>>[];
     for (var i = 0; i < detailCap; i++) {
       if (enriched[i].estimatedPrice == null) {
-        enriched[i] = await _fetchTcgdexDetail(enriched[i], activeLang);
+        final index = i;
+        futures.add(
+          _fetchTcgdexDetail(enriched[index], activeLang).then((detail) {
+            enriched[index] = detail;
+          }),
+        );
       }
+    }
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
     }
     return enriched;
   }

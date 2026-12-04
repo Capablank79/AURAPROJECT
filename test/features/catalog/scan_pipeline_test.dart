@@ -274,4 +274,63 @@ void main() {
       throwsA(isA<BinderCapacityException>()),
     );
   });
+
+  test('HttpCatalogRepository.resolveScanCandidate returns all prints alongside exact Magic match', () async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/cards/cmm/399') {
+        return http.Response(
+          jsonEncode({
+            'id': 'sf-sol-cmm',
+            'name': 'Sol Ring',
+            'set': 'cmm',
+            'set_name': 'Commander Masters',
+            'collector_number': '399',
+            'prices': {'usd': '1.25'},
+            'image_uris': {'normal': 'https://img.scryfall/cmm.jpg'},
+          }),
+          200,
+        );
+      }
+      if (request.url.path == '/cards/search') {
+        return http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'id': 'sf-sol-lea',
+                'name': 'Sol Ring',
+                'set': 'lea',
+                'set_name': 'Limited Edition Alpha',
+                'collector_number': '270',
+                'prices': {'usd': '500.00'},
+                'image_uris': {'normal': 'https://img.scryfall/lea.jpg'},
+              },
+              {
+                'id': 'sf-sol-cmm',
+                'name': 'Sol Ring',
+                'set': 'cmm',
+                'set_name': 'Commander Masters',
+                'collector_number': '399',
+                'prices': {'usd': '1.25'},
+                'image_uris': {'normal': 'https://img.scryfall/cmm.jpg'},
+              },
+            ],
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    final repo = HttpCatalogRepository(client: client);
+    final results = await repo.resolveScanCandidate(
+      provider: CatalogProvider.scryfall,
+      title: 'Sol Ring',
+      setCode: 'CMM',
+      collectorNumber: '399',
+      cardLanguage: 'en',
+    );
+    expect(results, hasLength(2));
+    expect(results.first.externalId, 'sf-sol-cmm');
+    expect(results.last.externalId, 'sf-sol-lea');
+  });
 }

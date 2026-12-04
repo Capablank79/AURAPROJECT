@@ -187,7 +187,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
         _detectedCandidates.isNotEmpty ||
         session.isCoolingDown ||
         now.isBefore(_postAddPauseUntil) ||
-        now.difference(_lastStreamCheck).inMilliseconds < 500) {
+        now.difference(_lastStreamCheck).inMilliseconds < 200) {
       return;
     }
     _lastStreamCheck = now;
@@ -227,12 +227,12 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       if (nextHint != _liveOcrHint && mounted) {
         setState(() => _liveOcrHint = nextHint);
       }
-      final stabilized = ref
-          .read(scanSessionProvider.notifier)
-          .ingestFrame(rawMatch);
-      if (stabilized == null) return;
+      final resolvedMatch = rawMatch.hasExactIdentifiers
+          ? rawMatch
+          : ref.read(scanSessionProvider.notifier).ingestFrame(rawMatch);
+      if (resolvedMatch == null) return;
 
-      await _resolveCatalogCandidates(stabilized, silent: true);
+      await _resolveCatalogCandidates(resolvedMatch, silent: true);
     } finally {
       _processing = false;
     }
@@ -512,7 +512,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
         _detectedCandidates = const [];
         _detectedMatch = null;
         _liveOcrHint = '';
-        _postAddPauseUntil = DateTime.now().add(const Duration(seconds: 2));
+        _postAddPauseUntil = DateTime.now().add(const Duration(milliseconds: 1200));
       });
       ref.read(scanSessionProvider.notifier).recordMatchSuccess();
       Future.delayed(const Duration(milliseconds: 280), () {

@@ -280,7 +280,7 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                 children: [
                   for (
                     var i = 0;
-                    i < widget.candidates.length && i < 6;
+                    i < widget.candidates.length && i < 30;
                     i++
                   ) ...[
                     ChoiceChip(
