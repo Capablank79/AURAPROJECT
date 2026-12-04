@@ -796,5 +796,76 @@
   "tapToEquipHint": "Tu Colección (Toca para equipar)",
   "selectTargetDeckTitle": "Elegir Mazo destino",
   "createNewDeckButton": "Crear nuevo mazo",
-  "noDecksEmptyHint": "Crea tu primer mazo o envía cartas desde Lista de Escaneo."
+  "noDecksEmptyHint": "Crea tu primer mazo o envía cartas desde Lista de Escaneo.",
+  "deckSubBuilder": "Constructor",
+  "deckSubHealth": "Salud",
+  "deckSubPlay": "Jugar",
+  "deckFormatCommander": "Commander 100",
+  "deckFormatClassic": "Torneo Clásico 60+15",
+  "deckFormatPokemon": "Pokémon 60",
+  "deckFormatYugioh": "Yu-Gi-Oh! 40+15",
+  "deckArchetypeLabel": "Tema / Arquetipo",
+  "deckCommanderLabel": "Comandante o Carta Insignia (opcional)",
+  "deckMissingCount": "Faltan {count}",
+  "@deckMissingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "deckImportButton": "Importar",
+  "deckImportHint": "Pega tu lista (Moxfield / Texto, ej. 1 Sol Ring)",
+  "deckCopyLimitReached": "Límite de copias alcanzado para este formato.",
+  "deckZoneFull": "Esta zona del mazo ya alcanzó su capacidad.",
+  "deckVaultCoverageTitle": "Cobertura en tus Vitrinas",
+  "deckMissingCostLabel": "Faltante: {amount}",
+  "@deckMissingCostLabel": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "deckManaCurveTitle": "Curva de Coste (0 a 6+)",
+  "deckBalanceTitle": "Recursos / Hechizos",
+  "deckOwnedVsTotal": "{owned} / {total} en Bóveda",
+  "@deckOwnedVsTotal": {
+    "placeholders": {
+      "owned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deckPlayOpenTable": "Abrir Mesa Goldfish",
+  "deckGoldfishManaPool": "Maná: {amount}",
+  "@deckGoldfishManaPool": {
+    "placeholders": {
+      "amount": {"type": "int"}
+    }
+  },
+  "deckGoldfishSpendMana": "Gastar maná",
+  "roleCommander": "Comandante",
+  "roleLand": "Tierras",
+  "roleRamp": "Ramp",
+  "roleDraw": "Robo",
+  "roleRemoval": "Interacción",
+  "roleSynergy": "Sinergia",
+  "roleSideboard": "Sideboard",
+  "rolePokemon": "Pokémon",
+  "roleTrainer": "Entrenadores",
+  "roleEnergy": "Energías",
+  "roleMonster": "Monstruos",
+  "roleSpell": "Mágicas",
+  "roleTrap": "Trampas",
+  "deckOwnedInBinderTag": "En Vitrina: {location}",
+  "@deckOwnedInBinderTag": {
+    "placeholders": {
+      "location": {"type": "String"}
+    }
+  },
+  "deckCatalogSearchHint": "Buscar carta para este rol...",
+  "deckStaplesTitle": "Sugerencias para este rol",
+  "deckSubGuides": "Guías",
+  "deckGuideWinconTitle": "Plan de victoria",
+  "deckGuideMulliganTitle": "Mano inicial (Mulligan)",
+  "deckGuideCombosTitle": "Combos clave",
+  "deckGuideInDeckBadge": "En tu mazo",
+  "deckGuideUpgradesTitle": "Mejoras sugeridas",
+  "deckGuideAnalyzeProButton": "✨ Analizar combos (Aura AI)"
 }

@@ -10,8 +10,8 @@ Catalog data access layer implementing remote API card search (TCGdex, Scryfall,
 - [`catalog_mappers.dart`:`CatalogMappers`] - Static mappers `fromTcgdex`, `fromTcgdexDetail`, `fromScryfall`, `fromScryfallCard`, `fromYgoprodeck`, `extractScryfallFinishPrices`, `extractTcgdexFinishPrices`, and `extractTcgdexPrice`.
 - [`http_catalog_repository.dart`:`HttpCatalogRepository`] - HTTP implementation of `CatalogRepository` with 10-minute in-memory cache (capped at 150 entries), isolated `search:` / `scan:` keys, in-flight scan deduplication, `100ms` Scryfall spacing, and `localId`-filtered TCGdex detail fetching (capped at `2`).
 - [`debounced_search.dart`:`DebouncedSearch`] - Generic generation-guarded debounce utility (`run`, `cancel`, `dispose`).
-- [`mock_card_strategy_repository.dart`:`MockCardStrategyRepository`] - Mock `CardStrategyRepository` that cross-references `BinderRepository` for owned synergies and falls back to curated staples.
-- [`mock_deck_repository.dart`:`MockDeckRepository`] - In-memory `DeckRepository` implementation seeded with default Commander staples.
+- [`mock_card_strategy_repository.dart`:`MockCardStrategyRepository`] - Mock `CardStrategyRepository` that cross-references `BinderRepository` for owned card synergies (`analyzeItem`) and builds deck wincons, mulligan guides, and combo pairs (`analyzeDeck`).
+- [`mock_deck_repository.dart`:`MockDeckRepository`] - In-memory `DeckRepository` implementation seeded with default Commander staples, supporting `commanderName`, `theme`, `updateCardRole`, and `(name, isSideboard)` deduplication.
 - Subdirectories: [`./repositories/README.md`](./repositories/README.md) - Abstract `CardStrategyRepository` and `DeckRepository` contracts.
 
 ## Invariants

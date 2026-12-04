@@ -3143,6 +3143,276 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Crea tu primer mazo o envía cartas desde Lista de Escaneo.'**
   String get noDecksEmptyHint;
+
+  /// No description provided for @deckSubBuilder.
+  ///
+  /// In es, this message translates to:
+  /// **'Constructor'**
+  String get deckSubBuilder;
+
+  /// No description provided for @deckSubHealth.
+  ///
+  /// In es, this message translates to:
+  /// **'Salud'**
+  String get deckSubHealth;
+
+  /// No description provided for @deckSubPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar'**
+  String get deckSubPlay;
+
+  /// No description provided for @deckFormatCommander.
+  ///
+  /// In es, this message translates to:
+  /// **'Commander 100'**
+  String get deckFormatCommander;
+
+  /// No description provided for @deckFormatClassic.
+  ///
+  /// In es, this message translates to:
+  /// **'Torneo Clásico 60+15'**
+  String get deckFormatClassic;
+
+  /// No description provided for @deckFormatPokemon.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokémon 60'**
+  String get deckFormatPokemon;
+
+  /// No description provided for @deckFormatYugioh.
+  ///
+  /// In es, this message translates to:
+  /// **'Yu-Gi-Oh! 40+15'**
+  String get deckFormatYugioh;
+
+  /// No description provided for @deckArchetypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema / Arquetipo'**
+  String get deckArchetypeLabel;
+
+  /// No description provided for @deckCommanderLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Comandante o Carta Insignia (opcional)'**
+  String get deckCommanderLabel;
+
+  /// No description provided for @deckMissingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan {count}'**
+  String deckMissingCount(int count);
+
+  /// No description provided for @deckImportButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar'**
+  String get deckImportButton;
+
+  /// No description provided for @deckImportHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pega tu lista (Moxfield / Texto, ej. 1 Sol Ring)'**
+  String get deckImportHint;
+
+  /// No description provided for @deckCopyLimitReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de copias alcanzado para este formato.'**
+  String get deckCopyLimitReached;
+
+  /// No description provided for @deckZoneFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta zona del mazo ya alcanzó su capacidad.'**
+  String get deckZoneFull;
+
+  /// No description provided for @deckVaultCoverageTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobertura en tus Vitrinas'**
+  String get deckVaultCoverageTitle;
+
+  /// No description provided for @deckMissingCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltante: {amount}'**
+  String deckMissingCostLabel(String amount);
+
+  /// No description provided for @deckManaCurveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Curva de Coste (0 a 6+)'**
+  String get deckManaCurveTitle;
+
+  /// No description provided for @deckBalanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recursos / Hechizos'**
+  String get deckBalanceTitle;
+
+  /// No description provided for @deckOwnedVsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{owned} / {total} en Bóveda'**
+  String deckOwnedVsTotal(int owned, int total);
+
+  /// No description provided for @deckPlayOpenTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Mesa Goldfish'**
+  String get deckPlayOpenTable;
+
+  /// No description provided for @deckGoldfishManaPool.
+  ///
+  /// In es, this message translates to:
+  /// **'Maná: {amount}'**
+  String deckGoldfishManaPool(int amount);
+
+  /// No description provided for @deckGoldfishSpendMana.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastar maná'**
+  String get deckGoldfishSpendMana;
+
+  /// No description provided for @roleCommander.
+  ///
+  /// In es, this message translates to:
+  /// **'Comandante'**
+  String get roleCommander;
+
+  /// No description provided for @roleLand.
+  ///
+  /// In es, this message translates to:
+  /// **'Tierras'**
+  String get roleLand;
+
+  /// No description provided for @roleRamp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ramp'**
+  String get roleRamp;
+
+  /// No description provided for @roleDraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Robo'**
+  String get roleDraw;
+
+  /// No description provided for @roleRemoval.
+  ///
+  /// In es, this message translates to:
+  /// **'Interacción'**
+  String get roleRemoval;
+
+  /// No description provided for @roleSynergy.
+  ///
+  /// In es, this message translates to:
+  /// **'Sinergia'**
+  String get roleSynergy;
+
+  /// No description provided for @roleSideboard.
+  ///
+  /// In es, this message translates to:
+  /// **'Sideboard'**
+  String get roleSideboard;
+
+  /// No description provided for @rolePokemon.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokémon'**
+  String get rolePokemon;
+
+  /// No description provided for @roleTrainer.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenadores'**
+  String get roleTrainer;
+
+  /// No description provided for @roleEnergy.
+  ///
+  /// In es, this message translates to:
+  /// **'Energías'**
+  String get roleEnergy;
+
+  /// No description provided for @roleMonster.
+  ///
+  /// In es, this message translates to:
+  /// **'Monstruos'**
+  String get roleMonster;
+
+  /// No description provided for @roleSpell.
+  ///
+  /// In es, this message translates to:
+  /// **'Mágicas'**
+  String get roleSpell;
+
+  /// No description provided for @roleTrap.
+  ///
+  /// In es, this message translates to:
+  /// **'Trampas'**
+  String get roleTrap;
+
+  /// No description provided for @deckOwnedInBinderTag.
+  ///
+  /// In es, this message translates to:
+  /// **'En Vitrina: {location}'**
+  String deckOwnedInBinderTag(String location);
+
+  /// No description provided for @deckCatalogSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar carta para este rol...'**
+  String get deckCatalogSearchHint;
+
+  /// No description provided for @deckStaplesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias para este rol'**
+  String get deckStaplesTitle;
+
+  /// No description provided for @deckSubGuides.
+  ///
+  /// In es, this message translates to:
+  /// **'Guías'**
+  String get deckSubGuides;
+
+  /// No description provided for @deckGuideWinconTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan de victoria'**
+  String get deckGuideWinconTitle;
+
+  /// No description provided for @deckGuideMulliganTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mano inicial (Mulligan)'**
+  String get deckGuideMulliganTitle;
+
+  /// No description provided for @deckGuideCombosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Combos clave'**
+  String get deckGuideCombosTitle;
+
+  /// No description provided for @deckGuideInDeckBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu mazo'**
+  String get deckGuideInDeckBadge;
+
+  /// No description provided for @deckGuideUpgradesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejoras sugeridas'**
+  String get deckGuideUpgradesTitle;
+
+  /// No description provided for @deckGuideAnalyzeProButton.
+  ///
+  /// In es, this message translates to:
+  /// **'✨ Analizar combos (Aura AI)'**
+  String get deckGuideAnalyzeProButton;
 }
 
 class _AppLocalizationsDelegate

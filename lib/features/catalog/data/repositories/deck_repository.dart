@@ -7,6 +7,8 @@ abstract interface class DeckRepository {
     required String title,
     required String gameType,
     String? format,
+    String? commanderName,
+    String? theme,
   });
 
   Future<DeckModel> addCard({
@@ -15,12 +17,20 @@ abstract interface class DeckRepository {
     int cost = 2,
     double estimatedUnitUsd = 4.5,
     String? imageUrl,
+    String? role,
+    bool isSideboard = false,
   });
 
   Future<DeckModel> updateCardQuantity({
     required String deckId,
     required int entryIndex,
     required int delta,
+  });
+
+  Future<DeckModel> updateCardRole({
+    required String deckId,
+    required int entryIndex,
+    required String? role,
   });
 
   Future<DeckModel> replaceDecklist({

@@ -1735,4 +1735,151 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get noDecksEmptyHint =>
       'Crie seu primeiro deck ou envie cartas da Lista de Escaneamento.';
+
+  @override
+  String get deckSubBuilder => 'Construtor';
+
+  @override
+  String get deckSubHealth => 'Saúde';
+
+  @override
+  String get deckSubPlay => 'Jogar';
+
+  @override
+  String get deckFormatCommander => 'Commander 100';
+
+  @override
+  String get deckFormatClassic => 'Clássico 60+15';
+
+  @override
+  String get deckFormatPokemon => 'Pokémon 60';
+
+  @override
+  String get deckFormatYugioh => 'Yu-Gi-Oh! 40+15';
+
+  @override
+  String get deckArchetypeLabel => 'Tema / Arquétipo';
+
+  @override
+  String get deckCommanderLabel => 'Comandante ou Carta Principal (opcional)';
+
+  @override
+  String deckMissingCount(int count) {
+    return 'Faltam $count';
+  }
+
+  @override
+  String get deckImportButton => 'Importar';
+
+  @override
+  String get deckImportHint =>
+      'Cole sua lista (Moxfield / Texto, ex. 1 Sol Ring)';
+
+  @override
+  String get deckCopyLimitReached =>
+      'Limite de cópias atingido para este formato.';
+
+  @override
+  String get deckZoneFull => 'Esta zona do deck atingiu sua capacidade.';
+
+  @override
+  String get deckVaultCoverageTitle => 'Cobertura nas Vitrines';
+
+  @override
+  String deckMissingCostLabel(String amount) {
+    return 'Faltam: $amount';
+  }
+
+  @override
+  String get deckManaCurveTitle => 'Curva de Custo (0 a 6+)';
+
+  @override
+  String get deckBalanceTitle => 'Recursos / Mágicas';
+
+  @override
+  String deckOwnedVsTotal(int owned, int total) {
+    return '$owned / $total no Cofre';
+  }
+
+  @override
+  String get deckPlayOpenTable => 'Abrir Mesa Goldfish';
+
+  @override
+  String deckGoldfishManaPool(int amount) {
+    return 'Mana: $amount';
+  }
+
+  @override
+  String get deckGoldfishSpendMana => 'Gastar mana';
+
+  @override
+  String get roleCommander => 'Comandante';
+
+  @override
+  String get roleLand => 'Terrenos';
+
+  @override
+  String get roleRamp => 'Ramp';
+
+  @override
+  String get roleDraw => 'Compra';
+
+  @override
+  String get roleRemoval => 'Interação';
+
+  @override
+  String get roleSynergy => 'Sinergia';
+
+  @override
+  String get roleSideboard => 'Sideboard';
+
+  @override
+  String get rolePokemon => 'Pokémon';
+
+  @override
+  String get roleTrainer => 'Treinadores';
+
+  @override
+  String get roleEnergy => 'Energia';
+
+  @override
+  String get roleMonster => 'Monstros';
+
+  @override
+  String get roleSpell => 'Mágicas';
+
+  @override
+  String get roleTrap => 'Armadilhas';
+
+  @override
+  String deckOwnedInBinderTag(String location) {
+    return 'Na Vitrina: $location';
+  }
+
+  @override
+  String get deckCatalogSearchHint => 'Buscar carta para este papel...';
+
+  @override
+  String get deckStaplesTitle => 'Sugeridas para este papel';
+
+  @override
+  String get deckSubGuides => 'Guias';
+
+  @override
+  String get deckGuideWinconTitle => 'Plano de Vitória';
+
+  @override
+  String get deckGuideMulliganTitle => 'Mão Inicial (Mulligan)';
+
+  @override
+  String get deckGuideCombosTitle => 'Combos-chave';
+
+  @override
+  String get deckGuideInDeckBadge => 'No deck';
+
+  @override
+  String get deckGuideUpgradesTitle => 'Melhorias sugeridas';
+
+  @override
+  String get deckGuideAnalyzeProButton => '✨ Analisar combos (Aura AI)';
 }

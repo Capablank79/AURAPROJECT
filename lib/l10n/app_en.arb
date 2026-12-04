@@ -569,5 +569,76 @@
   "tapToEquipHint": "Your Collection (Tap to equip)",
   "selectTargetDeckTitle": "Select Target Deck",
   "createNewDeckButton": "Create new deck",
-  "noDecksEmptyHint": "Create your first deck or send cards from Scan List."
+  "noDecksEmptyHint": "Create your first deck or send cards from Scan List.",
+  "deckSubBuilder": "Builder",
+  "deckSubHealth": "Health",
+  "deckSubPlay": "Playtest",
+  "deckFormatCommander": "Commander 100",
+  "deckFormatClassic": "Classic 60+15",
+  "deckFormatPokemon": "Pokémon 60",
+  "deckFormatYugioh": "Yu-Gi-Oh! 40+15",
+  "deckArchetypeLabel": "Theme / Archetype",
+  "deckCommanderLabel": "Commander or Ace Card (optional)",
+  "deckMissingCount": "Need {count}",
+  "@deckMissingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "deckImportButton": "Import",
+  "deckImportHint": "Paste your decklist (Moxfield / Text, e.g. 1 Sol Ring)",
+  "deckCopyLimitReached": "Copy limit reached for this format.",
+  "deckZoneFull": "This deck zone has reached its capacity.",
+  "deckVaultCoverageTitle": "Showcase Coverage",
+  "deckMissingCostLabel": "Missing: {amount}",
+  "@deckMissingCostLabel": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "deckManaCurveTitle": "Cost Curve (0 to 6+)",
+  "deckBalanceTitle": "Resources / Spells",
+  "deckOwnedVsTotal": "{owned} / {total} in Vault",
+  "@deckOwnedVsTotal": {
+    "placeholders": {
+      "owned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deckPlayOpenTable": "Open Goldfish Table",
+  "deckGoldfishManaPool": "Mana: {amount}",
+  "@deckGoldfishManaPool": {
+    "placeholders": {
+      "amount": {"type": "int"}
+    }
+  },
+  "deckGoldfishSpendMana": "Spend mana",
+  "roleCommander": "Commander",
+  "roleLand": "Lands",
+  "roleRamp": "Ramp",
+  "roleDraw": "Draw",
+  "roleRemoval": "Interaction",
+  "roleSynergy": "Synergy",
+  "roleSideboard": "Sideboard",
+  "rolePokemon": "Pokémon",
+  "roleTrainer": "Trainers",
+  "roleEnergy": "Energy",
+  "roleMonster": "Monsters",
+  "roleSpell": "Spells",
+  "roleTrap": "Traps",
+  "deckOwnedInBinderTag": "In Showcase: {location}",
+  "@deckOwnedInBinderTag": {
+    "placeholders": {
+      "location": {"type": "String"}
+    }
+  },
+  "deckCatalogSearchHint": "Search card for this role...",
+  "deckStaplesTitle": "Suggested for this role",
+  "deckSubGuides": "Guides",
+  "deckGuideWinconTitle": "Win Condition",
+  "deckGuideMulliganTitle": "Opening Hand (Mulligan)",
+  "deckGuideCombosTitle": "Key Combos",
+  "deckGuideInDeckBadge": "In deck",
+  "deckGuideUpgradesTitle": "Suggested Upgrades",
+  "deckGuideAnalyzeProButton": "✨ Analyze combos (Aura AI)"
 }

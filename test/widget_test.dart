@@ -1,6 +1,7 @@
 import 'package:aura_deck/app.dart';
 import 'package:aura_deck/core/collections/collection_registry.dart';
 import 'package:aura_deck/core/models/binder_model.dart';
+import 'package:aura_deck/core/models/deck_model.dart';
 import 'package:aura_deck/core/models/item_model.dart';
 import 'package:aura_deck/core/providers/app_providers.dart';
 import 'package:aura_deck/core/router/app_router.dart';
@@ -14,6 +15,8 @@ import 'package:aura_deck/features/binder/presentation/widgets/holo_foil_card_wi
 import 'package:aura_deck/features/binder/providers/binder_providers.dart';
 import 'package:aura_deck/features/catalog/data/catalog_repository.dart';
 import 'package:aura_deck/features/catalog/presentation/catalog_screen.dart';
+import 'package:aura_deck/features/catalog/presentation/deck_playtester_screen.dart';
+import 'package:aura_deck/features/catalog/presentation/widgets/decks_tab_view.dart';
 import 'package:aura_deck/features/catalog/providers/catalog_providers.dart';
 import 'package:aura_deck/features/catalog/providers/provisional_deck_provider.dart';
 import 'package:aura_deck/features/profile/data/report_repository.dart';
@@ -668,8 +671,13 @@ void main() {
       // Tap Mazos tab -> shows active DecksTabView
       await tester.tap(find.text('Mazos'));
       await tester.pumpAndSettle();
-      expect(find.text('Probar Mazo'), findsOneWidget);
+      expect(find.text('Constructor'), findsOneWidget);
+      await tester.tap(find.text('Salud'));
+      await tester.pumpAndSettle();
       expect(find.text('Lista de Extracción'), findsOneWidget);
+      await tester.tap(find.text('Jugar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Abrir Mesa Goldfish'), findsOneWidget);
 
       // Switch back to Colección and tap PreGrader icon -> opens Pro Teaser sheet
       await tester.tap(find.text('Colección'));
@@ -767,6 +775,68 @@ void main() {
       await tester.tap(find.text('Crear mi primera colección'));
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'DecksTabView switches Builder/Health/Playtest and opens Goldfish at 360x640',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final preferences = await _preferences(onboardingComplete: true);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+          child: const MaterialApp(
+            locale: Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: DecksTabView()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Constructor'), findsOneWidget);
+      await tester.tap(find.text('Salud'));
+      await tester.pumpAndSettle();
+      expect(find.text('Curva de Coste (0 a 6+)'), findsOneWidget);
+
+      await tester.tap(find.text('Guías'));
+      await tester.pumpAndSettle();
+      expect(find.text('Plan de victoria'), findsOneWidget);
+      expect(find.text('Combos clave'), findsOneWidget);
+
+      await tester.tap(find.text('Jugar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Abrir Mesa Goldfish'), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DeckPlaytesterScreen(
+            deck: DeckModel(
+              id: 'd1',
+              userId: 'u1',
+              title: 'Demo',
+              gameType: 'magic',
+              format: 'classic60',
+              cardIds: const [],
+              entries: const [
+                DeckCardEntry(name: 'Mountain', quantity: 10, cost: 0, role: 'land'),
+                DeckCardEntry(name: 'Bolt', quantity: 4, cost: 1, role: 'removal'),
+              ],
+              createdAt: DateTime.utc(2026),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Maná: 0'), findsOneWidget);
     },
   );
 }

@@ -569,5 +569,76 @@
   "tapToEquipHint": "コレクション（タップで編成）",
   "selectTargetDeckTitle": "送信先デッキを選択",
   "createNewDeckButton": "新しいデッキを作成",
-  "noDecksEmptyHint": "最初のデッキを作成するかスキャンリストから送信してください。"
+  "noDecksEmptyHint": "最初のデッキを作成するかスキャンリストから送信してください。",
+  "deckSubBuilder": "構築",
+  "deckSubHealth": "診断",
+  "deckSubPlay": "試運転",
+  "deckFormatCommander": "統率者 100",
+  "deckFormatClassic": "構築 60+15",
+  "deckFormatPokemon": "ポケカ 60",
+  "deckFormatYugioh": "遊戯王 40+15",
+  "deckArchetypeLabel": "テーマ / アーキタイプ",
+  "deckCommanderLabel": "統率者・エースカード（任意）",
+  "deckMissingCount": "残り {count}",
+  "@deckMissingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "deckImportButton": "インポート",
+  "deckImportHint": "デッキリストを貼り付け（例: 1 Sol Ring）",
+  "deckCopyLimitReached": "このフォーマットの枚数制限に達しました。",
+  "deckZoneFull": "このゾーンは上限に達しています。",
+  "deckVaultCoverageTitle": "バインダー所持率",
+  "deckMissingCostLabel": "不足額: {amount}",
+  "@deckMissingCostLabel": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "deckManaCurveTitle": "コストカーブ (0〜6+)",
+  "deckBalanceTitle": "リソース / 呪文",
+  "deckOwnedVsTotal": "{owned} / {total} 所持",
+  "@deckOwnedVsTotal": {
+    "placeholders": {
+      "owned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deckPlayOpenTable": "Goldfish卓を開く",
+  "deckGoldfishManaPool": "マナ: {amount}",
+  "@deckGoldfishManaPool": {
+    "placeholders": {
+      "amount": {"type": "int"}
+    }
+  },
+  "deckGoldfishSpendMana": "マナ消費",
+  "roleCommander": "統率者",
+  "roleLand": "土地",
+  "roleRamp": "マナ加速",
+  "roleDraw": "ドロー",
+  "roleRemoval": "妨害・除去",
+  "roleSynergy": "シナジー",
+  "roleSideboard": "サイド",
+  "rolePokemon": "ポケモン",
+  "roleTrainer": "トレーナーズ",
+  "roleEnergy": "エネルギー",
+  "roleMonster": "モンスター",
+  "roleSpell": "魔法",
+  "roleTrap": "罠",
+  "deckOwnedInBinderTag": "所持: {location}",
+  "@deckOwnedInBinderTag": {
+    "placeholders": {
+      "location": {"type": "String"}
+    }
+  },
+  "deckCatalogSearchHint": "この役割のカードを検索...",
+  "deckStaplesTitle": "この役割のおすすめ",
+  "deckSubGuides": "ガイド",
+  "deckGuideWinconTitle": "勝利プラン",
+  "deckGuideMulliganTitle": "初手マリガン基準",
+  "deckGuideCombosTitle": "主要コンボ",
+  "deckGuideInDeckBadge": "採用済み",
+  "deckGuideUpgradesTitle": "強化ポイント",
+  "deckGuideAnalyzeProButton": "✨ コンボ分析 (Aura AI)"
 }

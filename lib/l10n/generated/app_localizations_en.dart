@@ -1726,4 +1726,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noDecksEmptyHint =>
       'Create your first deck or send cards from Scan List.';
+
+  @override
+  String get deckSubBuilder => 'Builder';
+
+  @override
+  String get deckSubHealth => 'Health';
+
+  @override
+  String get deckSubPlay => 'Playtest';
+
+  @override
+  String get deckFormatCommander => 'Commander 100';
+
+  @override
+  String get deckFormatClassic => 'Classic 60+15';
+
+  @override
+  String get deckFormatPokemon => 'Pokémon 60';
+
+  @override
+  String get deckFormatYugioh => 'Yu-Gi-Oh! 40+15';
+
+  @override
+  String get deckArchetypeLabel => 'Theme / Archetype';
+
+  @override
+  String get deckCommanderLabel => 'Commander or Ace Card (optional)';
+
+  @override
+  String deckMissingCount(int count) {
+    return 'Need $count';
+  }
+
+  @override
+  String get deckImportButton => 'Import';
+
+  @override
+  String get deckImportHint =>
+      'Paste your decklist (Moxfield / Text, e.g. 1 Sol Ring)';
+
+  @override
+  String get deckCopyLimitReached => 'Copy limit reached for this format.';
+
+  @override
+  String get deckZoneFull => 'This deck zone has reached its capacity.';
+
+  @override
+  String get deckVaultCoverageTitle => 'Showcase Coverage';
+
+  @override
+  String deckMissingCostLabel(String amount) {
+    return 'Missing: $amount';
+  }
+
+  @override
+  String get deckManaCurveTitle => 'Cost Curve (0 to 6+)';
+
+  @override
+  String get deckBalanceTitle => 'Resources / Spells';
+
+  @override
+  String deckOwnedVsTotal(int owned, int total) {
+    return '$owned / $total in Vault';
+  }
+
+  @override
+  String get deckPlayOpenTable => 'Open Goldfish Table';
+
+  @override
+  String deckGoldfishManaPool(int amount) {
+    return 'Mana: $amount';
+  }
+
+  @override
+  String get deckGoldfishSpendMana => 'Spend mana';
+
+  @override
+  String get roleCommander => 'Commander';
+
+  @override
+  String get roleLand => 'Lands';
+
+  @override
+  String get roleRamp => 'Ramp';
+
+  @override
+  String get roleDraw => 'Draw';
+
+  @override
+  String get roleRemoval => 'Interaction';
+
+  @override
+  String get roleSynergy => 'Synergy';
+
+  @override
+  String get roleSideboard => 'Sideboard';
+
+  @override
+  String get rolePokemon => 'Pokémon';
+
+  @override
+  String get roleTrainer => 'Trainers';
+
+  @override
+  String get roleEnergy => 'Energy';
+
+  @override
+  String get roleMonster => 'Monsters';
+
+  @override
+  String get roleSpell => 'Spells';
+
+  @override
+  String get roleTrap => 'Traps';
+
+  @override
+  String deckOwnedInBinderTag(String location) {
+    return 'In Showcase: $location';
+  }
+
+  @override
+  String get deckCatalogSearchHint => 'Search card for this role...';
+
+  @override
+  String get deckStaplesTitle => 'Suggested for this role';
+
+  @override
+  String get deckSubGuides => 'Guides';
+
+  @override
+  String get deckGuideWinconTitle => 'Win Condition';
+
+  @override
+  String get deckGuideMulliganTitle => 'Opening Hand (Mulligan)';
+
+  @override
+  String get deckGuideCombosTitle => 'Key Combos';
+
+  @override
+  String get deckGuideInDeckBadge => 'In deck';
+
+  @override
+  String get deckGuideUpgradesTitle => 'Suggested Upgrades';
+
+  @override
+  String get deckGuideAnalyzeProButton => '✨ Analyze combos (Aura AI)';
 }

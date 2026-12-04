@@ -1669,4 +1669,149 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noDecksEmptyHint => '最初のデッキを作成するかスキャンリストから送信してください。';
+
+  @override
+  String get deckSubBuilder => '構築';
+
+  @override
+  String get deckSubHealth => '診断';
+
+  @override
+  String get deckSubPlay => '試運転';
+
+  @override
+  String get deckFormatCommander => '統率者 100';
+
+  @override
+  String get deckFormatClassic => '構築 60+15';
+
+  @override
+  String get deckFormatPokemon => 'ポケカ 60';
+
+  @override
+  String get deckFormatYugioh => '遊戯王 40+15';
+
+  @override
+  String get deckArchetypeLabel => 'テーマ / アーキタイプ';
+
+  @override
+  String get deckCommanderLabel => '統率者・エースカード（任意）';
+
+  @override
+  String deckMissingCount(int count) {
+    return '残り $count';
+  }
+
+  @override
+  String get deckImportButton => 'インポート';
+
+  @override
+  String get deckImportHint => 'デッキリストを貼り付け（例: 1 Sol Ring）';
+
+  @override
+  String get deckCopyLimitReached => 'このフォーマットの枚数制限に達しました。';
+
+  @override
+  String get deckZoneFull => 'このゾーンは上限に達しています。';
+
+  @override
+  String get deckVaultCoverageTitle => 'バインダー所持率';
+
+  @override
+  String deckMissingCostLabel(String amount) {
+    return '不足額: $amount';
+  }
+
+  @override
+  String get deckManaCurveTitle => 'コストカーブ (0〜6+)';
+
+  @override
+  String get deckBalanceTitle => 'リソース / 呪文';
+
+  @override
+  String deckOwnedVsTotal(int owned, int total) {
+    return '$owned / $total 所持';
+  }
+
+  @override
+  String get deckPlayOpenTable => 'Goldfish卓を開く';
+
+  @override
+  String deckGoldfishManaPool(int amount) {
+    return 'マナ: $amount';
+  }
+
+  @override
+  String get deckGoldfishSpendMana => 'マナ消費';
+
+  @override
+  String get roleCommander => '統率者';
+
+  @override
+  String get roleLand => '土地';
+
+  @override
+  String get roleRamp => 'マナ加速';
+
+  @override
+  String get roleDraw => 'ドロー';
+
+  @override
+  String get roleRemoval => '妨害・除去';
+
+  @override
+  String get roleSynergy => 'シナジー';
+
+  @override
+  String get roleSideboard => 'サイド';
+
+  @override
+  String get rolePokemon => 'ポケモン';
+
+  @override
+  String get roleTrainer => 'トレーナーズ';
+
+  @override
+  String get roleEnergy => 'エネルギー';
+
+  @override
+  String get roleMonster => 'モンスター';
+
+  @override
+  String get roleSpell => '魔法';
+
+  @override
+  String get roleTrap => '罠';
+
+  @override
+  String deckOwnedInBinderTag(String location) {
+    return '所持: $location';
+  }
+
+  @override
+  String get deckCatalogSearchHint => 'この役割のカードを検索...';
+
+  @override
+  String get deckStaplesTitle => 'この役割のおすすめ';
+
+  @override
+  String get deckSubGuides => 'ガイド';
+
+  @override
+  String get deckGuideWinconTitle => '勝利プラン';
+
+  @override
+  String get deckGuideMulliganTitle => '初手マリガン基準';
+
+  @override
+  String get deckGuideCombosTitle => '主要コンボ';
+
+  @override
+  String get deckGuideInDeckBadge => '採用済み';
+
+  @override
+  String get deckGuideUpgradesTitle => '強化ポイント';
+
+  @override
+  String get deckGuideAnalyzeProButton => '✨ コンボ分析 (Aura AI)';
 }

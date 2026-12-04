@@ -16,6 +16,8 @@ class MockDeckRepository implements DeckRepository {
     required String title,
     required String gameType,
     String? format,
+    String? commanderName,
+    String? theme,
   }) async {
     final deck = DeckModel(
       id: 'deck-${_nextId++}',
@@ -23,6 +25,10 @@ class MockDeckRepository implements DeckRepository {
       title: title.trim(),
       gameType: gameType,
       format: format?.trim().isEmpty == true ? null : format?.trim(),
+      commanderName: commanderName?.trim().isEmpty == true
+          ? null
+          : commanderName?.trim(),
+      theme: theme?.trim().isEmpty == true ? null : theme?.trim(),
       cardIds: const [],
       entries: const [],
       createdAt: DateTime.now().toUtc(),
@@ -38,6 +44,8 @@ class MockDeckRepository implements DeckRepository {
     int cost = 2,
     double estimatedUnitUsd = 4.5,
     String? imageUrl,
+    String? role,
+    bool isSideboard = false,
   }) async {
     final index = _decks.indexWhere((d) => d.id == deckId);
     if (index == -1) {
@@ -47,13 +55,16 @@ class MockDeckRepository implements DeckRepository {
     final normalized = cardName.trim();
     final updatedEntries = List<DeckCardEntry>.from(current.entries);
     final existingIdx = updatedEntries.indexWhere(
-      (e) => e.name.toLowerCase() == normalized.toLowerCase(),
+      (e) =>
+          e.name.toLowerCase() == normalized.toLowerCase() &&
+          e.isSideboard == isSideboard,
     );
     if (existingIdx >= 0) {
       final entry = updatedEntries[existingIdx];
       updatedEntries[existingIdx] = entry.copyWith(
         quantity: entry.quantity + 1,
         imageUrl: entry.imageUrl ?? imageUrl,
+        role: entry.role ?? role,
       );
     } else {
       updatedEntries.add(
@@ -63,9 +74,32 @@ class MockDeckRepository implements DeckRepository {
           cost: cost,
           estimatedUnitUsd: estimatedUnitUsd,
           imageUrl: imageUrl,
+          role: role,
+          isSideboard: isSideboard,
         ),
       );
     }
+    final updated = current.copyWith(entries: updatedEntries);
+    _decks[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<DeckModel> updateCardRole({
+    required String deckId,
+    required int entryIndex,
+    required String? role,
+  }) async {
+    final index = _decks.indexWhere((d) => d.id == deckId);
+    if (index == -1) {
+      throw StateError('Deck not found: $deckId');
+    }
+    final current = _decks[index];
+    final updatedEntries = List<DeckCardEntry>.from(current.entries);
+    if (entryIndex < 0 || entryIndex >= updatedEntries.length) {
+      return current;
+    }
+    updatedEntries[entryIndex] = updatedEntries[entryIndex].copyWith(role: role);
     final updated = current.copyWith(entries: updatedEntries);
     _decks[index] = updated;
     return updated;

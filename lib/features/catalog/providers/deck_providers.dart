@@ -4,6 +4,7 @@ import '../../../core/models/deck_model.dart';
 import '../../binder/providers/binder_providers.dart';
 import '../data/mock_deck_repository.dart';
 import '../data/repositories/deck_repository.dart';
+import '../domain/deck_blueprint.dart';
 
 final deckRepositoryProvider = Provider<DeckRepository>(
   (ref) => MockDeckRepository(),
@@ -35,10 +36,18 @@ class DecksController extends AsyncNotifier<List<DeckModel>> {
     required String title,
     required String gameType,
     String? format,
+    String? commanderName,
+    String? theme,
   }) async {
     final created = await ref
         .read(deckRepositoryProvider)
-        .createDeck(title: title, gameType: gameType, format: format);
+        .createDeck(
+          title: title,
+          gameType: gameType,
+          format: format,
+          commanderName: commanderName,
+          theme: theme,
+        );
     state = AsyncData(await ref.read(deckRepositoryProvider).getDecks());
     return created;
   }
@@ -54,6 +63,8 @@ class DecksController extends AsyncNotifier<List<DeckModel>> {
     int cost = 2,
     double estimatedUnitUsd = 4.5,
     String? imageUrl,
+    String? role,
+    bool isSideboard = false,
   }) async {
     await ref.read(deckRepositoryProvider).addCard(
       deckId: deckId,
@@ -61,6 +72,8 @@ class DecksController extends AsyncNotifier<List<DeckModel>> {
       cost: cost,
       estimatedUnitUsd: estimatedUnitUsd,
       imageUrl: imageUrl,
+      role: role,
+      isSideboard: isSideboard,
     );
     state = AsyncData(await ref.read(deckRepositoryProvider).getDecks());
   }
@@ -78,22 +91,93 @@ class DecksController extends AsyncNotifier<List<DeckModel>> {
     state = AsyncData(await ref.read(deckRepositoryProvider).getDecks());
   }
 
+  Future<void> updateCardRole({
+    required String deckId,
+    required int entryIndex,
+    required String? role,
+  }) async {
+    await ref.read(deckRepositoryProvider).updateCardRole(
+      deckId: deckId,
+      entryIndex: entryIndex,
+      role: role,
+    );
+    state = AsyncData(await ref.read(deckRepositoryProvider).getDecks());
+  }
+
   Future<void> importLines({
     required String deckId,
     required String rawText,
   }) async {
+    final currentDecks = state.valueOrNull ?? await ref.read(deckRepositoryProvider).getDecks();
+    final deck = currentDecks.cast<DeckModel?>().firstWhere(
+      (d) => d?.id == deckId,
+      orElse: () => null,
+    );
+    final format = deck == null
+        ? DeckFormatKind.commander100
+        : DeckBlueprintRegistry.resolveFormat(deck.gameType, deck.format);
+    final profile = DeckBlueprintRegistry.profileFor(
+      format,
+      archetype: deck?.theme,
+    );
+
     final lines = rawText
         .split('\n')
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty);
     final entries = <DeckCardEntry>[];
-    final pattern = RegExp(r'^(\d+)x?\s+(.+)$', caseSensitive: false);
-    for (final line in lines) {
-      final match = pattern.firstMatch(line);
-      final qty = match != null ? (int.tryParse(match.group(1)!) ?? 1) : 1;
-      final name = match != null ? match.group(2)!.trim() : line;
-      entries.add(DeckCardEntry(name: name, quantity: qty));
+    final countPattern = RegExp(r'^(\d+)x?\s+(.+)$', caseSensitive: false);
+    final moxfieldSuffix = RegExp(r'\s+\([A-Za-z0-9]{2,6}\)\s*\d+[a-zA-Z]?$');
+
+    var inSideboard = false;
+    var inCommander = false;
+
+    for (final rawLine in lines) {
+      final lowerLine = rawLine.toLowerCase();
+      if (lowerLine == 'sideboard:' || lowerLine == 'sideboard' || lowerLine == 'sb:') {
+        inSideboard = true;
+        inCommander = false;
+        continue;
+      }
+      if (lowerLine == 'commander:' || lowerLine == 'commander') {
+        inCommander = true;
+        inSideboard = false;
+        continue;
+      }
+      var line = rawLine;
+      var lineSideboard = inSideboard;
+      if (lowerLine.startsWith('sb:')) {
+        line = rawLine.substring(3).trim();
+        lineSideboard = true;
+      }
+
+      final match = countPattern.firstMatch(line);
+      var qty = match != null ? (int.tryParse(match.group(1)!) ?? 1) : 1;
+      var name = match != null ? match.group(2)!.trim() : line;
+      name = name.replaceFirst(moxfieldSuffix, '').trim();
+      if (name.isEmpty) continue;
+
+      if (!DeckBlueprintRegistry.isBasicResource(name, format) &&
+          qty > profile.copyLimit) {
+        qty = profile.copyLimit;
+      }
+
+      final role = inCommander
+          ? 'commander'
+          : DeckBlueprintRegistry.inferRole(name, format);
+      final isResource = role == 'land' || role == 'energy';
+      entries.add(
+        DeckCardEntry(
+          name: name,
+          quantity: qty,
+          cost: isResource ? 0 : 2,
+          role: role,
+          isSideboard: lineSideboard,
+        ),
+      );
+      inCommander = false;
     }
+
     await ref
         .read(deckRepositoryProvider)
         .replaceDecklist(deckId: deckId, entries: entries);

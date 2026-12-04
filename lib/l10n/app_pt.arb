@@ -569,5 +569,76 @@
   "tapToEquipHint": "Sua Coleção (Toque para equipar)",
   "selectTargetDeckTitle": "Selecionar Deck de destino",
   "createNewDeckButton": "Criar novo deck",
-  "noDecksEmptyHint": "Crie seu primeiro deck ou envie cartas da Lista de Escaneamento."
+  "noDecksEmptyHint": "Crie seu primeiro deck ou envie cartas da Lista de Escaneamento.",
+  "deckSubBuilder": "Construtor",
+  "deckSubHealth": "Saúde",
+  "deckSubPlay": "Jogar",
+  "deckFormatCommander": "Commander 100",
+  "deckFormatClassic": "Clássico 60+15",
+  "deckFormatPokemon": "Pokémon 60",
+  "deckFormatYugioh": "Yu-Gi-Oh! 40+15",
+  "deckArchetypeLabel": "Tema / Arquétipo",
+  "deckCommanderLabel": "Comandante ou Carta Principal (opcional)",
+  "deckMissingCount": "Faltam {count}",
+  "@deckMissingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "deckImportButton": "Importar",
+  "deckImportHint": "Cole sua lista (Moxfield / Texto, ex. 1 Sol Ring)",
+  "deckCopyLimitReached": "Limite de cópias atingido para este formato.",
+  "deckZoneFull": "Esta zona do deck atingiu sua capacidade.",
+  "deckVaultCoverageTitle": "Cobertura nas Vitrines",
+  "deckMissingCostLabel": "Faltam: {amount}",
+  "@deckMissingCostLabel": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "deckManaCurveTitle": "Curva de Custo (0 a 6+)",
+  "deckBalanceTitle": "Recursos / Mágicas",
+  "deckOwnedVsTotal": "{owned} / {total} no Cofre",
+  "@deckOwnedVsTotal": {
+    "placeholders": {
+      "owned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "deckPlayOpenTable": "Abrir Mesa Goldfish",
+  "deckGoldfishManaPool": "Mana: {amount}",
+  "@deckGoldfishManaPool": {
+    "placeholders": {
+      "amount": {"type": "int"}
+    }
+  },
+  "deckGoldfishSpendMana": "Gastar mana",
+  "roleCommander": "Comandante",
+  "roleLand": "Terrenos",
+  "roleRamp": "Ramp",
+  "roleDraw": "Compra",
+  "roleRemoval": "Interação",
+  "roleSynergy": "Sinergia",
+  "roleSideboard": "Sideboard",
+  "rolePokemon": "Pokémon",
+  "roleTrainer": "Treinadores",
+  "roleEnergy": "Energia",
+  "roleMonster": "Monstros",
+  "roleSpell": "Mágicas",
+  "roleTrap": "Armadilhas",
+  "deckOwnedInBinderTag": "Na Vitrina: {location}",
+  "@deckOwnedInBinderTag": {
+    "placeholders": {
+      "location": {"type": "String"}
+    }
+  },
+  "deckCatalogSearchHint": "Buscar carta para este papel...",
+  "deckStaplesTitle": "Sugeridas para este papel",
+  "deckSubGuides": "Guias",
+  "deckGuideWinconTitle": "Plano de Vitória",
+  "deckGuideMulliganTitle": "Mão Inicial (Mulligan)",
+  "deckGuideCombosTitle": "Combos-chave",
+  "deckGuideInDeckBadge": "No deck",
+  "deckGuideUpgradesTitle": "Melhorias sugeridas",
+  "deckGuideAnalyzeProButton": "✨ Analisar combos (Aura AI)"
 }
