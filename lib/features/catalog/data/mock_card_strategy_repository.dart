@@ -82,236 +82,129 @@ class MockCardStrategyRepository implements CardStrategyRepository {
       }
     }
 
-    if (item.collectionCode == 'magic') {
-      final archetypes = <String>[
-        if (isRamp)
-          (isSpanish ? 'Commander Ramp' : 'Commander Ramp')
-        else if (isRemoval)
-          (isSpanish ? 'Control / Interacción' : 'Control / Interaction')
-        else if (isDraw)
-          (isSpanish ? 'Motor de Robo' : 'Card Advantage Engine')
-        else
-          (isSpanish ? 'Midrange Valor' : 'Midrange Value'),
-        if (cardType.contains('artifact'))
-          (isSpanish ? 'Artifact Storm' : 'Artifact Storm')
-        else if (cardType.contains('creature'))
-          (isSpanish ? 'Aggro / Combat' : 'Aggro / Combat')
-        else
-          (isSpanish ? 'Sinergia Temática' : 'Theme Synergy'),
-        if (isJapanese) '統率者戦 (EDH)' else 'Commander (EDH)',
-      ];
+    final archetypes = <String>[
+      if (isRamp)
+        'Commander Ramp'
+      else if (isRemoval)
+        (isSpanish ? 'Control / Interacción' : 'Control / Interaction')
+      else if (isDraw)
+        (isSpanish ? 'Motor de Robo' : 'Card Advantage Engine')
+      else
+        (isSpanish ? 'Midrange Valor' : 'Midrange Value'),
+      if (cardType.contains('artifact'))
+        'Artifact Storm'
+      else if (cardType.contains('creature'))
+        'Aggro / Combat'
+      else
+        (isSpanish ? 'Sinergia Temática' : 'Theme Synergy'),
+      if (isJapanese) '統率者戦 (EDH)' else 'Commander (EDH)',
+    ];
 
-      final fallbackStaples = isSpanish
-          ? [
-              if (isRamp)
-                const ComboSynergy(
-                  cardName: 'Arcane Signet',
-                  reason:
-                      'Acelera maná colorido desde turno 2 junto a tu aceleración.',
-                )
-              else if (isRemoval)
-                const ComboSynergy(
-                  cardName: 'Snapcaster Mage',
-                  reason:
-                      'Permite reutilizar tus hechizos de interacción desde el cementerio.',
-                )
-              else
-                const ComboSynergy(
-                  cardName: 'Rhystic Study',
-                  reason:
-                      'Convierte cada jugada rival en ventaja de cartas constante.',
-                ),
-              const ComboSynergy(
-                cardName: 'Unwinding Clock',
-                reason:
-                    'Endereza tus artefactos en cada turno rival para multiplicar recursos.',
-              ),
-              const ComboSynergy(
-                cardName: 'Mystic Forge',
-                reason:
-                    'Convierte la ventaja de maná en robo continuo desde el tope del mazo.',
-              ),
-            ]
-          : isPortuguese
-          ? const [
-              ComboSynergy(
-                cardName: 'Arcane Signet',
-                reason:
-                    'Acelera mana colorido desde o turno 2 junto à aceleração incolor.',
-              ),
-              ComboSynergy(
-                cardName: 'Unwinding Clock',
-                reason: 'Desvira seus artefatos no turno de cada oponente.',
-              ),
-              ComboSynergy(
-                cardName: 'Mystic Forge',
-                reason:
-                    'Converte mana extra em vantagem contínua do topo do grimório.',
-              ),
-            ]
-          : isJapanese
-          ? const [
-              ComboSynergy(
-                cardName: 'Arcane Signet',
-                reason: '無色マナ加速と合わせて2ターン目から色マナを確保できます。',
-              ),
-              ComboSynergy(
-                cardName: 'Unwinding Clock',
-                reason: '各対戦相手のターンにアーティファクトをアンタップし続けます。',
-              ),
-              ComboSynergy(
-                cardName: 'Mystic Forge',
-                reason: '余剰マナをライブラリートップからの連続展開に変換します。',
-              ),
-            ]
-          : const [
-              ComboSynergy(
-                cardName: 'Arcane Signet',
-                reason:
-                    'Fixes colored mana from turn 2 alongside colorless acceleration.',
-              ),
-              ComboSynergy(
-                cardName: 'Unwinding Clock',
-                reason:
-                    'Untaps your artifacts on every opponent turn to double output.',
-              ),
-              ComboSynergy(
-                cardName: 'Mystic Forge',
-                reason:
-                    'Converts excess mana into continuous top-deck card advantage.',
-              ),
-            ];
-
-      final merged = [...ownedSynergies];
-      for (final staple in fallbackStaples) {
-        if (merged.length >= 3) {
-          break;
-        }
-        if (!merged.any((s) => s.cardName == staple.cardName)) {
-          merged.add(staple);
-        }
-      }
-
-      return CardStrategyAnalysis(
-        archetypes: archetypes,
-        synergies: merged,
-        tacticalTip: isSpanish
-            ? (isRamp
-                  ? 'Prioriza jugar ${item.name} temprano solo si tu mano ya tiene robo o protección.'
-                  : isRemoval
-                  ? 'Guarda ${item.name} para cortar la pieza clave de combo o motor del rival.'
-                  : 'Coordina ${item.name} con aceleración de maná para maximizar su impacto en mesa.')
-            : isPortuguese
-            ? 'Use ${item.name} no momento certo para maximizar sua vantagem de recursos.'
-            : isJapanese
-            ? '${item.name}は手札のドローや防御手段と合わせて展開しましょう。'
-            : 'Sequence ${item.name} alongside card draw or protection for maximum impact.',
-      );
-    }
-
-    if (item.collectionCode == 'pokemon') {
-      final fallback = isSpanish
-          ? const [
-              ComboSynergy(
-                cardName: 'Gardevoir ex',
-                reason:
-                    'Recarga energías psíquicas desde el descarte en el mismo turno.',
-              ),
-              ComboSynergy(
-                cardName: 'Radiant Greninja',
-                reason:
-                    'Alimenta el descarte mientras acelera el robo de piezas clave.',
-              ),
-              ComboSynergy(
-                cardName: 'Counter Catcher',
-                reason:
-                    'Permite rematar Pokémon clave en banca cuando vas por detrás en premios.',
-              ),
-            ]
-          : const [
-              ComboSynergy(
-                cardName: 'Gardevoir ex',
-                reason:
-                    'Accelerates Psychic Energy from the discard pile in one turn.',
-              ),
-              ComboSynergy(
-                cardName: 'Radiant Greninja',
-                reason:
-                    'Fuels the discard pile while drawing into key combo pieces.',
-              ),
-              ComboSynergy(
-                cardName: 'Counter Catcher',
-                reason:
-                    'Targets key benched threats when trailing in Prize cards.',
-              ),
-            ];
-      final merged = [...ownedSynergies];
-      for (final staple in fallback) {
-        if (merged.length >= 3) {
-          break;
-        }
-        if (!merged.any((s) => s.cardName == staple.cardName)) {
-          merged.add(staple);
-        }
-      }
-      return CardStrategyAnalysis(
-        archetypes: isSpanish
-            ? const ['Psíquico Turbo', 'Control de Banca', 'Box Estratégica']
-            : const ['Psychic Turbo', 'Bench Control', 'Toolbox'],
-        synergies: merged,
-        tacticalTip: isSpanish
-            ? 'Usa ${item.name} como soporte de consistencia al final de la partida para evitar quedarte sin mano.'
-            : 'Hold ${item.name} as a late-game consistency engine to recover from hand disruption.',
-      );
-    }
-
-    final genericFallback = isSpanish
+    final fallbackStaples = isSpanish
         ? [
-            ComboSynergy(
-              cardName: '${item.name} · Soporte I',
+            if (isRamp)
+              const ComboSynergy(
+                cardName: 'Arcane Signet',
+                reason:
+                    'Acelera maná colorido desde turno 2 junto a tu aceleración.',
+              )
+            else if (isRemoval)
+              const ComboSynergy(
+                cardName: 'Snapcaster Mage',
+                reason:
+                    'Permite reutilizar tus hechizos de interacción desde el cementerio.',
+              )
+            else
+              const ComboSynergy(
+                cardName: 'Rhystic Study',
+                reason:
+                    'Convierte cada jugada rival en ventaja de cartas constante.',
+              ),
+            const ComboSynergy(
+              cardName: 'Unwinding Clock',
               reason:
-                  'Potencia la consistencia temática alrededor de ${item.name}.',
+                  'Endereza tus artefactos en cada turno rival para multiplicar recursos.',
             ),
             const ComboSynergy(
-              cardName: 'Búsqueda de Mazo',
-              reason: 'Mejora la probabilidad de robar tu pieza principal a tiempo.',
-            ),
-            const ComboSynergy(
-              cardName: 'Protección de Mesa',
-              reason: 'Asegura que tu inversión de recursos permanezca activa.',
+              cardName: 'Mystic Forge',
+              reason:
+                  'Convierte la ventaja de maná en robo continuo desde el tope del mazo.',
             ),
           ]
-        : [
+        : isPortuguese
+        ? const [
             ComboSynergy(
-              cardName: '${item.name} · Support I',
-              reason: 'Reinforces thematic consistency around ${item.name}.',
+              cardName: 'Arcane Signet',
+              reason:
+                  'Acelera mana colorido desde o turno 2 junto à aceleração incolor.',
             ),
-            const ComboSynergy(
-              cardName: 'Deck Tutor',
-              reason: 'Increases consistency finding your centerpiece on curve.',
+            ComboSynergy(
+              cardName: 'Unwinding Clock',
+              reason: 'Desvira seus artefatos no turno de cada oponente.',
             ),
-            const ComboSynergy(
-              cardName: 'Board Protection',
-              reason: 'Keeps your key investment safe from opponent removal.',
+            ComboSynergy(
+              cardName: 'Mystic Forge',
+              reason:
+                  'Converte mana extra em vantagem contínua do topo do grimório.',
+            ),
+          ]
+        : isJapanese
+        ? const [
+            ComboSynergy(
+              cardName: 'Arcane Signet',
+              reason: '無色マナ加速と合わせて2ターン目から色マナを確保できます。',
+            ),
+            ComboSynergy(
+              cardName: 'Unwinding Clock',
+              reason: '各対戦相手のターンにアーティファクトをアンタップし続けます。',
+            ),
+            ComboSynergy(
+              cardName: 'Mystic Forge',
+              reason: '余剰マナをライブラリートップからの連続展開に変換します。',
+            ),
+          ]
+        : const [
+            ComboSynergy(
+              cardName: 'Arcane Signet',
+              reason:
+                  'Fixes colored mana from turn 2 alongside colorless acceleration.',
+            ),
+            ComboSynergy(
+              cardName: 'Unwinding Clock',
+              reason:
+                  'Untaps your artifacts on every opponent turn to double output.',
+            ),
+            ComboSynergy(
+              cardName: 'Mystic Forge',
+              reason:
+                  'Converts excess mana into continuous top-deck card advantage.',
             ),
           ];
 
     final merged = [...ownedSynergies];
-    for (final staple in genericFallback) {
+    for (final staple in fallbackStaples) {
       if (merged.length >= 3) {
         break;
       }
-      merged.add(staple);
+      if (!merged.any((s) => s.cardName == staple.cardName)) {
+        merged.add(staple);
+      }
     }
 
     return CardStrategyAnalysis(
-      archetypes: isSpanish
-          ? const ['Colección Temática', 'Exhibición Competitiva']
-          : const ['Themed Showcase', 'Competitive Display'],
+      archetypes: archetypes,
       synergies: merged,
       tacticalTip: isSpanish
-          ? 'Mantén ${item.name} protegida en tu vitrina y combínala con cartas de consistencia.'
-          : 'Keep ${item.name} protected and pair it with consistency engines.',
+          ? (isRamp
+                ? 'Prioriza jugar ${item.name} temprano solo si tu mano ya tiene robo o protección.'
+                : isRemoval
+                ? 'Guarda ${item.name} para cortar la pieza clave de combo o motor del rival.'
+                : 'Coordina ${item.name} con aceleración de maná para maximizar su impacto en mesa.')
+          : isPortuguese
+          ? 'Use ${item.name} no momento certo para maximizar sua vantagem de recursos.'
+          : isJapanese
+          ? '${item.name}は手札のドローや防御手段と合わせて展開しましょう。'
+          : 'Sequence ${item.name} alongside card draw or protection for maximum impact.',
     );
   }
 
@@ -332,54 +225,28 @@ class MockCardStrategyRepository implements CardStrategyRepository {
         isEs ? es : (isPt ? pt : (isJa ? ja : en));
 
     final combos = <DeckComboPair>[
-      if (deck.gameType == 'magic') ...[
-        DeckComboPair(
-          cardA: 'Sol Ring',
-          cardB: 'Arcane Signet',
-          inDeck: names.contains('sol ring') && names.contains('arcane signet'),
-          effect: t(
-            'Acelera +3 manás en turno 1–2 para adelantar tu $commander.',
-            'Accelerates +3 mana on turns 1–2 to deploy $commander early.',
-            'Acelera +3 de mana nos turnos 1–2 para baixar $commander cedo.',
-            '1〜2ターン目に+3マナ加速し、$commanderを早期展開します。',
-          ),
+      DeckComboPair(
+        cardA: 'Sol Ring',
+        cardB: 'Arcane Signet',
+        inDeck: names.contains('sol ring') && names.contains('arcane signet'),
+        effect: t(
+          'Acelera +3 manás en turno 1–2 para adelantar tu $commander.',
+          'Accelerates +3 mana on turns 1–2 to deploy $commander early.',
+          'Acelera +3 de mana nos turnos 1–2 para baixar $commander cedo.',
+          '1〜2ターン目に+3マナ加速し、$commanderを早期展開します。',
         ),
-        DeckComboPair(
-          cardA: 'Rhystic Study',
-          cardB: 'Counterspell',
-          inDeck: names.contains('rhystic study') || names.contains('counterspell'),
-          effect: t(
-            'Motor de robo pasivo mientras proteges tus piezas clave.',
-            'Passive card draw engine while holding up protection.',
-            'Motor de compra passiva enquanto protege suas peças-chave.',
-            'キーカードを守りつつ継続ドローを確保します。',
-          ),
+      ),
+      DeckComboPair(
+        cardA: 'Rhystic Study',
+        cardB: 'Counterspell',
+        inDeck: names.contains('rhystic study') || names.contains('counterspell'),
+        effect: t(
+          'Motor de robo pasivo mientras proteges tus piezas clave.',
+          'Passive card draw engine while holding up protection.',
+          'Motor de compra passiva enquanto protege suas peças-chave.',
+          'キーカードを守りつつ継続ドローを確保します。',
         ),
-      ] else if (deck.gameType == 'pokemon') ...[
-        DeckComboPair(
-          cardA: 'Rare Candy',
-          cardB: commander,
-          inDeck: names.contains('rare candy'),
-          effect: t(
-            'Evolución directa a Fase 2 en turno 2 sin pasar por Fase 1.',
-            'Skips Stage 1 to evolve straight into Stage 2 on turn 2.',
-            'Pula o Estágio 1 direto para o Estágio 2 no turno 2.',
-            '2ターン目に1進化を飛ばして2進化へ直接進化します。',
-          ),
-        ),
-      ] else ...[
-        DeckComboPair(
-          cardA: 'Ash Blossom & Joyous Spring',
-          cardB: 'Infinite Impermanence',
-          inDeck: names.contains('ash blossom & joyous spring'),
-          effect: t(
-            'Doble disrupción en mano inicial contra combos del rival.',
-            'Double handtrap disruption against opponent turn-1 combos.',
-            'Dupla disrupção na mão inicial contra combos do oponente.',
-            '相手1ターン目の展開を止める二重の手札誘発妨害です。',
-          ),
-        ),
-      ],
+      ),
     ];
 
     return DeckStrategyGuide(

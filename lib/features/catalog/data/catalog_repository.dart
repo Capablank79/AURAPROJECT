@@ -1,4 +1,5 @@
 import '../../../core/collections/collection_registry.dart';
+import '../../../core/models/deck_model.dart';
 import '../../../core/models/item_model.dart';
 
 class CatalogResult {
@@ -58,6 +59,11 @@ abstract interface class CatalogRepository {
     required String title,
     String? setCode,
     String? collectorNumber,
+    bool isToken = false,
+    String? artistName,
+    String? powerToughness,
+    String? rulesSnippet,
+    String? copyrightYear,
     required String cardLanguage,
   });
 }
@@ -69,3 +75,31 @@ class CatalogRepositoryException implements Exception {
 }
 
 enum CatalogErrorType { offline, rateLimited, unavailable }
+
+extension DeckCardEntryCatalogX on DeckCardEntry {
+  CatalogResult toCatalogResult({
+    required String fallbackCollectionCode,
+    String sourceType = 'api_scryfall',
+  }) {
+    return CatalogResult(
+      collectionCode: collectionCode ?? fallbackCollectionCode,
+      sourceType: sourceType,
+      externalId: externalId ?? name,
+      name: name,
+      imageUrl: imageUrl ?? '',
+      estimatedPrice: estimatedUnitUsd,
+      metadata: {
+        ...metadata,
+        'foil_hint': isFoil,
+        if (fallbackImageUrl != null) 'fallbackImageUrl': fallbackImageUrl,
+        if (printedName != null) 'printedName': printedName,
+        if (expansion != null) 'expansion': expansion,
+        if (setCode != null) 'setCode': setCode,
+        if (collectorNumber != null) 'number': collectorNumber,
+        if (cardType != null) 'type': cardType,
+        if (rarity != null) 'rarity': rarity,
+        if (oracleText != null) 'oracleText': oracleText,
+      },
+    );
+  }
+}

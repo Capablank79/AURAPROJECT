@@ -154,7 +154,7 @@
   "pageNumber": "Página {number}",
   "@pageNumber": {"placeholders": {"number": {"type": "int"}}},
   "jumpButton": "Saltar",
-  "addItemButton": "Agregar pieza",
+  "addItemButton": "Agregar carta",
   "binderFullButton": "Vitrina llena",
   "emptyBinderMessage": "Esta vitrina aún está vacía. Toca un bolsillo para agregar la primera pieza.",
   "publicRestrictedTitle": "Vitrina privada o no disponible",
@@ -195,8 +195,10 @@
   "@itemImageDescription": {"placeholders": {"name": {"type": "String"}}},
   "staticViewButton": "Volver a vista estática",
   "previewShineButton": "Probar brillo sin sensor",
-  "addToPocketTitle": "Agregar al bolsillo {number}",
-  "@addToPocketTitle": {"placeholders": {"number": {"type": "int"}}},
+  "addToShowcaseTitle": "Agregar a vitrina: {name}",
+  "@addToShowcaseTitle": {"placeholders": {"name": {"type": "String"}}},
+  "targetPocketBadge": "Bolsillo #{number}",
+  "@targetPocketBadge": {"placeholders": {"number": {"type": "int"}}},
   "modeSearchLabel": "Buscar",
   "modeScanLabel": "Escanear",
   "modePhotoLabel": "Foto",
@@ -256,7 +258,12 @@
   "cardTypeLabel": "Tipo",
   "rarityLabel": "Rareza",
   "cardNumberLabel": "Número",
+  "manaCostLabel": "Coste de maná",
+  "statsLabel": "Fuerza / Resistencia",
+  "loyaltyLabel": "Lealtad",
+  "artistLabel": "Ilustrador",
   "rulesTextLabel": "Texto de reglas / habilidades",
+  "flavorTextLabel": "Texto de ambientación",
   "conditionSealed": "Sellado (Sealed)",
   "itemTypeLabel": "Categoría o tipo (opcional)",
   "itemTypeHint": "Ej. Figura, Cómic, Carta gradeada",
@@ -292,7 +299,6 @@
   "scannerCameraFallback": "Cámara no disponible en este dispositivo.",
   "scannerGuideHint": "Encuadra el nombre y arte de la carta dentro del marco dorado.",
   "captureCardButton": "Capturar y buscar",
-  "openScannerCameraButton": "Abrir cámara escáner",
   "publicPreviewButton": "Entrar rápido con Google",
   "valuationPanelTitle": "Panel de Valorización",
   "totalPiecesLabel": "Piezas registradas",
@@ -414,24 +420,6 @@
   "qrPosterTitle": "Tarjeta QR de Vitrina",
   "qrPosterTopGems": "TOP PIEZAS FÍSICAS VERIFICADAS",
   "shareQrLinkButton": "Compartir enlace QR",
-  "batchScannerButton": "Escáner por lote (Ráfaga)",
-  "batchScannerTitle": "Bandeja de Escaneo por Lote",
-  "batchScannerHint": "Captura varias cartas seguidas con ML Kit e insértalas juntas en bolsillos libres.",
-  "batchScanNextButton": "Capturar siguiente carta",
-  "batchGalleryButton": "Añadir foto desde galería",
-  "batchEmptyMessage": "Aún no hay cartas en la bandeja de lote.",
-  "batchCommitButton": "Insertar lote ({count})",
-  "@batchCommitButton": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
-  "batchCommittedMessage": "Se insertaron {count} piezas físicas en bolsillos consecutivos.",
-  "@batchCommittedMessage": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
-  },
   "decksTitle": "Constructor de Mazos",
   "decksSubtitle": "Cruza tus listas con tus vitrinas físicas verificadas.",
   "newDeckButton": "Nuevo mazo",
@@ -760,7 +748,7 @@
   "decksComingSoonTitle": "Mazos y Playtesting (Próximamente)",
   "decksComingSoonBody": "Muy pronto podrás armar listas competitivas, generar listas de extracción física desde tus Vitrinas y probar manos iniciales con Goldfish Playtester sin mezclar tu colección.",
   "scanHeroTitle": "Bóveda de Escaneo en Vivo",
-  "scanHeroSubtitle": "Apunta a tus cartas Magic o Pokémon para valuarlas al instante y verlas cobrar vida.",
+  "scanHeroSubtitle": "Apunta a tus cartas Magic para valuarlas al instante y verlas cobrar vida en tu Lista de Escaneo.",
   "scanLootBannerTitle": "¡Botín valuado listo para guardar!",
   "scanLootBannerSubtitle": "Tienes {count} cartas ({value}) listas para asegurar en tu Vitrina gratis.",
   "@scanLootBannerSubtitle": {
@@ -867,5 +855,41 @@
   "deckGuideCombosTitle": "Combos clave",
   "deckGuideInDeckBadge": "En tu mazo",
   "deckGuideUpgradesTitle": "Mejoras sugeridas",
-  "deckGuideAnalyzeProButton": "✨ Analizar combos (Aura AI)"
+  "deckGuideAnalyzeProButton": "✨ Analizar combos (Aura AI)",
+  "filterFoil": "Foil",
+  "filterUnverified": "Sin verificar",
+  "quickActionsTitle": "Acciones rápidas",
+  "toggleFoilAction": "Alternar Foil",
+  "moveCardAction": "Mover a página / espacio",
+  "openDetailsAction": "Abrir ficha / Editar",
+  "scanToBinderButton": "Escanear",
+  "searchInBinderHint": "Buscar en esta vitrina...",
+  "targetSlotFree": "Libre",
+  "targetSlotOccupied": "Ocupado",
+  "previousCardTooltip": "Carta anterior",
+  "nextCardTooltip": "Siguiente carta",
+  "itemEditTabLabel": "Editar",
+  "burstScanCardTitle": "Escáner en ráfaga (Lote)",
+  "burstScanCardHint": "Escanea varias cartas seguidas sin salir de la cámara. Confirmas la edición exacta de cada una y se acumulan en tu Lista de Escaneo ({count}) para enviarlas juntas a «{name}» o a un mazo.",
+  "@burstScanCardHint": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "burstScanStartButton": "Iniciar ráfaga",
+  "viewScanListButton": "Ver Lista de Escaneo ({count})",
+  "@viewScanListButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "galleryScanHint": "Galería (OCR)",
+  "scannerDoneButton": "Listo ({count})",
+  "@scannerDoneButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "scanCarouselHint": "Toca una carta del carrusel para ampliarla, editarla o guardarla en tu vitrina"
 }

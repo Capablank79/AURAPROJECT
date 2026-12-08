@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/binder_model.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../providers/binder_providers.dart';
@@ -18,6 +19,7 @@ class BinderPocketGrid extends StatefulWidget {
     required this.onItemTap,
     this.onSwapPositions,
     this.onMoveToTrash,
+    this.onQuickActions,
     super.key,
   });
 
@@ -29,6 +31,7 @@ class BinderPocketGrid extends StatefulWidget {
   final ValueChanged<ItemModel> onItemTap;
   final void Function(int fromPos, int toPos)? onSwapPositions;
   final ValueChanged<ItemModel>? onMoveToTrash;
+  final ValueChanged<ItemModel>? onQuickActions;
 
   @override
   State<BinderPocketGrid> createState() => _BinderPocketGridState();
@@ -84,6 +87,10 @@ class _BinderPocketGridState extends State<BinderPocketGrid> {
                       item: item,
                       highlighted: highlighted,
                       onTap: () => widget.onItemTap(item),
+                      onQuickActions:
+                          widget.publicView || widget.onQuickActions == null
+                          ? null
+                          : () => widget.onQuickActions!(item),
                     );
                     if (widget.publicView || widget.onSwapPositions == null) {
                       return tile;
@@ -226,11 +233,13 @@ class _OccupiedPocketTile extends StatelessWidget {
     required this.item,
     required this.highlighted,
     required this.onTap,
+    this.onQuickActions,
   });
 
   final ItemModel item;
   final bool highlighted;
   final VoidCallback onTap;
+  final VoidCallback? onQuickActions;
 
   @override
   Widget build(BuildContext context) {
@@ -318,6 +327,27 @@ class _OccupiedPocketTile extends StatelessWidget {
                   top: 5,
                   child: _StatusCornerPill(item: item),
                 ),
+                if (onQuickActions != null)
+                  Positioned(
+                    right: 2,
+                    top: 2,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: onQuickActions,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: AuraColors.obsidianVoid.withValues(alpha: 0.72),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.more_horiz,
+                          size: 14,
+                          color: AuraColors.pureWhite,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (item.hasSlab)
                   Positioned(
                     left: 5,
@@ -373,7 +403,11 @@ class _OccupiedPocketTile extends StatelessWidget {
                   right: 7,
                   bottom: 6,
                   child: Text(
-                    item.name,
+                    TcgTextTranslator.displayCardName(
+                      name: item.name,
+                      metadata: item.metadata,
+                      langCode: Localizations.localeOf(context).languageCode,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

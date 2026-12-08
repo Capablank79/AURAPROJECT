@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/providers/app_providers.dart';
 import '../../../core/services/media_storage_service.dart';
 import '../../../core/services/ml_kit_service.dart';
 import '../../../core/utils/image_compressor.dart';
@@ -58,6 +59,11 @@ class ScanSessionState {
   bool get isCoolingDown =>
       cooldownUntil != null && DateTime.now().isBefore(cooldownUntil!);
 
+  ScanStatusKind get effectiveStatus =>
+      (status == ScanStatusKind.rateLimited && !isCoolingDown)
+      ? ScanStatusKind.idle
+      : status;
+
   ScanSessionState copyWith({
     String? cardLanguage,
     ScanStatusKind? status,
@@ -77,13 +83,23 @@ class ScanSessionState {
 }
 
 class ScanSessionController extends Notifier<ScanSessionState> {
-  static const Duration rateLimitCooldown = Duration(seconds: 8);
+  static const Duration rateLimitCooldown = Duration(seconds: 10);
 
   final ScanFrameStabilizer _stabilizer = ScanFrameStabilizer();
   int _generation = 0;
 
   @override
-  ScanSessionState build() => const ScanSessionState();
+  ScanSessionState build() {
+    var appLang = 'en';
+    try {
+      appLang = ref.watch(appLocaleProvider).languageCode;
+    } catch (_) {}
+    final initialLang = switch (appLang) {
+      'es' || 'ja' => appLang,
+      _ => 'en',
+    };
+    return ScanSessionState(cardLanguage: initialLang);
+  }
 
   int get currentGeneration => _generation;
 
@@ -137,6 +153,12 @@ class ScanSessionController extends Notifier<ScanSessionState> {
       consecutiveNoMatch: 0,
       clearCooldown: true,
     );
+  }
+
+  void clearCooldownIfExpired() {
+    if (state.status == ScanStatusKind.rateLimited && !state.isCoolingDown) {
+      state = state.copyWith(status: ScanStatusKind.idle, clearCooldown: true);
+    }
   }
 
   void clearStatus() {

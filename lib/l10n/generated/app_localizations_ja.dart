@@ -357,7 +357,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get jumpButton => '移動';
 
   @override
-  String get addItemButton => 'アイテムを追加';
+  String get addItemButton => 'カードを追加';
 
   @override
   String get binderFullButton => '展示棚がいっぱいです';
@@ -475,8 +475,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get previewShineButton => 'センサーなしで輝きを試す';
 
   @override
-  String addToPocketTitle(int number) {
-    return 'ポケット $number に追加';
+  String addToShowcaseTitle(String name) {
+    return 'ショーケースに追加: $name';
+  }
+
+  @override
+  String targetPocketBadge(int number) {
+    return 'ポケット #$number';
   }
 
   @override
@@ -652,7 +657,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cardNumberLabel => '番号';
 
   @override
+  String get manaCostLabel => 'Coste de maná';
+
+  @override
+  String get statsLabel => 'Fuerza / Resistencia';
+
+  @override
+  String get loyaltyLabel => 'Lealtad';
+
+  @override
+  String get artistLabel => 'Ilustrador';
+
+  @override
   String get rulesTextLabel => '効果・ルールテキスト';
+
+  @override
+  String get flavorTextLabel => 'Texto de ambientación';
 
   @override
   String get conditionSealed => '未開封 (Sealed)';
@@ -727,9 +747,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get captureCardButton => '撮影して検索';
-
-  @override
-  String get openScannerCameraButton => 'スキャナーカメラを開く';
 
   @override
   String get publicPreviewButton => '公開プレビュー';
@@ -1010,34 +1027,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareQrLinkButton => 'QRリンクを共有';
-
-  @override
-  String get batchScannerButton => '連続スキャン（一括）';
-
-  @override
-  String get batchScannerTitle => '連続スキャン待機リスト';
-
-  @override
-  String get batchScannerHint => 'ML Kitで複数のカードを続けて読み取り、空きポケットへ一括収納します。';
-
-  @override
-  String get batchScanNextButton => '次のカードを撮影';
-
-  @override
-  String get batchGalleryButton => 'ギャラリーから追加';
-
-  @override
-  String get batchEmptyMessage => '待機リストにカードがありません。';
-
-  @override
-  String batchCommitButton(int count) {
-    return '一括収納 ($count)';
-  }
-
-  @override
-  String batchCommittedMessage(int count) {
-    return '$count枚の実物カードを連続ポケットに収納しました。';
-  }
 
   @override
   String get decksTitle => 'デッキ構築';
@@ -1602,7 +1591,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanHeroTitle => 'ライブスキャン保管庫';
 
   @override
-  String get scanHeroSubtitle => 'MagicやPokémonカードをかざして瞬時に査定し、コレクションを視覚化しましょう。';
+  String get scanHeroSubtitle => 'Magicカードにカメラを向けると即座に査定し、スキャンリストに反映します。';
 
   @override
   String get scanLootBannerTitle => '査定済みカードを保存できます！';
@@ -1814,4 +1803,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deckGuideAnalyzeProButton => '✨ コンボ分析 (Aura AI)';
+
+  @override
+  String get filterFoil => 'フォイル';
+
+  @override
+  String get filterUnverified => '未確認';
+
+  @override
+  String get quickActionsTitle => 'クイック操作';
+
+  @override
+  String get toggleFoilAction => 'フォイル切替';
+
+  @override
+  String get moveCardAction => 'ページ/枠へ移動';
+
+  @override
+  String get openDetailsAction => '詳細 / 編集を開く';
+
+  @override
+  String get scanToBinderButton => 'スキャン';
+
+  @override
+  String get searchInBinderHint => 'ショーケース内を検索...';
+
+  @override
+  String get targetSlotFree => '空き';
+
+  @override
+  String get targetSlotOccupied => '使用中';
+
+  @override
+  String get previousCardTooltip => '前のカード';
+
+  @override
+  String get nextCardTooltip => '次のカード';
+
+  @override
+  String get itemEditTabLabel => '編集';
+
+  @override
+  String get burstScanCardTitle => '連続スキャン（一括）';
+
+  @override
+  String burstScanCardHint(int count, String name) {
+    return 'カメラを閉じずに複数枚を連続スキャンします。各カードのエディションを確認してスキャンリスト（$count）にまとめ、「$name」やデッキへ一括送信できます。';
+  }
+
+  @override
+  String get burstScanStartButton => '連続スキャン開始';
+
+  @override
+  String viewScanListButton(int count) {
+    return 'スキャンリスト ($count)';
+  }
+
+  @override
+  String get galleryScanHint => 'ギャラリー (OCR)';
+
+  @override
+  String scannerDoneButton(int count) {
+    return '完了 ($count)';
+  }
+
+  @override
+  String get scanCarouselHint => 'カルーセルのカードをタップして拡大・編集・ショーケースへ保存';
 }

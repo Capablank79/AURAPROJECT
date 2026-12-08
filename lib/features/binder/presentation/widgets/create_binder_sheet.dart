@@ -148,7 +148,7 @@ class CreateBinderForm extends StatefulWidget {
 class _CreateBinderFormState extends State<CreateBinderForm> {
   final _titleController = TextEditingController();
   final _customNameController = TextEditingController();
-  String? _selectedCode = 'magic';
+  final String _selectedCode = 'magic';
   bool _isPublic = false;
   bool _submitting = false;
   bool _userEditedTitle = false;
@@ -161,42 +161,18 @@ class _CreateBinderFormState extends State<CreateBinderForm> {
     super.dispose();
   }
 
-  CollectionSpec? get _selectedSpec =>
-      _selectedCode == null ? null : CollectionRegistry.byCode(_selectedCode!);
+  CollectionSpec get _selectedSpec => CollectionRegistry.byCode(_selectedCode);
 
-  bool get _canSubmit {
-    final spec = _selectedSpec;
-    if (spec == null || _submitting || _titleController.text.trim().isEmpty) {
-      return false;
-    }
-    if (spec.requiresCustomName && _customNameController.text.trim().isEmpty) {
-      return false;
-    }
-    return true;
-  }
-
-  void _selectCollection(AppLocalizations l10n, CollectionSpec spec) {
-    if (_submitting) {
-      return;
-    }
-    setState(() {
-      _selectedCode = spec.code;
-      _errorMessage = null;
-      if (!_userEditedTitle) {
-        _titleController.text = CollectionL10n.suggestedBinderTitle(
-          l10n,
-          spec,
-          customName: _customNameController.text,
-        );
-      }
-    });
-  }
+  bool get _canSubmit =>
+      !_submitting && _titleController.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final spec = _selectedSpec;
-    final cardSpecs = CollectionRegistry.forFamily(CollectionFamily.cards);
+    if (!_userEditedTitle && _titleController.text.isEmpty) {
+      _titleController.text = CollectionL10n.suggestedBinderTitle(l10n, spec);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -217,79 +193,6 @@ class _CreateBinderFormState extends State<CreateBinderForm> {
             fontSize: 12,
           ),
         ),
-        const SizedBox(height: 14),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: cardSpecs.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.8,
-          ),
-          itemBuilder: (context, index) {
-            final item = cardSpecs[index];
-            final selected = item.code == _selectedCode;
-            return InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _selectCollection(l10n, item),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AuraColors.solarGold.withValues(alpha: 0.14)
-                      : AuraColors.smokedCharcoal,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: selected
-                        ? AuraColors.solarGold
-                        : AuraColors.silverMuted.withValues(alpha: 0.24),
-                    width: selected ? 1.5 : 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      item.icon,
-                      size: 18,
-                      color: selected
-                          ? AuraColors.solarGold
-                          : item.accentColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        CollectionL10n.collectionName(l10n, item.code),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: selected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          color: AuraColors.pureWhite,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-        if (spec?.requiresCustomName == true) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _customNameController,
-            enabled: !_submitting,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.customCollectionNameLabel,
-              hintText: l10n.customCollectionNameHint,
-            ),
-          ),
-        ],
         const SizedBox(height: 14),
         TextField(
           controller: _titleController,
@@ -345,9 +248,6 @@ class _CreateBinderFormState extends State<CreateBinderForm> {
 
   Future<void> _submit() async {
     final spec = _selectedSpec;
-    if (spec == null) {
-      return;
-    }
     setState(() {
       _submitting = true;
       _errorMessage = null;

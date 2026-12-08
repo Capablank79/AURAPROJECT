@@ -5,6 +5,7 @@ import '../../../../core/collections/collection_registry.dart';
 import '../../../../core/models/deck_model.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../core/widgets/cr_vault_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/catalog_repository.dart';
@@ -44,17 +45,6 @@ class _DeckRoleDrawerState extends ConsumerState<DeckRoleDrawer> {
     super.dispose();
   }
 
-  CatalogProvider _providerForGame() {
-    switch (widget.deck.gameType) {
-      case 'pokemon':
-        return CatalogProvider.tcgdex;
-      case 'yugioh':
-        return CatalogProvider.ygoprodeck;
-      default:
-        return CatalogProvider.scryfall;
-    }
-  }
-
   Future<void> _runSearch() async {
     final q = _searchCtrl.text.trim();
     if (q.length < 2) return;
@@ -62,11 +52,11 @@ class _DeckRoleDrawerState extends ConsumerState<DeckRoleDrawer> {
     try {
       final lang = Localizations.localeOf(context).languageCode;
       final hits = await ref.read(catalogRepositoryProvider).search(
-            provider: _providerForGame(),
+            provider: CatalogProvider.scryfall,
             query: q,
             languageCode: lang,
           );
-      if (mounted) setState(() => _results = hits.take(6).toList());
+      if (mounted) setState(() => _results = hits.take(40).toList());
     } catch (_) {
       if (mounted) setState(() => _results = const []);
     } finally {
@@ -162,7 +152,14 @@ class _DeckRoleDrawerState extends ConsumerState<DeckRoleDrawer> {
                 for (final item in widget.vaultItems.take(8))
                   ActionChip(
                     avatar: const Icon(Icons.add, size: 14),
-                    label: Text(item.name, style: const TextStyle(fontSize: 11)),
+                    label: Text(
+                      TcgTextTranslator.displayCardName(
+                        name: item.name,
+                        metadata: item.metadata,
+                        langCode: Localizations.localeOf(context).languageCode,
+                      ),
+                      style: const TextStyle(fontSize: 11),
+                    ),
                     onPressed: () => _tryAddCard(
                       name: item.name,
                       usd: item.estimatedPrice ?? 0,
@@ -257,7 +254,7 @@ class _RoleEntryRow extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${entry.quantity}x ${entry.name}',
+                  '${entry.quantity}x ${TcgTextTranslator.displayCardName(name: entry.name, metadata: entry.printedName != null ? {'printedName': entry.printedName} : null, langCode: Localizations.localeOf(context).languageCode)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),

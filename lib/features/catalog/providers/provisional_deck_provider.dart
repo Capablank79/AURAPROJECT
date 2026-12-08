@@ -133,8 +133,27 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
     if (idx >= 0) {
       next[idx] = next[idx].copyWith(
         quantity: next[idx].quantity + 1,
-        imageUrl: next[idx].imageUrl ?? card.imageUrl,
+        imageUrl: (next[idx].imageUrl != null && next[idx].imageUrl!.isNotEmpty)
+            ? next[idx].imageUrl
+            : card.imageUrl,
+        fallbackImageUrl:
+            next[idx].fallbackImageUrl ??
+            card.metadata['fallbackImageUrl']?.toString(),
         externalId: next[idx].externalId ?? card.externalId,
+        printedName:
+            next[idx].printedName ?? card.metadata['printedName']?.toString(),
+        expansion:
+            next[idx].expansion ?? card.metadata['expansion']?.toString(),
+        setCode: next[idx].setCode ?? card.metadata['setCode']?.toString(),
+        collectorNumber:
+            next[idx].collectorNumber ?? card.metadata['number']?.toString(),
+        cardType: next[idx].cardType ?? card.metadata['type']?.toString(),
+        rarity: next[idx].rarity ?? card.metadata['rarity']?.toString(),
+        oracleText:
+            next[idx].oracleText ?? card.metadata['oracleText']?.toString(),
+        metadata: next[idx].metadata.isNotEmpty
+            ? next[idx].metadata
+            : card.metadata,
       );
     } else {
       next.add(
@@ -143,12 +162,37 @@ class ProvisionalDeckController extends Notifier<ProvisionalDeckState> {
           quantity: 1,
           estimatedUnitUsd: card.estimatedPrice ?? 4.5,
           imageUrl: card.imageUrl,
+          fallbackImageUrl: card.metadata['fallbackImageUrl']?.toString(),
           isFoil: foil,
           collectionCode: code,
           externalId: card.externalId,
+          printedName: card.metadata['printedName']?.toString(),
+          expansion: card.metadata['expansion']?.toString(),
+          setCode: card.metadata['setCode']?.toString(),
+          collectorNumber: card.metadata['number']?.toString(),
+          cardType: card.metadata['type']?.toString(),
+          rarity: card.metadata['rarity']?.toString(),
+          oracleText: card.metadata['oracleText']?.toString(),
+          metadata: card.metadata,
         ),
       );
     }
+    final nextState = state.copyWith(entries: next);
+    state = nextState;
+    _persist(nextState);
+  }
+
+  void updateEntry(
+    int index, {
+    bool? isFoil,
+    double? estimatedUnitUsd,
+  }) {
+    if (index < 0 || index >= state.entries.length) return;
+    final next = List<DeckCardEntry>.from(state.entries);
+    next[index] = next[index].copyWith(
+      isFoil: isFoil ?? next[index].isFoil,
+      estimatedUnitUsd: estimatedUnitUsd ?? next[index].estimatedUnitUsd,
+    );
     final nextState = state.copyWith(entries: next);
     state = nextState;
     _persist(nextState);
@@ -284,8 +328,23 @@ Future<int> commitProvisionalScansToBinder(
           condition: 'NM',
           estimatedPrice: entry.estimatedUnitUsd,
           positionIndex: slot,
-          metadata: const {
+          metadata: {
             'verification_origin': ItemVerificationOrigin.scanned,
+            if (entry.printedName != null && entry.printedName!.isNotEmpty)
+              'printedName': entry.printedName,
+            if (entry.expansion != null && entry.expansion!.isNotEmpty)
+              'expansion': entry.expansion,
+            if (entry.setCode != null && entry.setCode!.isNotEmpty)
+              'setCode': entry.setCode,
+            if (entry.collectorNumber != null &&
+                entry.collectorNumber!.isNotEmpty)
+              'number': entry.collectorNumber,
+            if (entry.cardType != null && entry.cardType!.isNotEmpty)
+              'type': entry.cardType,
+            if (entry.rarity != null && entry.rarity!.isNotEmpty)
+              'rarity': entry.rarity,
+            if (entry.oracleText != null && entry.oracleText!.isNotEmpty)
+              'oracleText': entry.oracleText,
           },
           createdAt: DateTime.now().toUtc(),
         ),

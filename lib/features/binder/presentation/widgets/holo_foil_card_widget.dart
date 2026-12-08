@@ -7,6 +7,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../../../core/models/item_model.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/widgets/aura_card_image.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'fullscreen_card_viewer.dart';
@@ -259,13 +260,17 @@ class _HolographicItemCardState extends State<HolographicItemCard> {
                                       ? AuraCardCrestPlaceholder(
                                           name: widget.item.name,
                                         )
-                                      : Image.network(
-                                          activeUrl,
+                                      : AuraCardImage(
+                                          imageUrl: activeUrl,
+                                          fallbackImageUrl: widget
+                                              .item
+                                              .metadata['fallbackImageUrl']
+                                              ?.toString(),
                                           fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
+                                          placeholder:
                                               AuraCardCrestPlaceholder(
-                                                name: widget.item.name,
-                                              ),
+                                            name: widget.item.name,
+                                          ),
                                         ),
                                 ),
                               ),

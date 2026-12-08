@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../catalog/providers/deck_providers.dart';
@@ -215,7 +216,11 @@ class _TrashedRecordTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item.name,
+                    TcgTextTranslator.displayCardName(
+                      name: item.name,
+                      metadata: item.metadata,
+                      langCode: Localizations.localeOf(context).languageCode,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700),

@@ -3,24 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/collections/collection_l10n.dart';
-import '../../../core/collections/collection_registry.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/models/item_model.dart';
-import '../../../core/providers/app_providers.dart';
-import '../../../core/theme/aura_colors.dart';
+import '../../../core/utils/tcg_text_translator.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../catalog/data/catalog_repository.dart';
-import '../../catalog/presentation/card_scanner_screen.dart';
 import '../../catalog/providers/deck_providers.dart';
-import '../../profile/data/report_repository.dart';
+import '../../grader/presentation/pre_grader_teaser_sheet.dart';
 import '../providers/binder_providers.dart';
 import 'widgets/aura_ai_strategy_tab.dart';
 import 'widgets/deck_picker_sheet.dart';
-import 'widgets/holo_foil_card_widget.dart';
+import 'widgets/item_detail_actions.dart';
+import 'widgets/item_detail_actions_bar.dart';
+import 'widgets/item_detail_hero.dart';
 import 'widgets/item_metadata_card.dart';
 import 'widgets/item_showcase_controls.dart';
 
-class ItemDetailScreen extends ConsumerWidget {
+class ItemDetailScreen extends ConsumerStatefulWidget {
   const ItemDetailScreen({
     required this.binderId,
     required this.itemId,
@@ -33,20 +32,84 @@ class ItemDetailScreen extends ConsumerWidget {
   final bool publicView;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ItemDetailScreen> createState() => _ItemDetailScreenState();
+}
+
+class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
+  late String _currentItemId;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentItemId = widget.itemId;
+  }
+
+  @override
+  void didUpdateWidget(covariant ItemDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.itemId != oldWidget.itemId) {
+      _currentItemId = widget.itemId;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final parameters = (binderId: binderId, itemId: itemId);
+    final parameters = (binderId: widget.binderId, itemId: _currentItemId);
     final itemAsync = ref.watch(
-      publicView ? publicItemProvider(parameters) : itemProvider(parameters),
+      widget.publicView
+          ? publicItemProvider(parameters)
+          : itemProvider(parameters),
     );
+    final binderAllowed = !widget.publicView ||
+        ref.watch(publicBinderProvider(widget.binderId)).valueOrNull != null;
+    final rawItems = binderAllowed
+        ? (ref.watch(binderItemsProvider(widget.binderId)).valueOrNull ??
+              const <ItemModel>[])
+        : const <ItemModel>[];
+    final sortedItems = List<ItemModel>.of(rawItems)
+      ..sort((a, b) => a.positionIndex.compareTo(b.positionIndex));
+    final currentIndex = sortedItems.indexWhere((e) => e.id == _currentItemId);
 
     return Scaffold(
       appBar: AppBar(
         title: itemAsync.when(
-          data: (item) => Text(item?.name ?? l10n.itemUnavailable),
+          data: (item) => Text(
+            item == null
+                ? l10n.itemUnavailable
+                : TcgTextTranslator.displayCardName(
+                    name: item.name,
+                    metadata: item.metadata,
+                    langCode: Localizations.localeOf(context).languageCode,
+                  ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           loading: () => Text(l10n.loading),
           error: (_, _) => Text(l10n.itemUnavailable),
         ),
+        actions: [
+          if (sortedItems.length > 1 && currentIndex >= 0) ...[
+            IconButton(
+              tooltip: l10n.previousCardTooltip,
+              onPressed: currentIndex > 0
+                  ? () => setState(
+                      () => _currentItemId = sortedItems[currentIndex - 1].id,
+                    )
+                  : null,
+              icon: const Icon(Icons.chevron_left),
+            ),
+            IconButton(
+              tooltip: l10n.nextCardTooltip,
+              onPressed: currentIndex < sortedItems.length - 1
+                  ? () => setState(
+                      () => _currentItemId = sortedItems[currentIndex + 1].id,
+                    )
+                  : null,
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ],
       ),
       body: AuraBackdrop(
         child: SafeArea(
@@ -55,7 +118,7 @@ class ItemDetailScreen extends ConsumerWidget {
             error: (_, _) => Center(
               child: FilledButton.tonal(
                 onPressed: () => ref.invalidate(
-                  publicView
+                  widget.publicView
                       ? publicItemProvider(parameters)
                       : itemProvider(parameters),
                 ),
@@ -67,12 +130,10 @@ class ItemDetailScreen extends ConsumerWidget {
                 return Center(child: Text(l10n.itemUnavailable));
               }
               return _ItemDetailBody(
-                key: ValueKey(
-                  '${item.id}-${item.isPhysicallyVerified}-${item.tradeStatus}-${item.slabGrader}',
-                ),
-                binderId: binderId,
+                key: ValueKey(item.id),
+                binderId: widget.binderId,
                 item: item,
-                publicView: publicView,
+                publicView: widget.publicView,
               );
             },
           ),
@@ -104,9 +165,8 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
   late TextEditingController _costController;
   late TextEditingController _slabScoreController;
   late TextEditingController _slabCertController;
-  late bool _isFoil;
-  late String _tradeStatus;
   late String? _slabGrader;
+  bool _priceDirty = false;
   bool _saving = false;
   int _activeTab = 0;
 
@@ -126,9 +186,17 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
     _slabCertController = TextEditingController(
       text: widget.item.slabCert ?? '',
     );
-    _isFoil = widget.item.isFoil;
-    _tradeStatus = widget.item.tradeStatus;
     _slabGrader = widget.item.slabGrader;
+  }
+
+  @override
+  void didUpdateWidget(covariant _ItemDetailBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_priceDirty &&
+        widget.item.estimatedPrice != oldWidget.item.estimatedPrice) {
+      _priceController.text =
+          widget.item.estimatedPrice?.toStringAsFixed(2) ?? '';
+    }
   }
 
   @override
@@ -144,12 +212,6 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final sourceLabel = switch (widget.item.sourceType) {
-      'api_tcgdex' => l10n.sourceTcgdex,
-      'api_scryfall' => l10n.sourceScryfall,
-      'api_ygoprodeck' => l10n.sourceYgoprodeck,
-      _ => l10n.sourceUpload,
-    };
     final collectionLabel = CollectionL10n.collectionName(
       l10n,
       widget.item.collectionCode,
@@ -158,70 +220,49 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        HolographicItemCard(item: widget.item, isFoil: _isFoil),
-        const SizedBox(height: 10),
-        _AuthenticityStatusBanner(
+        ItemDetailHero(
           item: widget.item,
+          isFoil: widget.item.isFoil,
           publicView: widget.publicView,
-          onVerifyWithScanner: () => _verifyWithScanner(collectionLabel),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          widget.item.name,
-          style: Theme.of(
+          onVerifyWithScanner: () => verifyDetailItemWithScanner(
             context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _DetailChip(icon: Icons.style_outlined, label: collectionLabel),
-            _DetailChip(
-              icon: Icons.verified_outlined,
-              label: l10n.conditionValue(widget.item.condition),
-            ),
-            _DetailChip(icon: Icons.cloud_outlined, label: sourceLabel),
-            if (widget.item.estimatedPrice != null)
-              _DetailChip(
-                icon: Icons.attach_money,
-                label: l10n.priceValue(
-                  ref.watch(formatUsdProvider)(widget.item.estimatedPrice!),
-                ),
-              ),
-            if (widget.item.tradeStatus == ItemTradeStatus.forTrade)
-              _DetailChip(
-                icon: Icons.swap_horiz,
-                label: l10n.tradeBadgeShort,
-                accent: AuraColors.manaCyan,
-              ),
-            if (widget.item.tradeStatus == ItemTradeStatus.forSale)
-              _DetailChip(
-                icon: Icons.sell_outlined,
-                label: l10n.saleBadgeShort,
-                accent: AuraColors.solarGold,
-              ),
-          ],
+            ref,
+            binderId: widget.binderId,
+            item: widget.item,
+            collectionLabel: collectionLabel,
+          ),
         ),
         const SizedBox(height: 12),
+        if (!widget.publicView) ...[
+          ItemDetailActionsBar(
+            item: widget.item,
+            isFoil: widget.item.isFoil,
+            tradeStatus: widget.item.tradeStatus,
+            saving: _saving,
+            onToggleFoil: () => _runQuickSave(isFoil: !widget.item.isFoil),
+            onTradeStatusChanged: (val) => _runQuickSave(tradeStatus: val),
+            onAddToDeck: () => showDeckPickerSheet(context, item: widget.item),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (widget.publicView) ...[
           ItemMetadataCard(
             metadata: widget.item.metadata,
             estimatedPrice: widget.item.estimatedPrice,
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           if (widget.item.notes?.isNotEmpty ?? false) ...[
             Text(
               l10n.notesLabel,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(widget.item.notes!),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
           ],
           OutlinedButton.icon(
-            onPressed: _report,
+            onPressed: () =>
+                reportDetailItem(context, ref, item: widget.item),
             icon: const Icon(Icons.flag_outlined),
             label: Text(l10n.reportItemButton),
           ),
@@ -230,7 +271,7 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
             segments: [
               ButtonSegment(value: 0, label: Text(l10n.tabSheetLabel)),
               ButtonSegment(value: 1, label: Text(l10n.tabAuraAiLabel)),
-              ButtonSegment(value: 2, label: Text(l10n.tabShowcaseLabel)),
+              ButtonSegment(value: 2, label: Text(l10n.itemEditTabLabel)),
             ],
             selected: {_activeTab},
             onSelectionChanged: (values) =>
@@ -246,8 +287,6 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
           if (_activeTab == 2)
             ItemShowcaseControls(
               item: widget.item,
-              isFoil: _isFoil,
-              tradeStatus: _tradeStatus,
               slabGrader: _slabGrader,
               priceController: _priceController,
               costController: _costController,
@@ -255,64 +294,47 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
               slabCertController: _slabCertController,
               notesController: _notesController,
               saving: _saving,
-              onFoilChanged: (val) => setState(() => _isFoil = val),
-              onTradeStatusChanged: (val) => setState(() => _tradeStatus = val),
+              onPriceEdited: () => _priceDirty = true,
               onSlabGraderChanged: (val) => setState(() => _slabGrader = val),
               onSave: _save,
-              onAddToDeck: () => showDeckPickerSheet(context, item: widget.item),
-              onPreGrade: () => context.push(
-                '/grader?imageUrl=${Uri.encodeComponent(widget.item.imageUrl)}&title=${Uri.encodeComponent(widget.item.name)}',
-              ),
-              onDelete: _delete,
+              onPreGrade: () {
+                if (AppConstants.preGraderEnabled) {
+                  context.push(
+                    '/grader?imageUrl=${Uri.encodeComponent(widget.item.imageUrl)}&title=${Uri.encodeComponent(widget.item.name)}',
+                  );
+                } else {
+                  showPreGraderProTeaserSheet(context);
+                }
+              },
+              onDelete: () async {
+                final deleted = await moveDetailItemToTrash(
+                  context,
+                  ref,
+                  binderId: widget.binderId,
+                  item: widget.item,
+                );
+                if (deleted && context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
             ),
         ],
       ],
     );
   }
 
-  Future<void> _verifyWithScanner(String collectionLabel) async {
-    final spec = CollectionRegistry.byCode(widget.item.collectionCode);
-    final scanned = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute(
-        builder: (_) => CardScannerScreen(
-          collectionLabel: collectionLabel,
-          provider: spec.catalogProvider,
-        ),
-      ),
-    );
-    if (!mounted || scanned == null) {
-      return;
-    }
-    final expectedName = widget.item.name.trim().toLowerCase();
-    final matchesIdentity = switch (scanned) {
-      CatalogResult r =>
-        (widget.item.externalId != null &&
-                r.externalId == widget.item.externalId) ||
-            r.name.trim().toLowerCase() == expectedName,
-      String s => s.trim().toLowerCase().contains(expectedName) ||
-          expectedName.contains(s.trim().toLowerCase()),
-      _ => false,
-    };
-    if (!matchesIdentity) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).noResults)),
+  Future<void> _runQuickSave({bool? isFoil, String? tradeStatus}) async {
+    setState(() => _saving = true);
+    try {
+      await quickSaveItemFields(
+        ref,
+        binderId: widget.binderId,
+        item: widget.item,
+        isFoil: isFoil,
+        tradeStatus: tradeStatus,
       );
-      return;
-    }
-    final upgraded = widget.item.withVaultMetadata(
-      verificationOrigin: ItemVerificationOrigin.scanned,
-      tradeStatus: ItemTradeStatus.none,
-    );
-    await ref.read(binderRepositoryProvider).updateItem(upgraded);
-    ref.invalidate(binderItemsProvider(widget.binderId));
-    ref.invalidate(
-      itemProvider((binderId: widget.binderId, itemId: widget.item.id)),
-    );
-    ref.invalidate(portfolioValuationProvider);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).verifiedSuccessMessage)),
-      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -327,14 +349,10 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
       );
       final updated = widget.item
           .copyWith(
-            isFoil: _isFoil,
             estimatedPrice: parsedPrice,
             notes: _notesController.text.trim(),
           )
           .withVaultMetadata(
-            tradeStatus: widget.item.isPhysicallyVerified
-                ? _tradeStatus
-                : ItemTradeStatus.wishlistApi,
             clearSlab: _slabGrader == null,
             slabGrader: _slabGrader,
             slabScore: _slabGrader != null ? _slabScoreController.text : null,
@@ -342,223 +360,20 @@ class _ItemDetailBodyState extends ConsumerState<_ItemDetailBody> {
             purchaseCost: parsedCost,
           );
       await ref.read(binderRepositoryProvider).updateItem(updated);
+      _priceDirty = false;
       ref.invalidate(binderItemsProvider(widget.binderId));
       ref.invalidate(
         itemProvider((binderId: widget.binderId, itemId: widget.item.id)),
       );
       ref.invalidate(portfolioValuationProvider);
+      ref.invalidate(deckInventoryMatchProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).saved)),
         );
       }
     } finally {
-      if (mounted) {
-        setState(() => _saving = false);
-      }
+      if (mounted) setState(() => _saving = false);
     }
-  }
-
-  Future<void> _delete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.moveToTrashButton),
-        content: Text(l10n.moveToTrashConfirm(widget.item.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancelButton),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.moveToTrashButton),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) {
-      return;
-    }
-    await ref.read(binderRepositoryProvider).deleteItem(widget.item.id);
-    ref.invalidate(binderItemsProvider(widget.binderId));
-    ref.invalidate(bindersProvider);
-    ref.invalidate(portfolioValuationProvider);
-    ref.invalidate(deckInventoryMatchProvider);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.saved)),
-      );
-      Navigator.of(context).pop();
-    }
-  }
-
-  Future<void> _report() async {
-    final l10n = AppLocalizations.of(context);
-    final reason = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AuraColors.obsidianVoid,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                l10n.reportReasonTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            for (final entry in {
-              'inappropriate': l10n.reasonInappropriate,
-              'copyright': l10n.reasonCopyright,
-              'spam': l10n.reasonSpam,
-              'other': l10n.reasonOther,
-            }.entries)
-              ListTile(
-                title: Text(entry.value),
-                onTap: () => Navigator.pop(context, entry.value),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (reason == null) {
-      return;
-    }
-    final profile = await ref.read(activeProfileProvider.future);
-    final ReportRepository reports = ref.read(reportRepositoryProvider);
-    await reports.createReport(
-      itemId: widget.item.id,
-      reporterId: profile.id,
-      reason: reason,
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.reportSubmitted)));
-    }
-  }
-}
-
-class _AuthenticityStatusBanner extends StatelessWidget {
-  const _AuthenticityStatusBanner({
-    required this.item,
-    required this.publicView,
-    required this.onVerifyWithScanner,
-  });
-
-  final ItemModel item;
-  final bool publicView;
-  final VoidCallback onVerifyWithScanner;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    if (item.isPhysicallyVerified) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: AuraColors.emeraldAura.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AuraColors.emeraldAura.withValues(alpha: 0.35),
-          ),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.verified_rounded,
-              size: 18,
-              color: AuraColors.emeraldAura,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l10n.physicalVerifiedBanner,
-                style: const TextStyle(
-                  color: AuraColors.emeraldAura,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AuraColors.psychicMagenta.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AuraColors.psychicMagenta.withValues(alpha: 0.5),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.cloud_off_outlined,
-                size: 18,
-                color: AuraColors.psychicMagenta,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.apiUnverifiedBannerTitle,
-                  style: const TextStyle(
-                    color: AuraColors.psychicMagenta,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.apiUnverifiedBannerBody,
-            style: const TextStyle(
-              color: AuraColors.creamText,
-              fontSize: 12,
-              height: 1.35,
-            ),
-          ),
-          if (!publicView) ...[
-            const SizedBox(height: 10),
-            FilledButton.tonalIcon(
-              onPressed: onVerifyWithScanner,
-              icon: const Icon(Icons.document_scanner_outlined, size: 18),
-              label: Text(l10n.verifyWithScannerButton),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailChip extends StatelessWidget {
-  const _DetailChip({required this.icon, required this.label, this.accent});
-
-  final IconData icon;
-  final String label;
-  final Color? accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = accent ?? AuraColors.champagneGold;
-    return Chip(
-      avatar: Icon(icon, size: 17, color: color),
-      label: Text(label),
-      backgroundColor: AuraColors.smokedCharcoal,
-    );
   }
 }

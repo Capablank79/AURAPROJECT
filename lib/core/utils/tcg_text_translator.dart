@@ -3,6 +3,306 @@
 abstract final class TcgTextTranslator {
   static final RegExp _tokenPattern = RegExp(r'\{[^}]+\}|\[[^\]]+\]');
 
+  static ({String primary, String? secondary}) splitDisplayCardName({
+    required String name,
+    Map<String, dynamic>? metadata,
+    required String langCode,
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || langCode == 'en') {
+      return (primary: name, secondary: null);
+    }
+    final printed =
+        (metadata?['printedName'] ?? metadata?['printed_name'])
+            ?.toString()
+            .trim();
+    if (printed != null &&
+        printed.isNotEmpty &&
+        printed.toLowerCase() != trimmed.toLowerCase()) {
+      return (primary: printed, secondary: trimmed);
+    }
+    final translated = translateCardName(trimmed, langCode);
+    if (translated != null &&
+        translated.toLowerCase() != trimmed.toLowerCase()) {
+      return (primary: translated, secondary: trimmed);
+    }
+    return (primary: name, secondary: null);
+  }
+
+  /// Returns a localized display name (`"Traducido (Original)"`) when the app
+  /// language is not English and either `metadata['printedName']` or the offline
+  /// dictionary provides a translation.
+  static String displayCardName({
+    required String name,
+    Map<String, dynamic>? metadata,
+    required String langCode,
+  }) {
+    final parts = splitDisplayCardName(
+      name: name,
+      metadata: metadata,
+      langCode: langCode,
+    );
+    return parts.secondary == null
+        ? parts.primary
+        : '${parts.primary} (${parts.secondary})';
+  }
+
+  /// Translates common Magic token/card names offline when Scryfall has no
+  /// localized `printed_name`. Returns `null` if no translation applies.
+  static String? translateCardName(String name, String targetLangCode) {
+    if (targetLangCode != 'es' && targetLangCode != 'pt') {
+      return null;
+    }
+    final key = name.trim().toLowerCase();
+    final dict = targetLangCode == 'es' ? _esNameDict : _ptNameDict;
+    return dict[key];
+  }
+
+  /// Localizes Scryfall rarity values (`common`, `uncommon`, `rare`, `mythic`, etc.).
+  static String translateRarity(String rarity, String targetLangCode) {
+    final key = rarity.trim().toLowerCase();
+    if (key.isEmpty || targetLangCode == 'en') return rarity;
+    if (targetLangCode == 'es') {
+      return const {
+            'common': 'Común',
+            'uncommon': 'Infrecuente',
+            'rare': 'Rara',
+            'mythic': 'Mítica',
+            'special': 'Especial',
+            'bonus': 'Extra',
+          }[key] ??
+          rarity;
+    }
+    if (targetLangCode == 'pt') {
+      return const {
+            'common': 'Comum',
+            'uncommon': 'Incomum',
+            'rare': 'Rara',
+            'mythic': 'Mítica',
+            'special': 'Especial',
+            'bonus': 'Bônus',
+          }[key] ??
+          rarity;
+    }
+    return rarity;
+  }
+
+  /// Localizes Magic card type lines (`Instant`, `Creature — Human Soldier`, etc.).
+  static String translateCardType(
+    String typeLine,
+    String targetLangCode, {
+    String? printedType,
+  }) {
+    if (targetLangCode == 'en') return typeLine;
+    final printed = printedType?.trim();
+    if (printed != null && printed.isNotEmpty && printed != 'null') {
+      return printed;
+    }
+    if (targetLangCode != 'es' && targetLangCode != 'pt') return typeLine;
+    final dict = targetLangCode == 'es' ? _esTypeDict : _ptTypeDict;
+    return typeLine.splitMapJoin(
+      RegExp(r'[A-Za-z]+'),
+      onMatch: (m) {
+        final word = m.group(0)!;
+        return dict[word.toLowerCase()] ?? word;
+      },
+    );
+  }
+
+  static const Map<String, String> _esTypeDict = {
+    'legendary': 'Legendario',
+    'basic': 'Básica',
+    'snow': 'Nevado',
+    'world': 'Mundo',
+    'tribal': 'Estirpe',
+    'kindred': 'Estirpe',
+    'token': 'Ficha',
+    'artifact': 'Artefacto',
+    'creature': 'Criatura',
+    'enchantment': 'Encantamiento',
+    'instant': 'Instantáneo',
+    'land': 'Tierra',
+    'planeswalker': 'Planeswalker',
+    'sorcery': 'Conjuro',
+    'battle': 'Batalla',
+    'equipment': 'Equipo',
+    'aura': 'Aura',
+    'vehicle': 'Vehículo',
+    'saga': 'Saga',
+    'plains': 'Llanura',
+    'island': 'Isla',
+    'swamp': 'Pantano',
+    'mountain': 'Montaña',
+    'forest': 'Bosque',
+    'human': 'Humano',
+    'soldier': 'Soldado',
+    'elf': 'Elfo',
+    'goblin': 'Trasgo',
+    'zombie': 'Zombi',
+    'dragon': 'Dragón',
+    'angel': 'Ángel',
+    'wizard': 'Hechicero',
+    'warrior': 'Guerrero',
+    'spirit': 'Espíritu',
+    'beast': 'Bestia',
+    'vampire': 'Vampiro',
+    'knight': 'Caballero',
+    'demon': 'Demonio',
+    'cleric': 'Clérigo',
+    'rogue': 'Bribón',
+    'druid': 'Druida',
+    'shaman': 'Chamán',
+    'merfolk': 'Tritón',
+    'construct': 'Constructo',
+    'thopter': 'Tóptero',
+    'treasure': 'Tesoro',
+    'food': 'Comida',
+    'clue': 'Pista',
+  };
+
+  static const Map<String, String> _ptTypeDict = {
+    'legendary': 'Lendário',
+    'basic': 'Básica',
+    'snow': 'Nevada',
+    'token': 'Ficha',
+    'artifact': 'Artefato',
+    'creature': 'Criatura',
+    'enchantment': 'Encantamento',
+    'instant': 'Mágica Instantânea',
+    'land': 'Terreno',
+    'planeswalker': 'Planeswalker',
+    'sorcery': 'Feitiço',
+    'battle': 'Batalha',
+    'equipment': 'Equipamento',
+    'vehicle': 'Veículo',
+  };
+
+  static const Map<String, String> _esNameDict = {
+    'plains': 'Llanura',
+    'island': 'Isla',
+    'swamp': 'Pantano',
+    'mountain': 'Montaña',
+    'forest': 'Bosque',
+    'wastes': 'Yermos',
+    'sol ring': 'Anillo solar',
+    'arcane signet': 'Sello arcano',
+    'command tower': 'Torre de mando',
+    'lightning bolt': 'Relámpago',
+    'counterspell': 'Contrahechizo',
+    'swords to plowshares': 'Espadas en guadañas',
+    'path to exile': 'Camino al exilio',
+    'rhystic study': 'Estudio rístico',
+    'cultivate': 'Cultivar',
+    'dark ritual': 'Ritual oscuro',
+    'llanowar elves': 'Elfos de Llanowar',
+    'birds of paradise': 'Aves del paraíso',
+    'wrath of god': 'Ira de Dios',
+    'bird': 'Ave',
+    'soldier': 'Soldado',
+    'zombie': 'Zombi',
+    'goblin': 'Trasgo',
+    'elf': 'Elfo',
+    'elf warrior': 'Guerrero elfo',
+    'spirit': 'Espíritu',
+    'angel': 'Ángel',
+    'dragon': 'Dragón',
+    'treasure': 'Tesoro',
+    'food': 'Comida',
+    'clue': 'Pista',
+    'blood': 'Sangre',
+    'saproling': 'Saprolín',
+    'vampire': 'Vampiro',
+    'knight': 'Caballero',
+    'beast': 'Bestia',
+    'human': 'Humano',
+    'human soldier': 'Soldado humano',
+    'wizard': 'Hechicero',
+    'warrior': 'Guerrero',
+    'cat': 'Gato',
+    'dog': 'Perro',
+    'wolf': 'Lobo',
+    'bear': 'Oso',
+    'thopter': 'Tóptero',
+    'construct': 'Constructo',
+    'demon': 'Demonio',
+    'snake': 'Serpiente',
+    'insect': 'Insecto',
+    'spider': 'Araña',
+    'merfolk': 'Tritón',
+    'monk': 'Monje',
+    'rat': 'Rata',
+    'bat': 'Murciélago',
+    'illusion': 'Ilusión',
+    'copy': 'Copia',
+    'squirrel': 'Ardilla',
+    'plant': 'Planta',
+    'sheep': 'Oveja',
+    'boar': 'Jabalí',
+    'elephant': 'Elefante',
+    'wurm': 'Sierpe',
+    'hydra': 'Hidra',
+    'sphinx': 'Esfinge',
+    'kraken': 'Kraken',
+    'eldrazi': 'Eldrazi',
+    'eldrazi spawn': 'Engendro eldrazi',
+    'eldrazi scion': 'Vástago eldrazi',
+    'phyrexian': 'Pirexiano',
+    'incubate': 'Incubar',
+    'map': 'Mapa',
+    'powerstone': 'Piedra de poder',
+    'shard': 'Fragmento',
+  };
+
+  static const Map<String, String> _ptNameDict = {
+    'plains': 'Planície',
+    'island': 'Ilha',
+    'swamp': 'Pântano',
+    'mountain': 'Montanha',
+    'forest': 'Floresta',
+    'wastes': 'Ermos',
+    'sol ring': 'Anel Solar',
+    'arcane signet': 'Sinete Arcano',
+    'command tower': 'Torre de Comando',
+    'lightning bolt': 'Raio',
+    'counterspell': 'Contramágica',
+    'swords to plowshares': 'Espadas em Arados',
+    'bird': 'Ave',
+    'soldier': 'Soldado',
+    'zombie': 'Zumbi',
+    'goblin': 'Goblin',
+    'elf': 'Elfo',
+    'spirit': 'Espírito',
+    'angel': 'Anjo',
+    'dragon': 'Dragão',
+    'treasure': 'Tesouro',
+    'food': 'Comida',
+    'clue': 'Pista',
+    'blood': 'Sangue',
+    'saproling': 'Saprófita',
+    'vampire': 'Vampiro',
+    'knight': 'Cavaleiro',
+    'beast': 'Fera',
+    'human': 'Humano',
+    'wizard': 'Mago',
+    'warrior': 'Guerreiro',
+    'cat': 'Gato',
+    'dog': 'Cachorro',
+    'wolf': 'Lobo',
+    'bear': 'Urso',
+    'thopter': 'Tóptero',
+    'construct': 'Constructo',
+    'demon': 'Demônio',
+    'snake': 'Cobra',
+    'insect': 'Inseto',
+    'spider': 'Aranha',
+    'rat': 'Rato',
+    'bat': 'Morcego',
+    'illusion': 'Ilusão',
+    'copy': 'Cópia',
+    'squirrel': 'Esquilo',
+    'plant': 'Planta',
+  };
+
   /// Replaces TCG symbols like `{T}`, `{C}`, `{2}`, `[P]` with numeric
   /// placeholders so ML Kit does not mangle or translate them.
   static ({String masked, List<String> tokens}) maskTokens(String input) {

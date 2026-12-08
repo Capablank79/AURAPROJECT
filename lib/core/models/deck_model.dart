@@ -5,11 +5,20 @@ class DeckCardEntry {
     this.cost = 2,
     this.estimatedUnitUsd = 4.5,
     this.imageUrl,
+    this.fallbackImageUrl,
     this.isFoil = false,
     this.collectionCode,
     this.externalId,
     this.role,
     this.isSideboard = false,
+    this.printedName,
+    this.expansion,
+    this.setCode,
+    this.collectorNumber,
+    this.cardType,
+    this.rarity,
+    this.oracleText,
+    this.metadata = const {},
   });
 
   factory DeckCardEntry.fromJson(Map<String, dynamic> json) {
@@ -19,11 +28,22 @@ class DeckCardEntry {
       cost: (json['cost'] as num?)?.toInt() ?? 2,
       estimatedUnitUsd: (json['estimated_unit_usd'] as num?)?.toDouble() ?? 4.5,
       imageUrl: json['image_url'] as String?,
+      fallbackImageUrl: json['fallback_image_url'] as String?,
       isFoil: (json['is_foil'] as bool?) ?? false,
       collectionCode: json['collection_code'] as String?,
       externalId: json['external_id'] as String?,
       role: json['role'] as String?,
       isSideboard: (json['is_sideboard'] as bool?) ?? false,
+      printedName: json['printed_name'] as String?,
+      expansion: json['expansion'] as String?,
+      setCode: json['set_code'] as String?,
+      collectorNumber: json['collector_number'] as String?,
+      cardType: json['card_type'] as String?,
+      rarity: json['rarity'] as String?,
+      oracleText: json['oracle_text'] as String?,
+      metadata: json['metadata'] is Map
+          ? Map<String, dynamic>.from(json['metadata'] as Map)
+          : const {},
     );
   }
 
@@ -32,11 +52,20 @@ class DeckCardEntry {
   final int cost;
   final double estimatedUnitUsd;
   final String? imageUrl;
+  final String? fallbackImageUrl;
   final bool isFoil;
   final String? collectionCode;
   final String? externalId;
   final String? role;
   final bool isSideboard;
+  final String? printedName;
+  final String? expansion;
+  final String? setCode;
+  final String? collectorNumber;
+  final String? cardType;
+  final String? rarity;
+  final String? oracleText;
+  final Map<String, dynamic> metadata;
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -44,11 +73,20 @@ class DeckCardEntry {
     'cost': cost,
     'estimated_unit_usd': estimatedUnitUsd,
     if (imageUrl != null) 'image_url': imageUrl,
+    if (fallbackImageUrl != null) 'fallback_image_url': fallbackImageUrl,
     if (isFoil) 'is_foil': true,
     if (collectionCode != null) 'collection_code': collectionCode,
     if (externalId != null) 'external_id': externalId,
     if (role != null) 'role': role,
     if (isSideboard) 'is_sideboard': true,
+    if (printedName != null) 'printed_name': printedName,
+    if (expansion != null) 'expansion': expansion,
+    if (setCode != null) 'set_code': setCode,
+    if (collectorNumber != null) 'collector_number': collectorNumber,
+    if (cardType != null) 'card_type': cardType,
+    if (rarity != null) 'rarity': rarity,
+    if (oracleText != null) 'oracle_text': oracleText,
+    if (metadata.isNotEmpty) 'metadata': metadata,
   };
 
   DeckCardEntry copyWith({
@@ -57,11 +95,20 @@ class DeckCardEntry {
     int? cost,
     double? estimatedUnitUsd,
     String? imageUrl,
+    String? fallbackImageUrl,
     bool? isFoil,
     String? collectionCode,
     String? externalId,
     String? role,
     bool? isSideboard,
+    String? printedName,
+    String? expansion,
+    String? setCode,
+    String? collectorNumber,
+    String? cardType,
+    String? rarity,
+    String? oracleText,
+    Map<String, dynamic>? metadata,
   }) {
     return DeckCardEntry(
       name: name ?? this.name,
@@ -69,11 +116,20 @@ class DeckCardEntry {
       cost: cost ?? this.cost,
       estimatedUnitUsd: estimatedUnitUsd ?? this.estimatedUnitUsd,
       imageUrl: imageUrl ?? this.imageUrl,
+      fallbackImageUrl: fallbackImageUrl ?? this.fallbackImageUrl,
       isFoil: isFoil ?? this.isFoil,
       collectionCode: collectionCode ?? this.collectionCode,
       externalId: externalId ?? this.externalId,
       role: role ?? this.role,
       isSideboard: isSideboard ?? this.isSideboard,
+      printedName: printedName ?? this.printedName,
+      expansion: expansion ?? this.expansion,
+      setCode: setCode ?? this.setCode,
+      collectorNumber: collectorNumber ?? this.collectorNumber,
+      cardType: cardType ?? this.cardType,
+      rarity: rarity ?? this.rarity,
+      oracleText: oracleText ?? this.oracleText,
+      metadata: metadata ?? this.metadata,
     );
   }
 }

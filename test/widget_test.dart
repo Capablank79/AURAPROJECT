@@ -80,15 +80,9 @@ void main() {
       await tester.tap(find.text('Continuar con Google'));
       await tester.pumpAndSettle();
 
-      // Unified HTML-approved CreateBinderForm: no family step, Magic & Pokemon visible directly
+      // Unified CreateBinderForm: defaults directly to Magic without asking what to collect
       expect(find.text('Cartas coleccionables'), findsNothing);
-      final magicOption = find.text('Magic: The Gathering');
-      final pokemonOption = find.text('Pokémon TCG');
-      expect(magicOption, findsOneWidget);
-      expect(pokemonOption, findsOneWidget);
-
-      await tester.tap(magicOption);
-      await tester.pumpAndSettle();
+      expect(find.text('Pokémon TCG'), findsNothing);
 
       // Name & create free showcase
       await tester.enterText(find.byType(TextField).first, 'Mis Commanders');
@@ -172,23 +166,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BinderDetailScreen), findsOneWidget);
 
-    await tester.tap(find.text('Agregar pieza'));
+    await tester.tap(find.text('Agregar carta'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Agregar al bolsillo 2'), findsOneWidget);
+    expect(find.text('Agregar a vitrina: ${binder.title}'), findsOneWidget);
+    expect(find.text('Bolsillo #2'), findsOneWidget);
+    expect(find.text('Escáner en ráfaga (Lote)'), findsOneWidget);
   });
 
   testWidgets(
-    'Magic showcase locks catalog to Magic; Naruto showcase disables API search',
+    'Magic showcase locks catalog to Magic',
     (tester) async {
       final preferences = await _preferences(onboardingComplete: true);
       final magicBinder = _sampleBinder(id: 'b-magic', code: 'magic');
-      final narutoBinder = _sampleBinder(id: 'b-naruto', code: 'naruto');
       final repository = MockBinderRepository(
-        binders: [magicBinder, narutoBinder],
+        binders: [magicBinder],
       );
 
-      // 1. Magic binder: Search enabled, locked to Magic, no Pokemon switch
+      // Magic binder: Search enabled, locked to Magic, no Pokemon switch
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -219,39 +214,6 @@ void main() {
         ),
         findsOneWidget,
       );
-
-      // 2. Naruto binder: no API -> opens directly in Photo mode with notice
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(preferences),
-            binderRepositoryProvider.overrideWithValue(repository),
-            mlKitServiceProvider.overrideWithValue(const MockMlKitService()),
-          ],
-          child: const MaterialApp(
-            locale: Locale('es'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            home: CatalogScreen(binderId: 'b-naruto', positionIndex: 0),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Naruto (Kayou / CCG)'), findsOneWidget);
-      expect(
-        find.textContaining('Aún no hay catálogo público conectado'),
-        findsOneWidget,
-      );
-      expect(find.text('Nombre de la pieza'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
-      await tester.pumpAndSettle();
-      expect(find.text('Guardar pieza'), findsOneWidget);
     },
   );
 
@@ -276,8 +238,8 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           home: ItemDetailScreen(
-            binderId: 'pokemon-binder',
-            itemId: 'pokemon-151',
+            binderId: 'modern-binder',
+            itemId: 'magic-lightning-bolt',
             publicView: true,
           ),
         ),
@@ -289,7 +251,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(find.text('Ficha técnica'), findsOneWidget);
-    expect(find.text('Pokémon 151'), findsOneWidget);
+    expect(find.text('Commander Masters'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Reportar artículo'), 250);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reportar artículo'));
@@ -417,8 +379,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_circle_outline));
       await tester.pumpAndSettle();
 
-      expect(find.text('Confirmar pieza'), findsOneWidget);
-      await tester.tap(find.text('¿Es versión Foil / Holográfica?'));
+      expect(find.byIcon(Icons.bookmark_add_outlined), findsOneWidget);
+      await tester.tap(find.text('FOIL'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Agregar a vitrina'));
       await tester.pumpAndSettle();
@@ -480,16 +442,19 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Traducir efecto offline'),
+        find.text('Ver texto original'),
         250,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Traducir efecto offline'));
+      await tester.ensureVisible(find.text('Ver texto original'));
       await tester.pumpAndSettle();
       expect(
         find.text('[Traducido] Tap: Add two colorless mana.'),
         findsOneWidget,
       );
+      await tester.tap(find.text('Ver texto original'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tap: Add two colorless mana.'), findsOneWidget);
 
       // Switch to Aura AI tab
       await tester.scrollUntilVisible(
@@ -506,15 +471,18 @@ void main() {
       expect(find.text('Arquetipos recomendados'), findsOneWidget);
       expect(find.text('◆ Arcane Signet'), findsOneWidget);
 
-      // Switch to Mi Vitrina tab
-      await tester.tap(find.text('Mi Vitrina'));
+      // Quick actions bar is directly accessible above tabs
+      expect(find.text('Agregar a un Mazo'), findsOneWidget);
+
+      // Switch to Editar tab
+      await tester.tap(find.text('Editar'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Agregar a un Mazo'),
+        find.text('Guardar cambios'),
         250,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Agregar a un Mazo'), findsOneWidget);
+      expect(find.text('Guardar cambios'), findsOneWidget);
     },
   );
 
@@ -537,10 +505,12 @@ void main() {
 
       await tester.tap(find.text('Mis Commanders'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
       expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
       await tester.tap(find.byIcon(Icons.visibility_outlined));
       await tester.pumpAndSettle();
-      expect(find.text('Agregar pieza'), findsNothing);
+      expect(find.text('Agregar carta'), findsNothing);
     },
   );
 
@@ -580,9 +550,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Valuation sums Sol Ring (24.90) + Mew ex (68.50) = $93.40 USD
+      // Valuation sums Sol Ring (24.90) + Lightning Bolt (1.50) = $26.40 USD
       expect(find.text('Panel de Valorización'), findsOneWidget);
-      expect(find.text('\$93.40 USD'), findsOneWidget);
+      expect(find.text('\$26.40 USD'), findsOneWidget);
 
       // Buy extra binder credit
       final buyExtraFinder = find.text('Adquirir Carpeta Extra (360 espacios)');
@@ -614,9 +584,6 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Crear mi primera colección'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Pokémon TCG'));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.byType(TextField).last);
@@ -866,6 +833,11 @@ class _FakeCatalogRepository implements CatalogRepository {
     required String title,
     String? setCode,
     String? collectorNumber,
+    bool isToken = false,
+    String? artistName,
+    String? powerToughness,
+    String? rulesSnippet,
+    String? copyrightYear,
     required String cardLanguage,
   }) => search(provider: provider, query: title, languageCode: cardLanguage);
 }

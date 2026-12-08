@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
+import '../../../../core/widgets/aura_card_image.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/catalog_repository.dart';
 import '../../domain/scan_card_parser.dart';
@@ -23,111 +25,47 @@ class ScannerZonalReticle extends StatelessWidget {
     final frameColor = locked ? AuraColors.emeraldAura : AuraColors.solarGold;
 
     return IgnorePointer(
-      child: AspectRatio(
-        aspectRatio: 0.714,
-        child: Container(
-          margin: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: frameColor, width: 2.4),
-            boxShadow: [
-              BoxShadow(
-                color: frameColor.withValues(alpha: 0.22),
-                blurRadius: 18,
-              ),
-            ],
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final w = constraints.maxWidth;
-              final h = constraints.maxHeight;
-              return Stack(
-                children: [
-                  if (streaming && !locked)
-                    Positioned(
-                      top: 8,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AuraColors.obsidianVoid.withValues(
-                              alpha: 0.82,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: AuraColors.manaCyan.withValues(alpha: 0.6),
-                            ),
-                          ),
-                          child: Text(
-                            l10n.scannerStreamActiveBadge,
-                            style: const TextStyle(
-                              color: AuraColors.manaCyan,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    top: h * 0.08,
-                    left: w * 0.07,
-                    right: w * 0.22,
-                    height: h * 0.11,
-                    child: _ZoneBox(
-                      label: l10n.scannerZoneTitleLabel,
-                      color: AuraColors.solarGold,
-                    ),
-                  ),
-                  Positioned(
-                    bottom: h * 0.05,
-                    left: w * 0.07,
-                    right: w * 0.34,
-                    height: h * 0.09,
-                    child: _ZoneBox(
-                      label: l10n.scannerZoneSetLabel,
-                      color: AuraColors.emeraldAura,
-                    ),
-                  ),
-                ],
-              );
-            },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: frameColor.withValues(alpha: locked ? 0.85 : 0.45),
+            width: locked ? 2.4 : 1.5,
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ZoneBox extends StatelessWidget {
-  const _ZoneBox({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      alignment: Alignment.topLeft,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.65)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 8,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.6,
+        child: Stack(
+          children: [
+            if (streaming && !locked)
+              Positioned(
+                top: 12,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AuraColors.obsidianVoid.withValues(alpha: 0.78),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AuraColors.manaCyan.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.scannerStreamActiveBadge,
+                      style: const TextStyle(
+                        color: AuraColors.manaCyan,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -140,6 +78,7 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
     required this.scanMatch,
     required this.onConfirm,
     required this.onRescan,
+    this.expandedMode = false,
     super.key,
   });
 
@@ -147,6 +86,7 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
   final CardScanMatch scanMatch;
   final void Function(CatalogResult selected, bool isFoil) onConfirm;
   final VoidCallback onRescan;
+  final bool expandedMode;
 
   @override
   ConsumerState<ScannerDetectedArHud> createState() =>
@@ -154,8 +94,21 @@ class ScannerDetectedArHud extends ConsumerStatefulWidget {
 }
 
 class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
+  late PageController _pageController;
   int _selectedIndex = 0;
   bool? _foilOverride;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.86);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant ScannerDetectedArHud oldWidget) {
@@ -163,6 +116,9 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
     if (!identical(widget.candidates, oldWidget.candidates)) {
       _selectedIndex = 0;
       _foilOverride = null;
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
     }
   }
 
@@ -177,6 +133,23 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
     return priceNormal ?? card.estimatedPrice;
   }
 
+  String _localizedCardTitle(BuildContext context, CatalogResult card) {
+    return TcgTextTranslator.displayCardName(
+      name: card.name,
+      metadata: card.metadata,
+      langCode: Localizations.localeOf(context).languageCode,
+    );
+  }
+
+  void _goToPage(int index) {
+    if (index < 0 || index >= widget.candidates.length) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -186,47 +159,126 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
     final isFoil = _foilOverride ?? _isFoilDefault(card);
     final effectivePrice = _resolvePrice(card, isFoil);
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AuraColors.smokedCharcoal,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AuraColors.emeraldAura, width: 1.5),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 48,
-                  height: 66,
-                  child: Image.network(
-                    card.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.style,
-                      color: AuraColors.champagneGold,
-                    ),
-                  ),
+    final pageView = PageView.builder(
+      controller: _pageController,
+      itemCount: widget.candidates.length,
+      onPageChanged: (index) {
+        setState(() {
+          _selectedIndex = index;
+          _foilOverride = null;
+        });
+      },
+      itemBuilder: (context, index) {
+        final item = widget.candidates[index];
+        final active = index == safeIndex;
+        final itemFoil = active ? isFoil : _isFoilDefault(item);
+        return AnimatedScale(
+          scale: active ? 1.0 : 0.92,
+          duration: const Duration(milliseconds: 180),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: active
+                      ? (itemFoil
+                            ? AuraColors.solarGold
+                            : AuraColors.emeraldAura)
+                      : AuraColors.silverMuted.withValues(alpha: 0.2),
+                  width: active ? 2 : 1,
+                ),
+                boxShadow: active
+                    ? [
+                        BoxShadow(
+                          color: (itemFoil
+                                  ? AuraColors.solarGold
+                                  : AuraColors.emeraldAura)
+                              .withValues(alpha: 0.2),
+                          blurRadius: 16,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: AuraCardImage(
+                  imageUrl: item.imageUrl,
+                  fallbackImageUrl:
+                      item.metadata['fallbackImageUrl']?.toString(),
+                  fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(width: 12),
+            ),
+          ),
+        );
+      },
+    );
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BoxDecoration(
+        color: AuraColors.smokedCharcoal,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AuraColors.emeraldAura.withValues(alpha: 0.65),
+          width: 1.4,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: widget.expandedMode ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.candidates.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: safeIndex > 0
+                        ? () => _goToPage(safeIndex - 1)
+                        : null,
+                  ),
+                  Text(
+                    '${safeIndex + 1} / ${widget.candidates.length} · ${l10n.scannerVariantSelectorLabel(widget.candidates.length)}',
+                    style: const TextStyle(
+                      color: AuraColors.manaCyan,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: safeIndex < widget.candidates.length - 1
+                        ? () => _goToPage(safeIndex + 1)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
+          if (widget.expandedMode)
+            Expanded(child: pageView)
+          else
+            SizedBox(height: 300, child: pageView),
+          const SizedBox(height: 8),
+          Row(
+            children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      card.name,
+                      _localizedCardTitle(context, card),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontSize: 16,
                       ),
                     ),
                     Text(
@@ -239,7 +291,7 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                         fontSize: 12,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
                       effectivePrice != null
                           ? formatUsd(effectivePrice)
@@ -249,7 +301,7 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
                             ? AuraColors.solarGold
                             : AuraColors.silverMuted,
                         fontWeight: FontWeight.w800,
-                        fontSize: 14,
+                        fontSize: 15,
                       ),
                     ),
                   ],
@@ -263,44 +315,6 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
               ),
             ],
           ),
-          if (widget.candidates.length > 1) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.scannerVariantSelectorLabel(widget.candidates.length),
-              style: const TextStyle(
-                color: AuraColors.silverMuted,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (
-                    var i = 0;
-                    i < widget.candidates.length && i < 30;
-                    i++
-                  ) ...[
-                    ChoiceChip(
-                      visualDensity: VisualDensity.compact,
-                      label: Text(
-                        _variantLabel(l10n, widget.candidates[i], i),
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      selected: safeIndex == i,
-                      onSelected: (_) => setState(() {
-                        _selectedIndex = i;
-                        _foilOverride = null;
-                      }),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: 10),
           Row(
             children: [
@@ -323,19 +337,6 @@ class _ScannerDetectedArHudState extends ConsumerState<ScannerDetectedArHud> {
         ],
       ),
     );
-  }
-
-  String _variantLabel(
-    AppLocalizations l10n,
-    CatalogResult item,
-    int index,
-  ) {
-    final exp =
-        item.metadata['expansion']?.toString() ??
-        l10n.scannerEditionFallback(index + 1);
-    final num = item.metadata['number']?.toString();
-    final shortExp = exp.length > 16 ? '${exp.substring(0, 16)}…' : exp;
-    return num != null ? '$shortExp #$num' : shortExp;
   }
 }
 

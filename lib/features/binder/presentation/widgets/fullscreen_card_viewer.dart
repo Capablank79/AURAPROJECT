@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
+import '../../../../core/widgets/aura_card_image.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import 'holo_foil_card_widget.dart';
 
@@ -39,17 +41,65 @@ class _FullscreenCardViewer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final formatUsd = ref.watch(formatUsdProvider);
+    final langCode = Localizations.localeOf(context).languageCode;
     final expansion =
         (item.metadata['expansion'] ?? item.metadata['set_name'])?.toString();
-    final description =
+    final oracleText =
         (item.metadata['oracleText'] ?? item.metadata['oracle_text'])
             ?.toString();
+    final printedText =
+        (item.metadata['printedText'] ?? item.metadata['printed_text'])
+            ?.toString();
+    final flavorText =
+        (item.metadata['flavorText'] ?? item.metadata['flavor_text'])
+            ?.toString();
+    final description = (langCode != 'en' &&
+            printedText != null &&
+            printedText.trim().isNotEmpty)
+        ? printedText
+        : (oracleText != null && langCode != 'en'
+            ? (TcgTextTranslator.fallbackTranslate(oracleText, langCode) ??
+                oracleText)
+            : oracleText);
+
+    final nameParts = TcgTextTranslator.splitDisplayCardName(
+      name: item.name,
+      metadata: item.metadata,
+      langCode: langCode,
+    );
 
     return Scaffold(
       backgroundColor: AuraColors.obsidianVoid,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              nameParts.primary,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                height: 1.15,
+              ),
+            ),
+            if (nameParts.secondary != null)
+              Text(
+                nameParts.secondary!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: AuraColors.silverMuted,
+                ),
+              ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -86,13 +136,16 @@ class _FullscreenCardViewer extends ConsumerWidget {
                                           ? AuraCardCrestPlaceholder(
                                               name: item.name,
                                             )
-                                          : Image.network(
-                                              imageUrl,
+                                          : AuraCardImage(
+                                              imageUrl: imageUrl,
+                                              fallbackImageUrl: item
+                                                  .metadata['fallbackImageUrl']
+                                                  ?.toString(),
                                               fit: BoxFit.contain,
-                                              errorBuilder: (_, _, _) =>
+                                              placeholder:
                                                   AuraCardCrestPlaceholder(
-                                                    name: item.name,
-                                                  ),
+                                                name: item.name,
+                                              ),
                                             ),
                                     ),
                                   ),
@@ -151,18 +204,40 @@ class _FullscreenCardViewer extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  if (description != null && description.trim().isNotEmpty) ...[
+                  if ((description != null && description.trim().isNotEmpty) ||
+                      (flavorText != null && flavorText.trim().isNotEmpty)) ...[
                     const SizedBox(height: 8),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 110),
+                      constraints: const BoxConstraints(maxHeight: 130),
                       child: SingleChildScrollView(
-                        child: Text(
-                          description,
-                          style: const TextStyle(
-                            color: AuraColors.pureWhite,
-                            fontSize: 13,
-                            height: 1.4,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (description != null &&
+                                description.trim().isNotEmpty)
+                              Text(
+                                description,
+                                style: const TextStyle(
+                                  color: AuraColors.pureWhite,
+                                  fontSize: 13,
+                                  height: 1.4,
+                                ),
+                              ),
+                            if (flavorText != null &&
+                                flavorText.trim().isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                flavorText,
+                                style: const TextStyle(
+                                  color: AuraColors.silverMuted,
+                                  fontSize: 12,
+                                  fontStyle: FontStyle.italic,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),

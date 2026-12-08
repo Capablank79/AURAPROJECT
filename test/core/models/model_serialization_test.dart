@@ -87,22 +87,16 @@ void main() {
   });
 
   test(
-    'CollectionRegistry orders Magic first, Pokemon second, and gates APIs',
+    'CollectionRegistry exposes Magic exclusively with Scryfall API enabled',
     () {
       final cards = CollectionRegistry.cardCollections;
+      expect(cards, hasLength(1));
       expect(cards.first.code, 'magic');
-      expect(cards[1].code, 'pokemon');
-      expect(cards[2].code, 'yugioh');
+      expect(CollectionRegistry.objectCollections, isEmpty);
 
       expect(CollectionRegistry.byCode('magic').supportsApiSearch, isTrue);
-      expect(CollectionRegistry.byCode('pokemon').supportsApiSearch, isTrue);
-      expect(CollectionRegistry.byCode('yugioh').supportsApiSearch, isTrue);
-      expect(CollectionRegistry.byCode('naruto').supportsApiSearch, isFalse);
-      expect(CollectionRegistry.byCode('naruto').supportsCardScanner, isFalse);
-      expect(
-        CollectionRegistry.byCode('other_card').requiresCustomName,
-        isTrue,
-      );
+      expect(CollectionRegistry.byCode('magic').supportsCardScanner, isTrue);
+      expect(CollectionRegistry.byCode('pokemon').code, 'magic');
     },
   );
 }

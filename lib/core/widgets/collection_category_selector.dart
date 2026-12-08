@@ -129,7 +129,7 @@ class _MiniCardsPreview extends StatelessWidget {
       child: Stack(
         children: [
           _miniTile(0, AuraColors.manaCyan, Icons.auto_fix_high),
-          _miniTile(22, AuraColors.psychicMagenta, Icons.catching_pokemon),
+          _miniTile(22, AuraColors.psychicMagenta, Icons.style_outlined),
           _miniTile(44, AuraColors.solarGold, Icons.auto_awesome),
         ],
       ),
@@ -179,7 +179,7 @@ class CollectionSpecSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final allSpecs = CollectionRegistry.forFamily(family)
-        .where((s) => s.code == 'magic' || s.code == 'pokemon')
+        .where((s) => s.code == 'magic')
         .toList();
     final currentSpec = selectedCode == null
         ? null

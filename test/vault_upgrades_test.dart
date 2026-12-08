@@ -11,10 +11,16 @@ import 'package:aura_deck/features/binder/presentation/widgets/holo_foil_card_wi
 import 'package:aura_deck/features/binder/presentation/widgets/trash_bin_sheet.dart';
 import 'package:aura_deck/features/binder/providers/binder_providers.dart';
 import 'package:aura_deck/features/catalog/data/catalog_repository.dart';
+import 'package:aura_deck/features/catalog/presentation/card_preview_screen.dart';
+import 'package:aura_deck/features/catalog/presentation/card_scanner_screen.dart';
 import 'package:aura_deck/features/catalog/presentation/catalog_screen.dart';
 import 'package:aura_deck/features/catalog/presentation/decks_screen.dart';
+import 'package:aura_deck/features/catalog/presentation/provisional_deck_screen.dart';
+import 'package:aura_deck/features/catalog/presentation/widgets/scan_list_carousel_tile.dart';
+import 'package:aura_deck/features/catalog/presentation/widgets/scan_list_showcase_carousel.dart';
 import 'package:aura_deck/features/catalog/presentation/widgets/scanner_ar_hud.dart';
 import 'package:aura_deck/features/catalog/providers/catalog_providers.dart';
+import 'package:aura_deck/features/catalog/providers/provisional_deck_provider.dart';
 import 'package:aura_deck/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -406,10 +412,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Normal'), findsOneWidget);
-    await tester.tap(find.text('Masterpiece #24'));
+    await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await tester.pumpAndSettle();
     expect(find.text('Foil'), findsOneWidget);
-    await tester.tap(find.text('Agregar pieza'));
+    await tester.tap(find.text('Agregar carta'));
     await tester.pumpAndSettle();
 
     expect(confirmed?.externalId, 'sol-2');
@@ -483,7 +489,7 @@ void main() {
     await tester.tap(find.text('Open Trash'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sol Ring'), findsOneWidget);
+    expect(find.text('Anillo solar (Sol Ring)'), findsOneWidget);
     expect(find.text('Restaurar'), findsOneWidget);
   });
 
@@ -544,6 +550,152 @@ void main() {
     expect(find.text('Localizador Físico · Lista de Extracción'), findsOneWidget);
     expect(find.text('Mis Commanders · P1 #1'), findsOneWidget);
   });
+  testWidgets(
+    'CatalogScreen opens CardScannerScreen in 1 tap and BurstScanCard explains batch flow',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        localePreferenceKey: 'es',
+        onboardingCompleteKey: true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final repo = MockBinderRepository.demo();
+      final binder = (await repo.getBinders()).first;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            binderRepositoryProvider.overrideWithValue(repo),
+            catalogRepositoryProvider.overrideWithValue(_StubCatalog()),
+          ],
+          child: MaterialApp(
+            locale: const Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: CatalogScreen(binderId: binder.id, positionIndex: 0),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Agregar a vitrina: ${binder.title}'), findsOneWidget);
+      expect(find.text('Bolsillo #1'), findsOneWidget);
+      expect(find.text('Escáner en ráfaga (Lote)'), findsOneWidget);
+      expect(find.textContaining('Lista de Escaneo (0)'), findsOneWidget);
+      expect(find.text('Abrir cámara escáner'), findsNothing);
+
+      // 1-tap direct scanner launch without intermediate confirmation screen.
+      await tester.tap(find.text('Escanear').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(CardScannerScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ProvisionalDeckScreen enlarges carousel card to CardPreviewScreen and fits guest footer at 360x640',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues({
+        localePreferenceKey: 'es',
+        onboardingCompleteKey: true,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+
+      // Empty state: no redundant bottom bar buttons.
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('es'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: ProvisionalDeckScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Descartar y salir'), findsNothing);
+      expect(find.text('Iniciar sesión y guardar'), findsNothing);
+      expect(find.text('Abrir cámara para escanear'), findsOneWidget);
+
+      // Add 5 scanned cards -> carousel pinned, AppBar "Escanear" shown, list scrolls independently.
+      for (var i = 1; i <= 5; i++) {
+        container.read(provisionalDeckProvider.notifier).addScannedCard(
+          CatalogResult(
+            externalId: 'card-$i',
+            name: 'Card $i',
+            imageUrl: 'mock://card-$i.webp',
+            collectionCode: 'magic',
+            sourceType: 'api_scryfall',
+            estimatedPrice: 2.5 + i,
+            metadata: {
+              'expansion': 'Commander Masters',
+              'type': 'Instant',
+              'rarity': 'rare',
+              'oracleText': 'Draw $i cards.',
+            },
+          ),
+        );
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Escanear'), findsOneWidget);
+      expect(find.text('Abrir cámara para escanear'), findsNothing);
+      expect(find.text('Iniciar sesión y guardar'), findsOneWidget);
+      expect(find.text('Descartar y salir'), findsOneWidget);
+      expect(find.byType(ScanListShowcaseCarousel), findsOneWidget);
+
+      final carouselTopBefore =
+          tester.getTopLeft(find.byType(ScanListShowcaseCarousel)).dy;
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(ScanListShowcaseCarousel)).dy,
+        carouselTopBefore,
+      );
+
+      // Tap card inside the carousel -> opens large CardPreviewScreen.
+      final carouselTap = find.descendant(
+        of: find.byType(ScanListCarouselTile),
+        matching: find.byType(InkWell),
+      ).first;
+      await tester.ensureVisible(carouselTap);
+      await tester.tap(carouselTap);
+      await tester.pumpAndSettle();
+      expect(find.byType(CardPreviewScreen), findsOneWidget);
+      expect(find.text('Iniciar sesión y guardar'), findsOneWidget);
+      expect(find.text('Guardar cambios'), findsOneWidget);
+      expect(find.text('Instantáneo'), findsOneWidget);
+      expect(find.textContaining('Roba '), findsOneWidget);
+
+      // Navigate to next card with '>' and verify Slab field is removed in Editar.
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Editar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Certificadora (Slab)'), findsNothing);
+    },
+  );
 }
 
 class _StubCatalog implements CatalogRepository {
@@ -572,6 +724,11 @@ class _StubCatalog implements CatalogRepository {
     required String title,
     String? setCode,
     String? collectorNumber,
+    bool isToken = false,
+    String? artistName,
+    String? powerToughness,
+    String? rulesSnippet,
+    String? copyrightYear,
     required String cardLanguage,
   }) => search(provider: provider, query: title, languageCode: cardLanguage);
 }

@@ -10,6 +10,7 @@ import '../../../../core/models/binder_model.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../catalog/data/catalog_repository.dart';
 import '../../../catalog/providers/catalog_providers.dart';
@@ -30,7 +31,7 @@ class _CollectionQuickSearchViewState
     extends ConsumerState<CollectionQuickSearchView> {
   final _queryController = TextEditingController();
   bool _onlineMode = false;
-  CatalogProvider _onlineProvider = CatalogProvider.scryfall;
+  final CatalogProvider _onlineProvider = CatalogProvider.scryfall;
   Timer? _debounce;
   bool _searchingOnline = false;
   List<CatalogResult> _onlineResults = const [];
@@ -126,42 +127,6 @@ class _CollectionQuickSearchViewState
                   _onQueryChanged(_queryController.text);
                 },
               ),
-              if (_onlineMode) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.gameMagic),
-                      selected: _onlineProvider == CatalogProvider.scryfall,
-                      onSelected: (_) {
-                        setState(
-                          () => _onlineProvider = CatalogProvider.scryfall,
-                        );
-                        _onQueryChanged(_queryController.text);
-                      },
-                    ),
-                    ChoiceChip(
-                      label: Text(l10n.gamePokemon),
-                      selected: _onlineProvider == CatalogProvider.tcgdex,
-                      onSelected: (_) {
-                        setState(() => _onlineProvider = CatalogProvider.tcgdex);
-                        _onQueryChanged(_queryController.text);
-                      },
-                    ),
-                    ChoiceChip(
-                      label: Text(l10n.gameYugioh),
-                      selected: _onlineProvider == CatalogProvider.ygoprodeck,
-                      onSelected: (_) {
-                        setState(
-                          () => _onlineProvider = CatalogProvider.ygoprodeck,
-                        );
-                        _onQueryChanged(_queryController.text);
-                      },
-                    ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _queryController,
@@ -235,7 +200,13 @@ class _SearchMatchesList extends ConsumerWidget {
               Icons.auto_awesome,
               color: AuraColors.champagneGold,
             ),
-            title: Text(item.name),
+            title: Text(
+              TcgTextTranslator.displayCardName(
+                name: item.name,
+                metadata: item.metadata,
+                langCode: Localizations.localeOf(context).languageCode,
+              ),
+            ),
             subtitle: Text(
               '${binder.title} · ${CollectionL10n.binderCollectionLabel(l10n, binder)}',
             ),

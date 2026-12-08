@@ -375,7 +375,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get jumpButton => 'Ir';
 
   @override
-  String get addItemButton => 'Adicionar peça';
+  String get addItemButton => 'Adicionar carta';
 
   @override
   String get binderFullButton => 'Vitrine cheia';
@@ -498,8 +498,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get previewShineButton => 'Testar brilho sem sensor';
 
   @override
-  String addToPocketTitle(int number) {
-    return 'Adicionar ao bolso $number';
+  String addToShowcaseTitle(String name) {
+    return 'Adicionar à vitrine: $name';
+  }
+
+  @override
+  String targetPocketBadge(int number) {
+    return 'Bolso #$number';
   }
 
   @override
@@ -684,7 +689,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cardNumberLabel => 'Número';
 
   @override
+  String get manaCostLabel => 'Coste de maná';
+
+  @override
+  String get statsLabel => 'Fuerza / Resistencia';
+
+  @override
+  String get loyaltyLabel => 'Lealtad';
+
+  @override
+  String get artistLabel => 'Ilustrador';
+
+  @override
   String get rulesTextLabel => 'Texto de regras / habilidades';
+
+  @override
+  String get flavorTextLabel => 'Texto de ambientación';
 
   @override
   String get conditionSealed => 'Lacrado (Sealed)';
@@ -762,9 +782,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get captureCardButton => 'Capturar e buscar';
-
-  @override
-  String get openScannerCameraButton => 'Abrir câmera do scanner';
 
   @override
   String get publicPreviewButton => 'Prévia Pública';
@@ -1054,35 +1071,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shareQrLinkButton => 'Compartilhar link QR';
-
-  @override
-  String get batchScannerButton => 'Scanner em lote';
-
-  @override
-  String get batchScannerTitle => 'Fila de Scanner em Lote';
-
-  @override
-  String get batchScannerHint =>
-      'Capture várias cartas seguidas com ML Kit e insira todas juntas em bolsos livres.';
-
-  @override
-  String get batchScanNextButton => 'Capturar próxima carta';
-
-  @override
-  String get batchGalleryButton => 'Adicionar foto da galeria';
-
-  @override
-  String get batchEmptyMessage => 'Ainda não há cartas na fila em lote.';
-
-  @override
-  String batchCommitButton(int count) {
-    return 'Inserir lote ($count)';
-  }
-
-  @override
-  String batchCommittedMessage(int count) {
-    return '$count peças físicas inseridas em bolsos consecutivos.';
-  }
 
   @override
   String get decksTitle => 'Construtor de Decks';
@@ -1665,7 +1653,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get scanHeroSubtitle =>
-      'Aponte para suas cartas Magic ou Pokémon para avaliar na hora e vê-las ganhar vida.';
+      'Aponte para suas cartas Magic para avaliá-las na hora e vê-las ganhar vida na Lista de Escaneamento.';
 
   @override
   String get scanLootBannerTitle => 'Espólio avaliado pronto para salvar!';
@@ -1882,4 +1870,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deckGuideAnalyzeProButton => '✨ Analisar combos (Aura AI)';
+
+  @override
+  String get filterFoil => 'Foil';
+
+  @override
+  String get filterUnverified => 'Não verificadas';
+
+  @override
+  String get quickActionsTitle => 'Ações rápidas';
+
+  @override
+  String get toggleFoilAction => 'Alternar Foil';
+
+  @override
+  String get moveCardAction => 'Mover para página / espaço';
+
+  @override
+  String get openDetailsAction => 'Abrir ficha / Editar';
+
+  @override
+  String get scanToBinderButton => 'Escanear';
+
+  @override
+  String get searchInBinderHint => 'Buscar nesta vitrine...';
+
+  @override
+  String get targetSlotFree => 'Livre';
+
+  @override
+  String get targetSlotOccupied => 'Ocupado';
+
+  @override
+  String get previousCardTooltip => 'Carta anterior';
+
+  @override
+  String get nextCardTooltip => 'Próxima carta';
+
+  @override
+  String get itemEditTabLabel => 'Editar';
+
+  @override
+  String get burstScanCardTitle => 'Scanner em rajada (Lote)';
+
+  @override
+  String burstScanCardHint(int count, String name) {
+    return 'Escaneie várias cartas seguidas sem sair da câmera. Confirme a edição exata de cada uma e acumule na Lista de Escaneamento ($count) para enviar juntas para «$name» ou um deck.';
+  }
+
+  @override
+  String get burstScanStartButton => 'Iniciar rajada';
+
+  @override
+  String viewScanListButton(int count) {
+    return 'Ver Lista de Escaneamento ($count)';
+  }
+
+  @override
+  String get galleryScanHint => 'Galeria (OCR)';
+
+  @override
+  String scannerDoneButton(int count) {
+    return 'Pronto ($count)';
+  }
+
+  @override
+  String get scanCarouselHint =>
+      'Toque em uma carta do carrossel para ampliar, editar ou salvar na sua vitrine';
 }

@@ -80,8 +80,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,9 +88,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -753,7 +750,7 @@ abstract class AppLocalizations {
   /// No description provided for @addItemButton.
   ///
   /// In es, this message translates to:
-  /// **'Agregar pieza'**
+  /// **'Agregar carta'**
   String get addItemButton;
 
   /// No description provided for @binderFullButton.
@@ -966,11 +963,17 @@ abstract class AppLocalizations {
   /// **'Probar brillo sin sensor'**
   String get previewShineButton;
 
-  /// No description provided for @addToPocketTitle.
+  /// No description provided for @addToShowcaseTitle.
   ///
   /// In es, this message translates to:
-  /// **'Agregar al bolsillo {number}'**
-  String addToPocketTitle(int number);
+  /// **'Agregar a vitrina: {name}'**
+  String addToShowcaseTitle(String name);
+
+  /// No description provided for @targetPocketBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Bolsillo #{number}'**
+  String targetPocketBadge(int number);
 
   /// No description provided for @modeSearchLabel.
   ///
@@ -1296,11 +1299,41 @@ abstract class AppLocalizations {
   /// **'Número'**
   String get cardNumberLabel;
 
+  /// No description provided for @manaCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste de maná'**
+  String get manaCostLabel;
+
+  /// No description provided for @statsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuerza / Resistencia'**
+  String get statsLabel;
+
+  /// No description provided for @loyaltyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lealtad'**
+  String get loyaltyLabel;
+
+  /// No description provided for @artistLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustrador'**
+  String get artistLabel;
+
   /// No description provided for @rulesTextLabel.
   ///
   /// In es, this message translates to:
   /// **'Texto de reglas / habilidades'**
   String get rulesTextLabel;
+
+  /// No description provided for @flavorTextLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto de ambientación'**
+  String get flavorTextLabel;
 
   /// No description provided for @conditionSealed.
   ///
@@ -1439,12 +1472,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Capturar y buscar'**
   String get captureCardButton;
-
-  /// No description provided for @openScannerCameraButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir cámara escáner'**
-  String get openScannerCameraButton;
 
   /// No description provided for @publicPreviewButton.
   ///
@@ -1973,54 +2000,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Compartir enlace QR'**
   String get shareQrLinkButton;
-
-  /// No description provided for @batchScannerButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Escáner por lote (Ráfaga)'**
-  String get batchScannerButton;
-
-  /// No description provided for @batchScannerTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Bandeja de Escaneo por Lote'**
-  String get batchScannerTitle;
-
-  /// No description provided for @batchScannerHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Captura varias cartas seguidas con ML Kit e insértalas juntas en bolsillos libres.'**
-  String get batchScannerHint;
-
-  /// No description provided for @batchScanNextButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Capturar siguiente carta'**
-  String get batchScanNextButton;
-
-  /// No description provided for @batchGalleryButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir foto desde galería'**
-  String get batchGalleryButton;
-
-  /// No description provided for @batchEmptyMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no hay cartas en la bandeja de lote.'**
-  String get batchEmptyMessage;
-
-  /// No description provided for @batchCommitButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Insertar lote ({count})'**
-  String batchCommitButton(int count);
-
-  /// No description provided for @batchCommittedMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Se insertaron {count} piezas físicas en bolsillos consecutivos.'**
-  String batchCommittedMessage(int count);
 
   /// No description provided for @decksTitle.
   ///
@@ -3021,7 +3000,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanHeroSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Apunta a tus cartas Magic o Pokémon para valuarlas al instante y verlas cobrar vida.'**
+  /// **'Apunta a tus cartas Magic para valuarlas al instante y verlas cobrar vida en tu Lista de Escaneo.'**
   String get scanHeroSubtitle;
 
   /// No description provided for @scanLootBannerTitle.
@@ -3413,6 +3392,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'✨ Analizar combos (Aura AI)'**
   String get deckGuideAnalyzeProButton;
+
+  /// No description provided for @filterFoil.
+  ///
+  /// In es, this message translates to:
+  /// **'Foil'**
+  String get filterFoil;
+
+  /// No description provided for @filterUnverified.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin verificar'**
+  String get filterUnverified;
+
+  /// No description provided for @quickActionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones rápidas'**
+  String get quickActionsTitle;
+
+  /// No description provided for @toggleFoilAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Alternar Foil'**
+  String get toggleFoilAction;
+
+  /// No description provided for @moveCardAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a página / espacio'**
+  String get moveCardAction;
+
+  /// No description provided for @openDetailsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ficha / Editar'**
+  String get openDetailsAction;
+
+  /// No description provided for @scanToBinderButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear'**
+  String get scanToBinderButton;
+
+  /// No description provided for @searchInBinderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en esta vitrina...'**
+  String get searchInBinderHint;
+
+  /// No description provided for @targetSlotFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Libre'**
+  String get targetSlotFree;
+
+  /// No description provided for @targetSlotOccupied.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocupado'**
+  String get targetSlotOccupied;
+
+  /// No description provided for @previousCardTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Carta anterior'**
+  String get previousCardTooltip;
+
+  /// No description provided for @nextCardTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente carta'**
+  String get nextCardTooltip;
+
+  /// No description provided for @itemEditTabLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get itemEditTabLabel;
+
+  /// No description provided for @burstScanCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escáner en ráfaga (Lote)'**
+  String get burstScanCardTitle;
+
+  /// No description provided for @burstScanCardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea varias cartas seguidas sin salir de la cámara. Confirmas la edición exacta de cada una y se acumulan en tu Lista de Escaneo ({count}) para enviarlas juntas a «{name}» o a un mazo.'**
+  String burstScanCardHint(int count, String name);
+
+  /// No description provided for @burstScanStartButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar ráfaga'**
+  String get burstScanStartButton;
+
+  /// No description provided for @viewScanListButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver Lista de Escaneo ({count})'**
+  String viewScanListButton(int count);
+
+  /// No description provided for @galleryScanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Galería (OCR)'**
+  String get galleryScanHint;
+
+  /// No description provided for @scannerDoneButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo ({count})'**
+  String scannerDoneButton(int count);
+
+  /// No description provided for @scanCarouselHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una carta del carrusel para ampliarla, editarla o guardarla en tu vitrina'**
+  String get scanCarouselHint;
 }
 
 class _AppLocalizationsDelegate

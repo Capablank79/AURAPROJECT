@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/catalog_repository.dart';
 import '../../providers/catalog_providers.dart';
@@ -145,7 +146,12 @@ class ScanHistorySheet extends ConsumerWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            item.name,
+                                            TcgTextTranslator.displayCardName(
+                                              name: item.name,
+                                              langCode: Localizations.localeOf(
+                                                context,
+                                              ).languageCode,
+                                            ),
                                             style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                             ),

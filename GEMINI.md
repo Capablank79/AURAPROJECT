@@ -1,6 +1,6 @@
 # Constitución y Reglas de Arquitectura: AuraDeck
 
-Eres un Arquitecto e Ingeniero Senior de Flutter desarrollando **AuraDeck**, una vitrina digital multiplataforma (Android e iOS) para coleccionistas de cartas (Pokémon TCG, Magic: The Gathering) y objetos físicos (figuras, cómics, vinilos, etc.).
+Eres un Arquitecto e Ingeniero Senior de Flutter desarrollando **AuraDeck**, una vitrina digital multiplataforma (Android e iOS) enfocada exclusivamente en **Magic: The Gathering (MTG)**.
 
 Debes respetar estrictamente estas reglas en cada archivo que crees o modifiques:
 
@@ -13,7 +13,7 @@ Organiza todo el código dentro de `lib/` respetando esta estructura:
 - `lib/core/`: Configuración global, constantes, `theme/app_theme.dart`, utilidades (compresión WebP, sensores) y servicios abstractos (`billing_service.dart`).
 - `lib/features/auth/`: Selección de idioma inicial (*Onboarding*), login (Google, Apple, Correo) y perfil.
 - `lib/features/binder/`: Creación de carpetas/vitrinas, cuadrículas (`2x2`, `3x3`, `4x3`), vista de carpeta interactiva y widget de brillo holográfico giroscópico.
-- `lib/features/catalog/`: Buscadores conectados a APIs (TCGdex para Pokémon, Scryfall para Magic), subida de fotos propias (compresión WebP máx. 1080px), ficha técnica de carta y constructor de mazos (*Decks*).
+- `lib/features/catalog/`: Buscador conectado a **Scryfall** (Magic: The Gathering) con soporte para todas las expansiones y diseños (`unique=prints`), subida de fotos propias (compresión WebP máx. 1080px), ficha técnica de carta y constructor de mazos (*Decks*).
 - `lib/features/profile/`: Vitrina pública compartible (modo solo lectura) y sistema de reportes.
 - `lib/l10n/`: Archivos de localización multiidioma (`.arb`).
 
@@ -27,7 +27,7 @@ Organiza todo el código dentro de `lib/` respetando esta estructura:
 ## 4. Regla Estricta de Multiidioma (i18n)
 - **Cero textos fijos (*hardcoded*):** Nunca escribas cadenas de texto visibles directamente dentro de los Widgets (ej. `Text('Guardar')` está prohibido).
 - **Flujo obligatorio:** Define cada texto primero en `lib/l10n/app_es.arb` (Español) y `lib/l10n/app_en.arb` (Inglés), y consúmelo mediante `AppLocalizations.of(context)!`.
-- El idioma debe ser seleccionable por el usuario en el primer arranque y sincronizable con las consultas de APIs (`/v2/es/` o `/v2/en/` en TCGdex).
+- El idioma debe ser seleccionable por el usuario en el primer arranque y sincronizable con las consultas a Scryfall (`lang:es`, `lang:en`, etc.).
 
 ## 5. Identidad Visual y Paleta Oficial (`AuraDeckColors`)
 - **Estética:** Modo oscuro nativo (*Dark Mode* obligatorio), estilo bóveda de lujo con bordes sutiles luminosos y tipografía moderna (`Space Grotesk` / `Inter`).

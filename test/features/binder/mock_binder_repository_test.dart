@@ -79,23 +79,6 @@ void main() {
       },
     );
 
-    test(
-      'requires customCollectionName when collectionCode is other_card',
-      () async {
-        final repository = MockBinderRepository(profile: profile);
-
-        expect(
-          () => repository.createBinder(
-            title: 'Custom',
-            family: 'cards',
-            collectionCode: 'other_card',
-            isPublic: false,
-          ),
-          throwsA(isA<InvalidCustomCollectionException>()),
-        );
-      },
-    );
-
     test('enforces unique position_index', () async {
       final binder = _binder(userId);
       final repository = MockBinderRepository(

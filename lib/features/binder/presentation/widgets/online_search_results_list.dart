@@ -5,6 +5,7 @@ import '../../../../core/models/binder_model.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../core/widgets/aura_sigil_logo.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../catalog/data/catalog_repository.dart';
@@ -75,7 +76,11 @@ class OnlineSearchResultsList extends ConsumerWidget {
               ),
             ),
             title: Text(
-              card.name,
+              TcgTextTranslator.displayCardName(
+                name: card.name,
+                metadata: card.metadata,
+                langCode: Localizations.localeOf(context).languageCode,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -154,11 +159,13 @@ class OnlineSearchResultsList extends ConsumerWidget {
           )
           .withVaultMetadata(
             verificationOrigin: ItemVerificationOrigin.apiUnverified,
-            slabGrader: selection.slabGrader,
-            slabScore: selection.slabScore,
-            slabCert: selection.slabCert,
+            tradeStatus: selection.tradeStatus,
+            purchaseCost: selection.purchaseCost,
           )
-          .copyWith(estimatedPrice: selection.estimatedPrice);
+          .copyWith(
+            estimatedPrice: selection.estimatedPrice,
+            notes: selection.notes,
+          );
       await ref.read(binderRepositoryProvider).addItem(item);
       ref.invalidate(binderItemsProvider(target.id));
       ref.invalidate(portfolioValuationProvider);

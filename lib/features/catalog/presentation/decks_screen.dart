@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/collections/collection_l10n.dart';
 import '../../../core/models/deck_model.dart';
 import '../../../core/theme/aura_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -149,30 +148,6 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
               TextField(
                 controller: nameController,
                 decoration: InputDecoration(labelText: l10n.deckNameLabel),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: gameType,
-                decoration: InputDecoration(labelText: l10n.deckGameTypeLabel),
-                items: [
-                  DropdownMenuItem(
-                    value: 'magic',
-                    child: Text(CollectionL10n.collectionName(l10n, 'magic')),
-                  ),
-                  DropdownMenuItem(
-                    value: 'pokemon',
-                    child: Text(CollectionL10n.collectionName(l10n, 'pokemon')),
-                  ),
-                  DropdownMenuItem(
-                    value: 'yugioh',
-                    child: Text(CollectionL10n.collectionName(l10n, 'yugioh')),
-                  ),
-                ],
-                onChanged: (val) {
-                  if (val != null) {
-                    setDialogState(() => gameType = val);
-                  }
-                },
               ),
               const SizedBox(height: 12),
               TextField(

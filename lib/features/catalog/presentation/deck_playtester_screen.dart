@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/models/deck_model.dart';
 import '../../../core/theme/aura_colors.dart';
+import '../../../core/utils/tcg_text_translator.dart';
 import '../../../core/widgets/aura_sigil_logo.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/goldfish_engine.dart';
@@ -251,7 +252,18 @@ class _MiniBoardCard extends StatelessWidget {
               children: [
                 Text('${card.cost} mana', style: TextStyle(color: inField ? AuraColors.solarGold : AuraColors.manaCyan, fontSize: 10, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Text(card.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                Text(
+                  TcgTextTranslator.displayCardName(
+                    name: card.name,
+                    langCode: Localizations.localeOf(context).languageCode,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),

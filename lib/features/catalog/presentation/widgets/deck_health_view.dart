@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/models/deck_model.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/deck_health_analyzer.dart';
 import '../../providers/deck_providers.dart';
@@ -36,7 +37,9 @@ class DeckHealthView extends ConsumerWidget {
             for (final entry in deck.entries)
               ListTile(
                 dense: true,
-                title: Text('${entry.quantity}x ${entry.name}'),
+                title: Text(
+                  '${entry.quantity}x ${TcgTextTranslator.displayCardName(name: entry.name, metadata: entry.printedName != null ? {'printedName': entry.printedName} : null, langCode: Localizations.localeOf(context).languageCode)}',
+                ),
                 subtitle: Text(
                   inv.lookup(entry.name).isEmpty
                       ? l10n.deckMissingCount(entry.quantity)

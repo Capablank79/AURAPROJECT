@@ -22,7 +22,6 @@ import '../providers/binder_providers.dart';
 import 'widgets/collection_quick_search_view.dart';
 import 'widgets/collection_tab_view.dart';
 import 'widgets/create_binder_sheet.dart';
-import 'widgets/decks_coming_soon_tab.dart';
 
 class BinderHomeScreen extends ConsumerStatefulWidget {
   const BinderHomeScreen({super.key});
@@ -148,9 +147,7 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
                           onShowProInfo: () =>
                               setState(() => _activeTab = AuraNavTab.settings),
                         )
-                      : (AppConstants.decksTabEnabled
-                            ? const DecksTabView()
-                            : const DecksComingSoonTab()),
+                      : const DecksTabView(),
                 ),
               ],
             ),
@@ -167,49 +164,7 @@ class _BinderHomeScreenState extends ConsumerState<BinderHomeScreen> {
 
   Future<void> _openQuickScan(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final specs = CollectionRegistry.all
-        .where((s) => s.catalogProvider != null)
-        .toList(growable: false);
-    if (specs.isEmpty) {
-      return;
-    }
-    final chosen = await showModalBottomSheet<CollectionSpec>(
-      context: context,
-      backgroundColor: AuraColors.smokedCharcoal,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.chooseScannerGameTitle,
-                style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
-                  color: AuraColors.champagneGold,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final spec in specs)
-                ListTile(
-                  leading: Icon(spec.icon, color: spec.accentColor),
-                  title: Text(CollectionL10n.collectionName(l10n, spec.code)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(sheetContext).pop(spec),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (chosen == null || !context.mounted) {
-      return;
-    }
+    const chosen = CollectionRegistry.magicSpec;
     await Navigator.of(context).push<Object?>(
       MaterialPageRoute(
         builder: (_) => CardScannerScreen(

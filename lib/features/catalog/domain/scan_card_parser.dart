@@ -9,11 +9,23 @@ class CardScanMatch {
     required this.title,
     this.collectorNumber,
     this.setCode,
+    this.isToken = false,
+    this.copyrightYear,
+    this.artistName,
+    this.powerToughness,
+    this.rulesSnippet,
+    this.bottomText = '',
   });
 
   final String title;
   final String? collectorNumber;
   final String? setCode;
+  final bool isToken;
+  final String? copyrightYear;
+  final String? artistName;
+  final String? powerToughness;
+  final String? rulesSnippet;
+  final String bottomText;
 
   bool get hasExactIdentifiers =>
       (collectorNumber != null && collectorNumber!.isNotEmpty) &&
@@ -33,11 +45,7 @@ class ScanCardParser {
     'CARD',
     'ILLUS',
     'WIZARDS',
-    'GAME',
-    'FREAK',
-    'NINTENDO',
-    'CREATURES',
-    'POKEMON',
+    'COAST',
     'MAGIC',
     'TM',
     'INC',
@@ -48,22 +56,28 @@ class ScanCardParser {
   };
 
   static final _collectorSlashRegex = RegExp(
-    r'\b0*(\d{1,4})\s*/\s*\d{1,4}\b',
+    r'\b0*(\d{1,4})\s*/\s*(\d{2,4})(?:\s*(T))?\b',
   );
-  static final _promoNumberRegex = RegExp(r'\b([A-Z]{2,4}\d{1,4})\b');
-  static final _subsetNumberRegex = RegExp(
-    r'\b(TG\d{2}|GG\d{2}|SV\d{2,3})\b',
+  static final _tokenLineRegex = RegExp(
+    r'\b(ficha|token)\b',
     caseSensitive: false,
   );
+  static final _copyrightYearRegex = RegExp(r'(?:©|c|\b)(199[3-9]|20[0-3]\d)\b');
+  static final _promoNumberRegex = RegExp(r'\b([A-Z]{2,4}\d{1,4})\b');
   static final _hashNumberRegex = RegExp(r'#0*(\d{1,4})\b');
   static final _setAndNumRegex = RegExp(
     r'\b([A-Z]{2,4}[0-9]?)(?:\s+|[·•\- ])#?0*(\d{1,4})\b',
   );
   static final _setTokenRegex = RegExp(r'\b([A-Z]{3,4})\b');
   static final _manaSuffixRegex = RegExp(r'(\s*\{[WUBRGC0-9X]+\})+\s*$');
-  static final _noiseHeaderRegex = RegExp(
-    r'^(HP\s*\d+|\d+\s*HP|[0-9/#.\-+× ]+|STAGE\s*\d|BASIC|FASE\s*\d|BÁSICO|TRAINER|SUPPORTER|ITEM|STADIUM|TOOL|VSTAR|VMAX|EX|GX|EVOLVES\s+FROM.*)$',
+  static final _noiseHeaderRegex = RegExp(r'^[0-9/#.\-+× ]+$');
+  static final _ptBoxRegex = RegExp(r'^\s*(\d{1,2}|\*)\s*/\s*(\d{1,2}|\*)\s*$');
+  static final _illusRegex = RegExp(
+    r'Illus\.?\s+([A-Za-z][A-Za-z .\x27\-]{3,28})',
     caseSensitive: false,
+  );
+  static final _artistNameRegex = RegExp(
+    r'^([A-Z][a-z\x27\-]+(?:\s+[A-Z][a-z\x27\-]+){1,2})$',
   );
 
   static CardScanMatch parse(
@@ -79,6 +93,12 @@ class ScanCardParser {
     String upperHalfFallback = '';
     String? collectorNumber;
     String? setCode;
+    String? copyrightYear;
+    String? artistName;
+    String? powerToughness;
+    String? rulesSnippet;
+    final bottomChunks = <String>[];
+    var isToken = false;
 
     final rw = reticleBounds.width <= 0 ? 1.0 : reticleBounds.width;
     final rh = reticleBounds.height <= 0 ? 1.0 : reticleBounds.height;
@@ -95,8 +115,12 @@ class ScanCardParser {
       final text = line.text.trim().replaceAll(RegExp(r'\s+'), ' ');
       if (text.isEmpty) continue;
 
+      if (_tokenLineRegex.hasMatch(text)) {
+        isToken = true;
+      }
+
       final isTopTitleZone = relTop <= 0.42 && relLeft < 0.78;
-      final isBottomZone = relTop >= 0.65;
+      final isBottomLeftZone = relTop >= 0.65 && relLeft < 0.62;
 
       if (isTopTitleZone && topZoneTitle.isEmpty) {
         final cleaned = _sanitizeTitleCandidate(text, provider: provider);
@@ -110,7 +134,60 @@ class ScanCardParser {
         }
       }
 
-      if (isBottomZone) {
+      if (relTop >= 0.78 && relLeft >= 0.65 && powerToughness == null) {
+        final ptMatch = _ptBoxRegex.firstMatch(text);
+        if (ptMatch != null) {
+          powerToughness = '${ptMatch.group(1)}/${ptMatch.group(2)}';
+        }
+      }
+
+      if (relTop >= 0.54 && relTop <= 0.84 && rulesSnippet == null) {
+        final cleanRule = text.replaceAll('"', '').trim();
+        if (cleanRule.length >= 14 &&
+            cleanRule.contains(' ') &&
+            !_ptBoxRegex.hasMatch(cleanRule) &&
+            !_noiseHeaderRegex.hasMatch(cleanRule)) {
+          rulesSnippet = cleanRule.length > 36
+              ? cleanRule.substring(0, 36).trim()
+              : cleanRule;
+        }
+      }
+
+      if (relTop >= 0.65) {
+        bottomChunks.add(text);
+        final yearMatch = _copyrightYearRegex.firstMatch(text);
+        if (yearMatch != null) {
+          copyrightYear ??= yearMatch.group(1);
+        }
+        if (artistName == null) {
+          final illus = _illusRegex.firstMatch(text);
+          if (illus != null) {
+            artistName = illus.group(1)?.trim();
+          } else {
+            final stripped = text
+                .replaceAll(_copyrightYearRegex, '')
+                .replaceAll(RegExp(r'[©®™•·\d/#]'), ' ')
+                .replaceAll(RegExp(r'\s+'), ' ')
+                .trim();
+            final artistMatch = _artistNameRegex.firstMatch(stripped);
+            if (artistMatch != null) {
+              artistName = artistMatch.group(1);
+            }
+          }
+        }
+      }
+
+      if (isBottomLeftZone) {
+        final slashMatch = _collectorSlashRegex.firstMatch(text);
+        if (slashMatch != null) {
+          final denom = int.tryParse(slashMatch.group(2) ?? '') ?? 0;
+          if (denom >= 15) {
+            collectorNumber ??= slashMatch.group(1);
+            if (slashMatch.group(3) != null) {
+              isToken = true;
+            }
+          }
+        }
         collectorNumber ??= _extractCollectorNumber(text);
 
         final setNumMatch = _setAndNumRegex.firstMatch(text);
@@ -138,15 +215,23 @@ class ScanCardParser {
       title: topZoneTitle.isNotEmpty ? topZoneTitle : upperHalfFallback,
       collectorNumber: collectorNumber,
       setCode: setCode,
+      isToken: isToken,
+      copyrightYear: copyrightYear,
+      artistName: artistName,
+      powerToughness: powerToughness,
+      rulesSnippet: rulesSnippet,
+      bottomText: bottomChunks.join(' ').toLowerCase(),
     );
   }
 
   static String? _extractCollectorNumber(String text) {
     final slashMatch = _collectorSlashRegex.firstMatch(text);
-    if (slashMatch != null) return slashMatch.group(1);
-
-    final subsetMatch = _subsetNumberRegex.firstMatch(text);
-    if (subsetMatch != null) return subsetMatch.group(1)?.toUpperCase();
+    if (slashMatch != null) {
+      final denom = int.tryParse(slashMatch.group(2) ?? '') ?? 0;
+      if (denom >= 15) {
+        return slashMatch.group(1);
+      }
+    }
 
     final promoMatch = _promoNumberRegex.firstMatch(text);
     if (promoMatch != null) return promoMatch.group(1)?.toUpperCase();
@@ -162,9 +247,7 @@ class ScanCardParser {
     required CatalogProvider provider,
   }) {
     var cleaned = raw.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (provider == CatalogProvider.scryfall) {
-      cleaned = cleaned.replaceAll(_manaSuffixRegex, '').trim();
-    }
+    cleaned = cleaned.replaceAll(_manaSuffixRegex, '').trim();
     if (cleaned.length < 2 || _noiseHeaderRegex.hasMatch(cleaned)) {
       return '';
     }
@@ -214,6 +297,23 @@ class ScanCardParser {
         if (rawSet == targetSet ||
             (rawSet.length >= 3 && rawSet.contains(targetSet))) {
           score += 45;
+        }
+      }
+      if (match.copyrightYear != null) {
+        final releasedAt = item.metadata['releasedAt']?.toString() ?? '';
+        if (releasedAt.startsWith(match.copyrightYear!)) {
+          score += 30;
+        }
+      }
+      if (match.bottomText.isNotEmpty) {
+        final artist = (item.metadata['artist']?.toString() ?? '')
+            .trim()
+            .toLowerCase();
+        if (artist.length >= 4) {
+          final lastWord = artist.split(RegExp(r'\s+')).last;
+          if (lastWord.length >= 4 && match.bottomText.contains(lastWord)) {
+            score += 25;
+          }
         }
       }
       return (item: item, score: score, index: idx);

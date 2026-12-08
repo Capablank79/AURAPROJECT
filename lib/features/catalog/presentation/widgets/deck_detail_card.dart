@@ -7,9 +7,12 @@ import '../../../../core/models/deck_model.dart';
 import '../../../../core/models/item_model.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/theme/aura_colors.dart';
+import '../../../../core/utils/tcg_text_translator.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../binder/providers/binder_providers.dart';
+import '../../data/catalog_repository.dart';
 import '../../providers/deck_providers.dart';
+import '../card_preview_screen.dart';
 import '../card_scanner_screen.dart';
 import '../deck_playtester_screen.dart';
 import 'deck_pull_list_sheet.dart';
@@ -360,8 +363,30 @@ class _DeckEntryTile extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            if (owned > 0) {
+              final first = locations.first;
+              GoRouter.maybeOf(context)?.push(
+                '/binder/${first.binderId}/item/${first.itemId}',
+              );
+              return;
+            }
+            Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => CardPreviewScreen(
+                  fromApiSearch: true,
+                  pickBinderOnSave: true,
+                  result: entry.toCatalogResult(
+                    fallbackCollectionCode: gameType,
+                  ),
+                ),
+              ),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
               if (entry.imageUrl != null && entry.imageUrl!.isNotEmpty) ...[
@@ -404,7 +429,13 @@ class _DeckEntryTile extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.name,
+                      TcgTextTranslator.displayCardName(
+                        name: entry.name,
+                        metadata: entry.printedName != null
+                            ? {'printedName': entry.printedName}
+                            : null,
+                        langCode: Localizations.localeOf(context).languageCode,
+                      ),
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
@@ -490,6 +521,7 @@ class _DeckEntryTile extends ConsumerWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

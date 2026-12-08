@@ -64,10 +64,10 @@ void main() {
       );
       expect(
         DeckBlueprintRegistry.inferRole(
-          'Fire Energy',
-          DeckFormatKind.pokemon60,
+          'Swords to Plowshares',
+          DeckFormatKind.commander100,
         ),
-        'energy',
+        'removal',
       );
     });
   });

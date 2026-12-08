@@ -4,8 +4,6 @@ import '../../../core/models/deck_model.dart';
 enum DeckFormatKind {
   commander100,
   classic60,
-  pokemon60,
-  yugioh40,
 }
 
 class DeckRoleTarget {
@@ -57,18 +55,6 @@ abstract final class DeckBlueprintRegistry {
     '平地', '島', '沼', '山', '森', '荒地',
   };
 
-  static const Set<String> _basicEnergyNames = {
-    'basic fire energy', 'basic water energy', 'basic grass energy',
-    'basic lightning energy', 'basic psychic energy', 'basic fighting energy',
-    'basic darkness energy', 'basic metal energy',
-    'fire energy', 'water energy', 'grass energy', 'lightning energy',
-    'psychic energy', 'fighting energy', 'darkness energy', 'metal energy',
-    'energía fuego básica', 'energía agua básica', 'energía planta básica',
-    'energía rayo básica', 'energía psíquica básica', 'energía lucha básica',
-    'energía oscura básica', 'energía metálica básica',
-    'energía fuego', 'energía agua', 'energia fogo', 'energia água',
-  };
-
   static const Set<String> _rampKeywords = {
     'sol ring', 'arcane signet', 'signet', 'talisman', 'fellwar stone',
     'cultivate', 'kodama', 'rampant growth', 'farseek', 'nature\'s lore',
@@ -78,24 +64,16 @@ abstract final class DeckBlueprintRegistry {
   static const Set<String> _drawKeywords = {
     'rhystic study', 'mystic remora', 'phyrexian arena', 'ponder', 'preordain',
     'brainstorm', 'opt', 'expressive iteration', 'night\'s whisper',
-    'professor\'s research', 'iono', 'pot of', 'upstart goblin',
   };
 
   static const Set<String> _removalKeywords = {
     'swords to plowshares', 'path to exile', 'counterspell', 'negate',
     'fatal push', 'thoughtseize', 'lightning bolt', 'cyclonic rift',
     'beast within', 'generous gift', 'wrath of god', 'farewell',
-    'ash blossom', 'infinite impermanence', 'boss\'s orders',
   };
 
   static DeckFormatKind resolveFormat(String gameType, String? format) {
     final normalized = (format ?? '').trim().toLowerCase();
-    if (gameType == 'pokemon' || normalized.contains('pokemon')) {
-      return DeckFormatKind.pokemon60;
-    }
-    if (gameType == 'yugioh' || normalized.contains('yugioh')) {
-      return DeckFormatKind.yugioh40;
-    }
     if (normalized == 'classic60' ||
         normalized.contains('standard') ||
         normalized.contains('modern') ||
@@ -154,46 +132,6 @@ abstract final class DeckBlueprintRegistry {
           'draw': ['Consider', 'Expressive Iteration', 'Opt'],
         },
       ),
-      DeckFormatKind.pokemon60 => const DeckFormatProfile(
-        kind: DeckFormatKind.pokemon60,
-        gameType: 'pokemon',
-        catalogProvider: CatalogProvider.tcgdex,
-        mainTarget: 60,
-        auxTarget: 0,
-        copyLimit: 4,
-        usesManaCurve: false,
-        usesManaPool: false,
-        roleTargets: [
-          DeckRoleTarget(role: 'pokemon', goal: 16),
-          DeckRoleTarget(role: 'trainer', goal: 32),
-          DeckRoleTarget(role: 'energy', goal: 12),
-        ],
-        staplesByRole: {
-          'pokemon': ['Charizard ex', 'Pidgeot ex', 'Lumineon V'],
-          'trainer': ['Rare Candy', 'Ultra Ball', 'Professor\'s Research', 'Iono'],
-          'energy': ['Basic Fire Energy', 'Basic Water Energy'],
-        },
-      ),
-      DeckFormatKind.yugioh40 => const DeckFormatProfile(
-        kind: DeckFormatKind.yugioh40,
-        gameType: 'yugioh',
-        catalogProvider: CatalogProvider.ygoprodeck,
-        mainTarget: 40,
-        auxTarget: 15,
-        copyLimit: 3,
-        usesManaCurve: false,
-        usesManaPool: false,
-        roleTargets: [
-          DeckRoleTarget(role: 'monster', goal: 20),
-          DeckRoleTarget(role: 'spell', goal: 12),
-          DeckRoleTarget(role: 'trap', goal: 8),
-        ],
-        staplesByRole: {
-          'monster': ['Ash Blossom & Joyous Spring', 'Effect Veiler'],
-          'spell': ['Called by the Grave', 'Pot of Prosperity'],
-          'trap': ['Infinite Impermanence', 'Solemn Judgment'],
-        },
-      ),
     };
   }
 
@@ -221,7 +159,6 @@ abstract final class DeckBlueprintRegistry {
         DeckRoleTarget(role: 'removal', goal: 8),
       ];
     }
-    // Midrange default
     return const [
       DeckRoleTarget(role: 'land', goal: 24),
       DeckRoleTarget(role: 'synergy', goal: 20),
@@ -230,34 +167,12 @@ abstract final class DeckBlueprintRegistry {
   }
 
   static bool isBasicResource(String cardName, DeckFormatKind format) {
-    if (format == DeckFormatKind.yugioh40) {
-      return false;
-    }
     final normalized = cardName.trim().toLowerCase();
-    return _basicLandNames.contains(normalized) ||
-        _basicEnergyNames.contains(normalized);
+    return _basicLandNames.contains(normalized);
   }
 
   static String inferRole(String cardName, DeckFormatKind format) {
     final lower = cardName.trim().toLowerCase();
-    if (format == DeckFormatKind.pokemon60) {
-      if (_basicEnergyNames.contains(lower) || lower.contains('energy') || lower.contains('energía') || lower.contains('energia')) {
-        return 'energy';
-      }
-      if (lower.contains('ball') || lower.contains('candy') || lower.contains('research') || lower.contains('iono') || lower.contains('orders')) {
-        return 'trainer';
-      }
-      return 'pokemon';
-    }
-    if (format == DeckFormatKind.yugioh40) {
-      if (lower.contains('impermanence') || lower.contains('solemn') || lower.contains('trap')) {
-        return 'trap';
-      }
-      if (lower.contains('pot of') || lower.contains('fusion') || lower.contains('called by')) {
-        return 'spell';
-      }
-      return 'monster';
-    }
     if (_basicLandNames.contains(lower) ||
         lower.contains('command tower') ||
         lower.contains('torre de mando') ||

@@ -8,6 +8,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import '../../../core/collections/collection_registry.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/aura_colors.dart';
+import '../../../core/utils/tcg_text_translator.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/catalog_repository.dart';
 import '../domain/scan_card_parser.dart';
@@ -17,6 +18,8 @@ import 'widgets/scan_history_sheet.dart';
 import 'widgets/scanner_ar_hud.dart';
 
 class CardScannerScreen extends ConsumerStatefulWidget {
+  static const String manualPhotoSentinel = '__manual_photo__';
+
   const CardScannerScreen({
     required this.collectionLabel,
     this.provider,
@@ -46,7 +49,9 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
   bool _initializingCamera = false;
 
   DateTime _lastStreamCheck = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastCatalogQueryAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _postAddPauseUntil = DateTime.fromMillisecondsSinceEpoch(0);
+  String? _lastAttemptedQueryKey;
   List<CatalogResult> _detectedCandidates = const [];
   CardScanMatch? _detectedMatch;
   String _liveOcrHint = '';
@@ -180,6 +185,8 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
   }
 
   Future<void> _onCameraFrame(CameraImage image) async {
+    final notifier = ref.read(scanSessionProvider.notifier);
+    notifier.clearCooldownIfExpired();
     final session = ref.read(scanSessionProvider);
     final now = DateTime.now();
     if (!mounted ||
@@ -187,7 +194,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
         _detectedCandidates.isNotEmpty ||
         session.isCoolingDown ||
         now.isBefore(_postAddPauseUntil) ||
-        now.difference(_lastStreamCheck).inMilliseconds < 200) {
+        now.difference(_lastStreamCheck).inMilliseconds < 180) {
       return;
     }
     _lastStreamCheck = now;
@@ -229,8 +236,26 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
       }
       final resolvedMatch = rawMatch.hasExactIdentifiers
           ? rawMatch
-          : ref.read(scanSessionProvider.notifier).ingestFrame(rawMatch);
+          : notifier.ingestFrame(rawMatch);
       if (resolvedMatch == null) return;
+      if (resolvedMatch.title.trim().length < 4 &&
+          !resolvedMatch.hasExactIdentifiers) {
+        return;
+      }
+
+      final queryKey =
+          '${resolvedMatch.setCode ?? ''}:${resolvedMatch.collectorNumber ?? ''}:${resolvedMatch.title.toLowerCase()}';
+      if (queryKey == _lastAttemptedQueryKey &&
+          DateTime.now().difference(_lastCatalogQueryAt).inSeconds < 8) {
+        return;
+      }
+      final minIntervalMs = resolvedMatch.hasExactIdentifiers ? 500 : 1500;
+      if (DateTime.now().difference(_lastCatalogQueryAt).inMilliseconds <
+          minIntervalMs) {
+        return;
+      }
+      _lastCatalogQueryAt = DateTime.now();
+      _lastAttemptedQueryKey = queryKey;
 
       await _resolveCatalogCandidates(resolvedMatch, silent: true);
     } finally {
@@ -443,6 +468,11 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
             title: match.title,
             setCode: match.setCode,
             collectorNumber: match.collectorNumber,
+            isToken: match.isToken,
+            artistName: match.artistName,
+            powerToughness: match.powerToughness,
+            rulesSnippet: match.rulesSnippet,
+            copyrightYear: match.copyrightYear,
             cardLanguage: cardLang,
           );
       if (!mounted || !notifier.isCurrentGeneration(gen)) return;
@@ -512,7 +542,7 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
         _detectedCandidates = const [];
         _detectedMatch = null;
         _liveOcrHint = '';
-        _postAddPauseUntil = DateTime.now().add(const Duration(milliseconds: 1200));
+        _postAddPauseUntil = DateTime.now().add(const Duration(milliseconds: 350));
       });
       ref.read(scanSessionProvider.notifier).recordMatchSuccess();
       Future.delayed(const Duration(milliseconds: 280), () {
@@ -571,7 +601,21 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
               }
             },
           ),
-          if (_sessionAddedCount > 0)
+          if (widget.onCardAdded != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  l10n.scannerDoneButton(_sessionAddedCount),
+                  style: const TextStyle(
+                    color: AuraColors.emeraldAura,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            )
+          else if (_sessionAddedCount > 0)
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Center(
@@ -596,75 +640,85 @@ class _CardScannerScreenState extends ConsumerState<CardScannerScreen>
               onSelect: (code) =>
                   ref.read(scanSessionProvider.notifier).setCardLanguage(code),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (hasPreview)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
-                        child: CameraPreview(controller),
-                      )
-                    else
-                      _CameraPlaceholder(
-                        initializing: _initializing,
-                        unavailable: _cameraUnavailable,
-                      ),
-                    ScannerZonalReticle(locked: locked, streaming: _streaming),
-                    IgnorePointer(
-                      child: AnimatedOpacity(
-                        opacity: _flashCapture ? 0.55 : 0.0,
-                        duration: const Duration(milliseconds: 180),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: AuraColors.solarGold,
-                              width: 3,
+            if (locked)
+              Expanded(
+                child: ScannerDetectedArHud(
+                  expandedMode: true,
+                  candidates: _detectedCandidates,
+                  scanMatch: _detectedMatch!,
+                  onConfirm: _confirmSelection,
+                  onRescan: () async {
+                    setState(() {
+                      _detectedCandidates = const [];
+                      _detectedMatch = null;
+                    });
+                    ref.read(scanSessionProvider.notifier).recordMatchSuccess();
+                    await _startOpticalStream();
+                  },
+                ),
+              )
+            else ...[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (hasPreview)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: CameraPreview(controller),
+                        )
+                      else
+                        _CameraPlaceholder(
+                          initializing: _initializing,
+                          unavailable: _cameraUnavailable,
+                        ),
+                      ScannerZonalReticle(locked: locked, streaming: _streaming),
+                      IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: _flashCapture ? 0.55 : 0.0,
+                          duration: const Duration(milliseconds: 180),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: AuraColors.solarGold,
+                                width: 3,
+                              ),
+                              color: AuraColors.solarGold.withValues(
+                                alpha: 0.25,
+                              ),
                             ),
-                            color: AuraColors.solarGold.withValues(alpha: 0.25),
                           ),
                         ),
                       ),
-                    ),
-                    if (_lastAddedToast != null)
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: 14,
-                        child: _CapturedCardToast(
-                          card: _lastAddedToast!,
-                          addedCount: _sessionAddedCount,
+                      if (_lastAddedToast != null)
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: 14,
+                          child: _CapturedCardToast(
+                            card: _lastAddedToast!,
+                            addedCount: _sessionAddedCount,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (locked)
-              ScannerDetectedArHud(
-                candidates: _detectedCandidates,
-                scanMatch: _detectedMatch!,
-                onConfirm: _confirmSelection,
-                onRescan: () async {
-                  setState(() {
-                    _detectedCandidates = const [];
-                    _detectedMatch = null;
-                  });
-                  ref.read(scanSessionProvider.notifier).recordMatchSuccess();
-                  await _startOpticalStream();
-                },
-              )
-            else
               _ScannerStatusFooter(
                 streaming: _streaming,
                 canSearchManually: widget.provider != null,
-                status: session.status,
+                status: session.effectiveStatus,
                 liveOcrHint: _liveOcrHint,
                 onManualSearch: _openManualSearchSheet,
+                onManualPhoto: widget.onCardAdded == null
+                    ? () => Navigator.of(context)
+                        .pop(CardScannerScreen.manualPhotoSentinel)
+                    : null,
               ),
+            ],
           ],
         ),
       ),
@@ -718,7 +772,11 @@ class _CapturedCardToast extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    card.name,
+                    TcgTextTranslator.displayCardName(
+                      name: card.name,
+                      metadata: card.metadata,
+                      langCode: Localizations.localeOf(context).languageCode,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -777,15 +835,19 @@ class _ScannerLanguageBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
       child: Row(
         children: [
-          Text(
-            l10n.scannerCardLangLabel,
-            style: const TextStyle(
-              color: AuraColors.silverMuted,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Expanded(
+            child: Text(
+              l10n.scannerCardLangLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AuraColors.silverMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           for (final code in const ['en', 'es', 'ja']) ...[
             ChoiceChip(
               visualDensity: VisualDensity.compact,
@@ -843,6 +905,7 @@ class _ScannerStatusFooter extends StatelessWidget {
     required this.status,
     required this.liveOcrHint,
     required this.onManualSearch,
+    this.onManualPhoto,
   });
 
   final bool streaming;
@@ -850,6 +913,7 @@ class _ScannerStatusFooter extends StatelessWidget {
   final ScanStatusKind status;
   final String liveOcrHint;
   final VoidCallback onManualSearch;
+  final VoidCallback? onManualPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -925,10 +989,25 @@ class _ScannerStatusFooter extends StatelessWidget {
           ),
           if (canSearchManually) ...[
             const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: onManualSearch,
-              icon: const Icon(Icons.search, size: 18),
-              label: Text(l10n.scannerManualSearch),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onManualSearch,
+                    icon: const Icon(Icons.search, size: 18),
+                    label: Text(l10n.scannerManualSearch),
+                  ),
+                ),
+                if (status == ScanStatusKind.noMatch &&
+                    onManualPhoto != null) ...[
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: onManualPhoto,
+                    icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                    label: Text(l10n.modePhotoLabel),
+                  ),
+                ],
+              ],
             ),
           ],
         ],
@@ -1068,7 +1147,11 @@ class _ManualSearchSheetState extends ConsumerState<_ManualSearchSheet> {
                         ),
                       ),
                       title: Text(
-                        item.name,
+                        TcgTextTranslator.displayCardName(
+                          name: item.name,
+                          metadata: item.metadata,
+                          langCode: Localizations.localeOf(context).languageCode,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

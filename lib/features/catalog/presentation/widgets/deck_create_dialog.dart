@@ -143,9 +143,5 @@ List<String> _archetypesFor(DeckFormatKind kind) {
       return const ['Ramp', 'Tokens', 'Control', 'Spellslinger', 'Voltron', 'Reanimator'];
     case DeckFormatKind.classic60:
       return const ['Aggro', 'Midrange', 'Control', 'Combo'];
-    case DeckFormatKind.pokemon60:
-      return const ['Fire', 'Control', 'Lost Box'];
-    case DeckFormatKind.yugioh40:
-      return const ['Midrange', 'Combo', 'Control'];
   }
 }

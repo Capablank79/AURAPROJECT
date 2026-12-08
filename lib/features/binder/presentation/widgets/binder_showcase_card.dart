@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/collections/collection_l10n.dart';
 import '../../../../core/collections/collection_registry.dart';
 import '../../../../core/models/binder_model.dart';
 import '../../../../core/providers/app_providers.dart';
@@ -21,7 +20,6 @@ class BinderShowcaseCard extends ConsumerWidget {
     final items = ref.watch(binderItemsProvider(binder.id));
     final formatUsd = ref.watch(formatUsdProvider);
     final spec = CollectionRegistry.byCode(binder.collectionCode);
-    final collectionLabel = CollectionL10n.binderCollectionLabel(l10n, binder);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -77,7 +75,6 @@ class BinderShowcaseCard extends ConsumerWidget {
                             spacing: 6,
                             runSpacing: 4,
                             children: [
-                              _SmallBadge(label: collectionLabel),
                               _SmallBadge(label: binder.gridFormat),
                               _SmallBadge(
                                 label: binder.isPublic
